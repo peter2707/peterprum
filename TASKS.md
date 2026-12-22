@@ -4,7 +4,7 @@
 - [x] 2. Visual design and desktop layout
 - [x] 3. Window management, dock and launcher
 - [x] 4. Public applications with development data
-- [ ] 5. Virtual filesystem and terminal
+- [x] 5. Virtual filesystem and terminal
 - [ ] 6. PostgreSQL, Prisma and migrations
 - [ ] 7. Database-backed public applications
 - [ ] 8. Administrator authentication

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
 import * as content from "@/content/development";
 import type { DesktopApp } from "../desktop/apps";
+import { VirtualTerminal } from "../virtual/terminal";
+import { VirtualFiles } from "../virtual/file-manager";
 
 type AppId = DesktopApp["id"];
 
@@ -168,6 +170,8 @@ function ContactForm() {
   </form>;
 }
 export function PortfolioApp({ id }: { id: AppId }) {
+  if (id === "terminal") return <VirtualTerminal />;
+  if (id === "files") return <VirtualFiles />;
   if (id === "about") return <div className="portfolio-view"><AboutView /></div>;
   if (id === "projects") return <div className="portfolio-view"><ProjectsView /></div>;
   if (id === "articles") return <div className="portfolio-view"><ArticlesView /></div>;
@@ -193,9 +197,8 @@ export function PortfolioApp({ id }: { id: AppId }) {
   </div>;
   if (id === "system") return <div className="portfolio-view">
     <AppHeading eyebrow="About this desktop" title="System information" description="peter-port is a Linux-inspired portfolio workspace." />
-    <div className="portfolio-card"><strong><Terminal size={16} /> Workspace</strong><p>Version 0.1 · Phase 4 development</p>
+    <div className="portfolio-card"><strong><Terminal size={16} /> Workspace</strong><p>Version 0.1 · Virtual desktop</p>
       <Tags values={["Next.js", "React", "TypeScript", "Zustand", "Tailwind CSS"]} /></div>
   </div>;
-  return <div className="portfolio-view"><AppHeading eyebrow="Desktop tools" title={id === "terminal" ? "Terminal" : "Files"} />
-    <EmptyState>Virtual {id === "terminal" ? "terminal" : "filesystem"} functionality is scheduled for Phase 5.</EmptyState></div>;
+  return null;
 }

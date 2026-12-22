@@ -40,6 +40,8 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
       // The timer keeps initial server and client markup consistent.
       window.setTimeout(() => setTheme(saved), 0);
     }
+    const onTheme = (event: Event) => { const value = (event as CustomEvent<string>).detail; if (value === "dark" || value === "light") setTheme(value); };
+    window.addEventListener("peter-port-theme", onTheme);
     const onFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
@@ -47,6 +49,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     document.addEventListener("fullscreenchange", onFullscreen);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("peter-port-theme", onTheme);
       clearTimeout(start);
       clearInterval(timer);
       document.removeEventListener("fullscreenchange", onFullscreen);
