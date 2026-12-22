@@ -59,3 +59,9 @@ Vitest tests core state and validation modules with V8 coverage thresholds. Play
 Portfolio views, the terminal and file manager load on demand. The virtual filesystem is built lazily and indexes directory children. Public articles carry a single Markdown body in the client content snapshot. The system panel sits above the managed desktop stacking context. API origin checks account for the incoming host and the configured HTTPS origin.
 
 Measurement methodology and local results are documented in docs/testing-performance.md.
+
+## Phase 14
+
+Docker builds a standalone Next.js runtime as a non-root user. A separate migration target retains the Prisma CLI and schema. Local Compose starts PostgreSQL, applies migrations and then starts the app with a persistent media volume.
+
+GitHub Actions verifies types, lint, tests, migrations, browser behavior and the production container. Release migrations and hosted deployment remain controlled operations. Backup and recovery procedures are documented in docs/release-runbook.md.

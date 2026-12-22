@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,

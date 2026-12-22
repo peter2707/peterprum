@@ -1,3 +1,4 @@
+import { isSameOrigin } from "@/lib/security/origin";
 import { monitored } from "@/lib/monitoring";
 import { getAdministrator } from "@/lib/auth/authorize";
 import { getDatabase } from "@/lib/database";
@@ -7,7 +8,7 @@ import { revalidatePath } from "next/cache";
 async function handlePost(request: Request) {
   const admin = await getAdministrator();
   if (!admin) return Response.json({ message: "Sign in required." }, { status: 401 });
-  if (request.headers.get("origin") !== new URL(request.url).origin) return Response.json({ message: "Invalid origin." }, { status: 403 });
+  if (!isSameOrigin(request)) return Response.json({ message: "Invalid origin." }, { status: 403 });
   const length = Number(request.headers.get("content-length"));
   if (!length || length > maxFileBytes + 20000) return Response.json({ message: "File is too large." }, { status: 413 });
   let key: string | undefined;

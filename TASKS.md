@@ -13,6 +13,6 @@
 - [x] 11. Analytics and monitoring
 - [x] 12. Security, accessibility and SEO
 - [x] 13. Automated testing and performance
-- [ ] 14. Docker, CI and documentation
+- [x] 14. Docker, CI and documentation
 
 - [ ] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.

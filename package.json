@@ -30,7 +30,8 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "perf:measure": "node scripts/measure-performance.mjs"
+    "perf:measure": "node scripts/measure-performance.mjs",
+    "test:docker": "node scripts/docker-smoke.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

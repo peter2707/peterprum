@@ -97,3 +97,11 @@ Run npm run test:seo for metadata checks. The optional test:phase12:http require
 Run `npm test` for the default test suites and `npm run test:coverage` for core module coverage. Install Chromium with `npx playwright install chromium`, then run `npm run test:e2e` for desktop and mobile browser tests.
 
 See [Testing and performance](docs/testing-performance.md) for database test limitations, browser options and production measurement results.
+
+## Docker and release
+
+For the full local stack, set AUTH_SECRET in an untracked .env file and run `docker compose up --build -d --wait`. Provision the administrator with `docker compose run --rm migrate npm run admin:create`.
+
+Run `npm run test:docker` for an isolated container smoke test. GitHub Actions verifies application, database, browser and Docker checks on pushes and pull requests.
+
+See [Deployment](DEPLOYMENT.md) and the [release and recovery runbook](docs/release-runbook.md) for hosting, migrations and backups.

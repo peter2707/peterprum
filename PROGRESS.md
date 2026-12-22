@@ -116,3 +116,13 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Verified npm test, TypeScript, lint, production build, 14 Vitest tests and 9 Playwright scenarios using installed Chrome. Default database-only tests remain opt-in.
 - Local production measurement without a database showed initial script gzip size falling from 363,206 to 257,398 bytes. Details are in docs/testing-performance.md.
 - Next action: Phase 14, Docker, CI and final documentation verification.
+
+## Phase 14 — Complete
+
+- Added a multi-stage Dockerfile, standalone non-root runtime, migration target and local Compose stack with persistent PostgreSQL and media volumes.
+- Added GitHub Actions verification for lint, types, unit and database tests, browser tests, production build and Docker smoke checks.
+- Verified the container build, migrations, health, static assets, admin login and media upload/download in an isolated local stack.
+- Verified PostgreSQL integration tests, repeated development seeding and backup restoration into a separate database.
+- Lint, TypeScript, schema validation, tests, coverage, production build and all nine browser scenarios passed locally. GitHub Actions has not run remotely yet.
+- Updated deployment and recovery documentation. No production infrastructure was provisioned.
+- Next action: Phase 15, production deployment after owner approval for hosting, costs and credentials.
