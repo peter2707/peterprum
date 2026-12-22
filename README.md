@@ -1,4 +1,4 @@
-# PortfolioOS
+# peter-port
 
 A Linux-inspired portfolio platform. Phase 1 provides the Next.js foundation; desktop and backend features are scheduled in SPEC.md.
 

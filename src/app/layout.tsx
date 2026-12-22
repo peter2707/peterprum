@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PortfolioOS",
+  title: "Peter Prum | peter-port",
+  authors: [{ name: "Peter Prum" }],
   description: "An interactive portfolio desktop built with Next.js.",
 };
 

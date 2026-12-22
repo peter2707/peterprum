@@ -1,4 +1,4 @@
-# PortfolioOS — Full-Stack Portfolio Platform
+# peter-port — Full-Stack Portfolio Platform
 
 ## PROJECT VISION
 
@@ -199,7 +199,7 @@ Provide a resume preview and downloadable PDF.
 
 ### System Information
 
-Display public information about PortfolioOS, its technology stack, version and safely available application status.
+Display public information about peter-port, its technology stack, version and safely available application status.
 
 Never expose sensitive infrastructure information.
 
