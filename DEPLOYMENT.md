@@ -12,7 +12,7 @@ The recommended initial deployment is Vercel for Next.js, Neon for PostgreSQL an
 6. Provision the owner account securely with `npm run admin:create` against the intended database. Publish verified content in the admin workspace.
 7. Verify login, uploads, contact submissions, canonical URLs and /api/health. Configure DNS, external uptime monitoring and usage alerts.
 
-GitHub Actions verifies pushes and pull requests. It does not deploy automatically. Enable Vercel Git integration only after approving the release configuration. Phase 15 covers the actual production release.
+GitHub Actions verifies pushes and pull requests. The connected Vercel Git integration can deploy changes to the production branch. Apply and verify schema migrations before pushing changes that require them.
 
 ## Self-hosting
 
@@ -25,3 +25,9 @@ See [local containers and recovery](docs/release-runbook.md) for Compose, backup
 ## Monitoring
 
 Configure an external uptime monitor for /api/health. Review /admin/monitoring and structured application logs for errors and API response times. Retain a verified backup and the previous application release for recovery.
+
+## Live deployment
+
+Production is available at https://peter-port-pi.vercel.app. The Vercel project is connected to the GitHub repository, Neon Free and a public Vercel Blob store. The current production deployment uses Node.js 24.
+
+Apply migrations before releasing schema changes. Preview environments need separate database and media configuration before they can exercise production-like features. Review usage limits and configure external uptime alerts.

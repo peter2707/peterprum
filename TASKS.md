@@ -15,4 +15,4 @@
 - [x] 13. Automated testing and performance
 - [x] 14. Docker, CI and documentation
 
-- [ ] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.
+- [x] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.

@@ -126,3 +126,12 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Lint, TypeScript, schema validation, tests, coverage, production build and all nine browser scenarios passed locally. GitHub Actions has not run remotely yet.
 - Updated deployment and recovery documentation. No production infrastructure was provisioned.
 - Next action: Phase 15, production deployment after owner approval for hosting, costs and credentials.
+
+## Phase 15 — Complete
+
+- Deployed the verified Phase 14 commit to Vercel production at https://peter-port-pi.vercel.app.
+- Connected Neon Free and Vercel Blob, applied all three migrations and provisioned the owner account.
+- Published the initial Peter Prum profile without sample projects or private contact details.
+- Verified public pages, canonical metadata, database health, administrator login and dashboard, and a synthetic Blob upload and download. Removed the synthetic asset afterward.
+- The administrator credential is stored in the ignored, user-restricted local file .env.production-admin.local. Move it into a password manager and remove the file after saving it.
+- No paid plan was purchased. Configure external uptime alerts and add verified portfolio content through the admin dashboard.
