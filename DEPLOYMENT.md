@@ -28,6 +28,6 @@ Configure an external uptime monitor for /api/health. Review /admin/monitoring a
 
 ## Live deployment
 
-Production is available at https://peter-port-pi.vercel.app. The Vercel project is connected to the GitHub repository, Neon Free and a public Vercel Blob store. The current production deployment uses Node.js 24.
+Production is available at https://peterprum.vercel.app. The Vercel project is connected to the GitHub repository, Neon Free and a public Vercel Blob store. The current production deployment uses Node.js 24.
 
 Apply migrations before releasing schema changes. Preview environments need separate database and media configuration before they can exercise production-like features. Review usage limits and configure external uptime alerts.

@@ -135,3 +135,7 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Verified public pages, canonical metadata, database health, administrator login and dashboard, and a synthetic Blob upload and download. Removed the synthetic asset afterward.
 - The administrator credential is stored in the ignored, user-restricted local file .env.production-admin.local. Move it into a password manager and remove the file after saving it.
 - No paid plan was purchased. Configure external uptime alerts and add verified portfolio content through the admin dashboard.
+
+## Production address
+
+Assigned https://peterprum.vercel.app and set it as the canonical production URL. Verified the homepage, sitemap and health endpoint after redeployment.
