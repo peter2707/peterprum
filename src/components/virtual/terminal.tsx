@@ -69,8 +69,8 @@ export function VirtualTerminal() {
           if (result.action?.type === "theme") {
             const theme = result.action.theme;
             document.documentElement.dataset.theme = theme;
-            localStorage.setItem("peter-port-theme", theme);
-            window.dispatchEvent(new CustomEvent("peter-port-theme", { detail: theme }));
+            localStorage.setItem("peterprum-theme", theme);
+            window.dispatchEvent(new CustomEvent("peterprum-theme", { detail: theme }));
           }
           if (result.action?.type === "exit") { useWindowStore.getState().close("terminal"); return; }
         }
@@ -105,7 +105,7 @@ export function VirtualTerminal() {
       const observer = new ResizeObserver(resize);
       observer.observe(element);
       resize();
-      terminal.writeln("\x1b[36mpeter-port virtual terminal\x1b[0m");
+      terminal.writeln("\x1b[36mpeterprum virtual terminal\x1b[0m");
       terminal.writeln("Type help to list available commands.\r\n");
       draw();
       terminal.focus();

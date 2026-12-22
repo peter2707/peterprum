@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { spawnSync } from "node:child_process";
 
-const project = "peter-port-smoke-" + randomUUID().slice(0, 8);
+const project = "peterprum-smoke-" + randomUUID().slice(0, 8);
 const port = await new Promise((resolve, reject) => {
   const server = createServer();
   server.once("error", reject);

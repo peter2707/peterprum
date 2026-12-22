@@ -71,8 +71,8 @@ export function isResource(value: string): value is ResourceKey { return Object.
 export function resourceConfig(key: ResourceKey): Resource { return resources[key]; }
 
 export const defaultSettings = {
-  name: "peter-port", defaultTheme: "dark", wallpaper: "terrain",
+  name: "peterprum", defaultTheme: "dark", wallpaper: "terrain",
   visibleApps: [...appIds], shortcuts: ["about", "projects", "experience", "education"],
-  seoTitle: "Peter Prum | peter-port", seoDescription: "An interactive portfolio desktop built with Next.js.",
+  seoTitle: "Peter Prum | peterprum", seoDescription: "An interactive portfolio desktop built with Next.js.",
   contactEnabled: true, analyticsEnabled: false,
 };

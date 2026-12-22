@@ -139,3 +139,10 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 ## Production address
 
 Assigned https://peterprum.vercel.app and set it as the canonical production URL. Verified the homepage, sitemap and health endpoint after redeployment.
+
+## Peter Prum rebrand
+
+- Renamed the GitHub repository and Vercel project to peterprum and updated the local Git remote and Vercel Git connection.
+- Added the new logo to the desktop, administrator pages, favicon, social preview and Vercel project avatar.
+- Preserved existing database and Compose identifiers and migrated the browser theme preference on first use.
+- Verified lint, types, unit tests, production build and browser tests locally.

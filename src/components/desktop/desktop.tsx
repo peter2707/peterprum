@@ -5,6 +5,7 @@ import { AnalyticsTracker } from "@/components/analytics-tracker";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useShallow } from "zustand/react/shallow";
 import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
 import { desktopApps } from "./apps";
@@ -15,14 +16,6 @@ import { usePublicContent } from "../virtual/content-context";
 
 
 
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <path d="M8 30V10h14l8 7-8 7h-7v6H8Z" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M15 17h8M15 24v-7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function SystemPanel({ onHome }: { onHome: () => void }) {
   const { content: { settings } } = usePublicContent();
@@ -41,7 +34,8 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     };
     const start = window.setTimeout(tick, 0);
     const timer = window.setInterval(tick, 1000);
-    const saved = localStorage.getItem("peter-port-theme");
+    const saved = localStorage.getItem("peterprum-theme") ?? localStorage.getItem("peter-port-theme");
+    if (saved === "light" || saved === "dark") localStorage.setItem("peterprum-theme", saved);
     const initialTheme = saved === "light" || saved === "dark" ? saved : settings.defaultTheme === "light" ? "light" : "dark";
     {
       document.documentElement.dataset.theme = initialTheme;
@@ -49,7 +43,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
       window.setTimeout(() => setTheme(initialTheme), 0);
     }
     const onTheme = (event: Event) => { const value = (event as CustomEvent<string>).detail; if (value === "dark" || value === "light") setTheme(value); };
-    window.addEventListener("peter-port-theme", onTheme);
+    window.addEventListener("peterprum-theme", onTheme);
     const onFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
@@ -57,7 +51,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     document.addEventListener("fullscreenchange", onFullscreen);
     document.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("peter-port-theme", onTheme);
+      window.removeEventListener("peterprum-theme", onTheme);
       clearTimeout(start);
       clearInterval(timer);
       document.removeEventListener("fullscreenchange", onFullscreen);
@@ -69,7 +63,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    localStorage.setItem("peter-port-theme", next);
+    localStorage.setItem("peterprum-theme", next);
   }
 
   async function toggleFullscreen() {
@@ -85,7 +79,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
   return (
     <header className="system-panel">
       <button className="brand" onClick={onHome} aria-label={settings.name + " home"}>
-        <span className="brand-mark"><BrandMark /></span>
+        <span className="brand-mark"><Image src="/brand-mark.svg" alt="" width={36} height={36} unoptimized /></span>
         <span>{settings.name}</span>
       </button>
       <div className="panel-divider" />

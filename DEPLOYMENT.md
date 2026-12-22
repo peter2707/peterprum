@@ -16,7 +16,7 @@ GitHub Actions verifies pushes and pull requests. The connected Vercel Git integ
 
 ## Self-hosting
 
-Build the runner image with `docker build --target runner -t peter-port:release .`. The migration target retains the Prisma CLI and schema for a separate release job. Set DATABASE_URL and, when needed, DIRECT_DATABASE_URL on that job.
+Build the runner image with `docker build --target runner -t peterprum:release .`. The migration target retains the Prisma CLI and schema for a separate release job. Set DATABASE_URL and, when needed, DIRECT_DATABASE_URL on that job.
 
 Run the application with DATABASE_URL, a unique AUTH_SECRET, SITE_URL set to its HTTPS origin, and AUTH_TRUST_HOST=true behind a trusted reverse proxy. Set MEDIA_STORAGE=local and mount persistent storage at /app/.local-media, writable by UID 1000. Alternatively configure a public Blob store. Terminate TLS at the proxy and restrict direct access to the app.
 

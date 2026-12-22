@@ -186,7 +186,7 @@ export function PortfolioApp({ id }: { id: AppId }) {
     {content.profile.resume ? <a className="portfolio-link" href={content.profile.resume} onClick={() => track("RESUME_DOWNLOAD")} download><Download size={16} /> Download resume PDF</a> : <EmptyState>No resume has been published yet.</EmptyState>}
   </div>;
   if (id === "system") return <div className="portfolio-view">
-    <AppHeading eyebrow="About this desktop" title="System information" description="peter-port is a Linux-inspired portfolio workspace." />
+    <AppHeading eyebrow="About this desktop" title="System information" description="peterprum is a Linux-inspired portfolio workspace." />
     <div className="portfolio-card"><strong><Terminal size={16} /> Workspace</strong><p>Version 0.1 · Virtual desktop</p>
       <Tags values={["Next.js", "React", "TypeScript", "Zustand", "Tailwind CSS"]} /></div>
   </div>;

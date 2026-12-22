@@ -33,8 +33,8 @@ The GitHub workflow verifies changes and does not deploy or provision infrastruc
 Use the provider's managed backups and point-in-time recovery where available. For a portable PostgreSQL backup, use a compatible pg_dump client with a secure connection environment. BACKUP_DATABASE_URL and RESTORE_DATABASE_URL must be libpq-compatible URLs without Prisma-only parameters such as schema:
 
 ```bash
-pg_dump --format=custom --no-owner --no-acl --file=peter-port.dump "$BACKUP_DATABASE_URL"
-pg_restore --list peter-port.dump
+pg_dump --format=custom --no-owner --no-acl --file=peterprum.dump "$BACKUP_DATABASE_URL"
+pg_restore --list peterprum.dump
 ```
 
 Store encrypted backups outside the application host with restricted access and a retention policy. Back up the local media volume or export Blob objects separately. Database dumps contain contact and administrator data.
@@ -42,7 +42,7 @@ Store encrypted backups outside the application host with restricted access and 
 Restore into a new, empty database with a separate connection string. Never restore over the live database without an approved recovery procedure.
 
 ```bash
-pg_restore --exit-on-error --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" peter-port.dump
+pg_restore --exit-on-error --no-owner --no-acl --dbname="$RESTORE_DATABASE_URL" peterprum.dump
 ```
 
 Restore matching media, check migration status against the restored database, and run health and application checks in an isolated environment. Switch traffic only after verification. For rollback, revert the application when schema compatibility permits. Use a reviewed forward migration or a verified restore for incompatible schema changes.

@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   ...(siteOrigin() ? { metadataBase: new URL(siteOrigin()!) } : {}),
-  title: "Peter Prum | peter-port",
+  title: "Peter Prum | peterprum",
   authors: [{ name: "Peter Prum" }],
   description: "An interactive portfolio desktop built with Next.js.",
 };

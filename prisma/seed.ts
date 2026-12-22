@@ -67,7 +67,7 @@ async function main() {
       }
       await tx.siteSettings.upsert({
         where: { key: "site" }, update: {},
-        create: { key: "site", values: { name: "peter-port", defaultTheme: "dark", developmentSeed: true } },
+        create: { key: "site", values: { name: "peterprum", defaultTheme: "dark", developmentSeed: true } },
       });
     });
     console.log("Development seed completed. No administrators or credentials were created.");

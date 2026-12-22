@@ -1,5 +1,5 @@
 {
-  "name": "peter-port",
+  "name": "peterprum",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -31,7 +31,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "perf:measure": "node scripts/measure-performance.mjs",
-    "test:docker": "node scripts/docker-smoke.mjs"
+    "test:docker": "node scripts/docker-smoke.mjs",
+    "brand:generate": "node scripts/generate-brand.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -67,6 +68,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "prisma": "^7.10.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",

@@ -89,8 +89,8 @@ export function runCommand(input: string, cwd: string, history: string[], filesy
     ? { lines: [`Theme set to ${args[0]}.`], tone: "success", action: { type: "theme", theme: args[0] } }
     : error("Usage: theme <dark|light>");
   if (command === "neofetch") return { tone: "success", lines: [
-    "  /\\   peter-port", " /__\\  ──────────", " /  \\  User: visitor",
-    "/____\\ Shell: virtual", "       Workspace: peter-port", "       Runtime: browser",
+    "  /\\   peterprum", " /__\\  ──────────", " /  \\  User: visitor",
+    "/____\\ Shell: virtual", "       Workspace: peterprum", "       Runtime: browser",
   ] };
   if (command === "ls" || command === "cd" || command === "cat" || command === "tree") {
     const target = resolvePath(command === "cd" && !args.length ? visitorHome : path, cwd);

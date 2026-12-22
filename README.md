@@ -1,4 +1,4 @@
-# peter-port
+# peterprum
 
 A Linux-inspired portfolio platform with a desktop workspace and a database-backed administration interface.
 
@@ -105,3 +105,9 @@ For the full local stack, set AUTH_SECRET in an untracked .env file and run `doc
 Run `npm run test:docker` for an isolated container smoke test. GitHub Actions verifies application, database, browser and Docker checks on pushes and pull requests.
 
 See [Deployment](DEPLOYMENT.md) and the [release and recovery runbook](docs/release-runbook.md) for hosting, migrations and backups.
+
+## Branding
+
+The logo source is [public/brand-mark.svg](public/brand-mark.svg). After editing it, run `npm run brand:generate` to refresh the favicon, app icon and social preview image.
+
+The repository is [peter2707/peterprum](https://github.com/peter2707/peterprum). Existing local PostgreSQL database and Compose volume identifiers remain unchanged to preserve data.

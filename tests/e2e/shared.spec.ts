@@ -33,3 +33,12 @@ test("protected admin redirects to login and invalid contact is rejected", async
   });
   expect(response.status()).toBe(400);
 });
+test("brand logo and legacy theme preference work", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("peter-port-theme", "light"));
+  await page.goto("/");
+  const logo = page.locator(".brand-mark img");
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("peterprum-theme"))).toBe("light");
+});

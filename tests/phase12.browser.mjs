@@ -6,7 +6,7 @@ import path from "node:path";
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3111";
 const chrome = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const profile = await mkdtemp(path.join(tmpdir(), "peter-port-browser-"));
+const profile = await mkdtemp(path.join(tmpdir(), "peterprum-browser-"));
 const browser = spawn(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
   "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { windowsHide: true, stdio: "ignore" });
 let socket;
