@@ -317,3 +317,11 @@ model SiteSettings {
   values    Json
   updatedAt DateTime @updatedAt
 }
+
+model AuthRateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

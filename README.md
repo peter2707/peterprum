@@ -43,3 +43,17 @@ The seed is idempotent, only accepts a local database outside production, and cr
 To stop the local database without removing its data, run `docker compose -f compose.postgres.yml down`. Removing the named volume deletes its data.
 
 For hosted PostgreSQL, set `DATABASE_URL` in the deployment environment and run migrations with `npm run db:deploy` during release. Keep credentials out of source control.
+
+## Administrator authentication
+
+Generate a unique `AUTH_SECRET` of at least 32 random characters and store it in your environment secret store. For local development, generate one with:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Set `AUTH_SECRET` and `DATABASE_URL` in your untracked `.env`, apply migrations, then run `npm run admin:create`. Enter the administrator email and a 12–128 character password. Password entry is hidden in an interactive terminal. The command creates an owner account and never prints the password.
+
+To rotate an existing password and revoke its sessions, run `npm run admin:create -- --reset`. Automation can provide `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a secure environment. Remove these variables after use.
+
+Visit `/admin/login` to sign in. Sessions expire after eight hours and can be revoked in the database. Auth.js encrypts the session cookie. Login attempts are rate-limited in PostgreSQL. Configure `AUTH_TRUST_PROXY=true` only behind a proxy that overwrites forwarded IP headers. Vercel is detected automatically. Self-hosted production also needs `AUTH_TRUST_HOST=true` behind a trusted proxy.

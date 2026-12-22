@@ -13,7 +13,10 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "admin:create": "tsx scripts/admin-create.ts",
+    "test:auth": "node --import tsx --test tests/auth.test.ts",
+    "test": "npm run test:virtual && npm run test:auth"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -24,11 +27,13 @@
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.95.0",
     "next": "16.5.3",
+    "next-auth": "^5.0.0-beta.32",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-rnd": "^10.5.6",
     "server-only": "^0.0.1",
+    "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

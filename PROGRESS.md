@@ -64,3 +64,13 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Lint, TypeScript, virtual tests and production build passed.
 - Added production deployment to Phase 15 and documented Vercel, Neon and persistent object storage in DEPLOYMENT.md. No production resources were created.
 - Next action: Phase 8, administrator authentication.
+
+## Phase 8 — Complete
+
+- Added Auth.js credentials sign-in, protected admin workspace, sign-out and server-side authorization helpers.
+- Added scrypt password hashing, revocable eight-hour sessions, database-backed rate limits and authentication audit records.
+- Added an interactive administrator provisioning and password-rotation command. No public registration is available.
+- Verified invalid and valid login, protected access, session revocation, logout and rate-limit storage against an isolated PostgreSQL container. The container was removed.
+- Lint, TypeScript, production build and unit tests passed.
+- Deployment choice is Vercel, Neon and persistent object storage. Production provisioning remains Phase 15 with owner approval for costs.
+- Next action: Phase 9, admin dashboard and content management.

@@ -7,7 +7,7 @@
 - [x] 5. Virtual filesystem and terminal
 - [x] 6. PostgreSQL, Prisma and migrations
 - [x] 7. Database-backed public applications
-- [ ] 8. Administrator authentication
+- [x] 8. Administrator authentication
 - [ ] 9. Admin dashboard and content management
 - [ ] 10. Articles, media and contact inbox
 - [ ] 11. Analytics and monitoring

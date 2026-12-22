@@ -27,3 +27,7 @@ Prisma 7 uses the PostgreSQL driver adapter and a lazily created server-only cli
 ## Phase 7
 
 A server-only repository maps published database records to a public content contract. A client context shares that snapshot with portfolio views and a virtual filesystem instance. Database errors never expose connection details. Development without DATABASE_URL uses labeled sample content.
+
+## Phase 8
+
+Auth.js uses encrypted JWT cookies backed by revocable database session records. Administrator authorization is checked server-side through getAdministrator or requireAdministrator. Passwords use salted scrypt. Login rate-limit keys are HMAC hashed and stored in PostgreSQL.
