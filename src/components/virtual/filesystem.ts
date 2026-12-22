@@ -56,21 +56,24 @@ export function createFilesystem(content: PublicContent) {
   readme("skills", "# Skills\n\n" + content.skillCategories.map((s) => `${s.name}: ${s.skills.join(", ") || "Not added"}`).join("\n"), "skills");
   readme("articles", "# Articles\n\n" + content.articles.filter((a) => a.state === "published").map((a) => a.title).join("\n"), "articles");
   for (const a of content.articles.filter((entry) => entry.state === "published"))
-    file(`${visitorHome}/articles/${a.slug}.md`, `# ${a.title}\n\n${a.paragraphs.join("\n\n")}${a.code ? "\n\n\`\`\`ts\n" + a.code + "\n\`\`\`" : ""}`, "articles");
+    file(`${visitorHome}/articles/${a.slug}.md`, `# ${a.title}\n\n${a.body}`, "articles");
   readme("certifications", "# Certifications\n\n" + (content.certifications.map((c) => `${c.title} · ${c.issuer} · ${c.date}`).join("\n") || "No entries added yet."), "certifications");
   readme("timeline", "# Timeline\n\n" + content.timeline.map((e) => `${e.period} · ${e.title}\n${e.description}`).join("\n\n"), "timeline");
   readme("resume", "# Resume\n\nDownload resume.pdf when a resume has been published.", "resume");
   if (content.profile.resume) file(`${visitorHome}/resume/resume.pdf`, "", "resume", content.profile.resume);
   readme("contact", "# Contact\n\n" + (content.profile.email || "Contact details have not been added yet.") + "\n" + content.profile.socials.map((link) => `${link.label} | ${link.url}`).join("\n"), "contact");
+  const children = new Map<string, VirtualNode[]>();
+  for (const node of nodes.values()) {
+    if (node.path === "/") continue;
+    const parent = node.path.slice(0, node.path.lastIndexOf("/")) || "/";
+    const entries = children.get(parent) ?? [];
+    entries.push(node); children.set(parent, entries);
+  }
+  for (const entries of children.values()) entries.sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1);
   return {
     virtualFiles: nodes,
     getNode: (path: string, cwd = visitorHome) => nodes.get(resolvePath(path, cwd)),
-    childrenOf: (path: string): VirtualNode[] => {
-      const parent = resolvePath(path);
-      return [...nodes.values()].filter((node) => node.path !== parent &&
-        (node.path.slice(0, node.path.lastIndexOf("/")) || "/") === parent)
-        .sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1);
-    },
+    childrenOf: (path: string): VirtualNode[] => children.get(resolvePath(path)) ?? [],
   };
 }
 

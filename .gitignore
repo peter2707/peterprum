@@ -46,3 +46,8 @@ next-env.d.ts
 
 # Local media uploads
 /.local-media/
+
+# Browser test artifacts
+/playwright-report/
+/test-results/
+/blob-report/

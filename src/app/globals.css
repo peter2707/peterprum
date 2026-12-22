@@ -802,3 +802,6 @@ button.portfolio-card:hover { border-color: var(--accent); background: #91b5e512
   .system-panel .panel-clock { display: none; }
   .system-panel .panel-actions { margin-left: auto; }
 }
+
+/* Keep desktop windows below the system panel. */
+.managed-surface { isolation: isolate; }

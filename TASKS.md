@@ -12,7 +12,7 @@
 - [x] 10. Articles, media and contact inbox
 - [x] 11. Analytics and monitoring
 - [x] 12. Security, accessibility and SEO
-- [ ] 13. Automated testing and performance
+- [x] 13. Automated testing and performance
 - [ ] 14. Docker, CI and documentation
 
 - [ ] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.

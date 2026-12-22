@@ -15,7 +15,7 @@ load.extensions[".ts"] = (module, filename) => {
 
 const { resolvePath, createFilesystem, visitorHome } = load("../src/components/virtual/filesystem.ts");
 const development = load("../src/content/development.ts");
-const filesystem = createFilesystem({ ...development, profile: { ...development.profile, resume: "/documents/peter-prum-resume.pdf" } });
+const filesystem = createFilesystem({ ...development, profile: { ...development.profile, resume: "/documents/peter-prum-resume.pdf" }, articles: development.articles.filter(a => a.state === "published").map(a => ({ slug: a.slug, title: a.title, category: a.category, tags: a.tags, state: "published", body: a.paragraphs.join("\n\n") + (a.code ? "\n\n```ts\n" + a.code + "\n```" : "") })) });
 const { getNode, childrenOf } = filesystem;
 const { parseCommand, runCommand, completeCommand } = load("../src/components/virtual/commands.ts");
 const execute = (input, cwd, history) => runCommand(input, cwd, history, filesystem);

@@ -5,7 +5,12 @@ import { Rnd } from "react-rnd";
 import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Square, Copy, X, Terminal } from "lucide-react";
 import { desktopApps } from "./apps";
-import { PortfolioApp } from "../portfolio/portfolio-app";
+import dynamic from "next/dynamic";
+import { useShallow } from "zustand/react/shallow";
+
+const PortfolioApp = dynamic(() => import("../portfolio/portfolio-app").then(module => module.PortfolioApp), {
+  loading: () => <p role="status">Loading application…</p>,
+});
 import { usePublicContent } from "../virtual/content-context";
 import { displayedRect, getWindowLabel, useWindowStore, type DesktopWindow } from "./window-store";
 
@@ -31,7 +36,10 @@ function WindowContent({ window }: { window: DesktopWindow }) {
 }
 
 export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
-  const { viewport, active, focus, close, minimize, setRect, setMode, toggleMaximize } = useWindowStore();
+  const { viewport, active, focus, close, minimize, setRect, setMode, toggleMaximize } = useWindowStore(useShallow(state => ({
+    viewport: state.viewport, active: state.active, focus: state.focus, close: state.close, minimize: state.minimize,
+    setRect: state.setRect, setMode: state.setMode, toggleMaximize: state.toggleMaximize,
+  })));
   const reducedMotion = useReducedMotion();
   const titlebar = useRef<HTMLDivElement>(null);
   useEffect(() => {

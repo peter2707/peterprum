@@ -7,7 +7,10 @@ import { createFilesystem, type VirtualFilesystem } from "./filesystem";
 const ContentContext = createContext<{ content: PublicContent; filesystem: VirtualFilesystem } | null>(null);
 
 export function PublicContentProvider({ content, children }: { content: PublicContent; children: React.ReactNode }) {
-  const value = useMemo(() => ({ content, filesystem: createFilesystem(content) }), [content]);
+  const value = useMemo(() => {
+    let filesystem: VirtualFilesystem | undefined;
+    return { content, get filesystem() { return filesystem ??= createFilesystem(content); } };
+  }, [content]);
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }
 

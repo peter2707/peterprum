@@ -8,18 +8,7 @@ import { Desktop } from "@/components/desktop/desktop";
 import { PublicContentProvider } from "@/components/virtual/content-context";
 import { emptyContent, type PublicContent } from "@/content/public";
 import { getPublicContent } from "@/lib/content/public-content";
-import * as development from "@/content/development";
-import { defaultSettings } from "@/lib/cms/resources";
-
-function developmentContent(): PublicContent {
-  return {
-    ...development,
-    settings: defaultSettings,
-    profile: { ...development.profile, resume: "/documents/peter-prum-resume.pdf" },
-    articles: development.articles.filter((article) => article.state === "published")
-      .map((article) => ({ ...article, state: "published" })),
-  };
-}
+import { developmentContent } from "@/lib/content/public-page";
 
 async function DesktopWorkspace() {
   await connection();

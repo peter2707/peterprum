@@ -1,10 +1,11 @@
+import { isSameOrigin } from "@/lib/security/origin";
 import { NextResponse } from "next/server";
 import { collectEvent } from "@/lib/analytics/server";
 import { monitored } from "@/lib/monitoring";
 
 export async function POST(request: Request) {
   return monitored("analytics", async () => {
-    if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
+    if (!isSameOrigin(request)) return new Response(null, { status: 403 });
     const length = Number(request.headers.get("content-length"));
     if (!length || length > 1500 || !request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 400 });
     try {

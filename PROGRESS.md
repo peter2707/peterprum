@@ -107,3 +107,12 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Added skip navigation, visible focus, keyboard window movement and resizing, and responsive public navigation.
 - Verified SEO validation, production HTTP responses, published and draft filtering against disposable PostgreSQL, and headless Chrome keyboard, mobile and CSP smoke checks.
 - Next action: Phase 13, automated testing and performance.
+
+## Phase 13 — Complete
+
+- Added Vitest unit tests with coverage thresholds and Playwright desktop and mobile browser tests.
+- Deferred portfolio, terminal and file manager code, indexed virtual directory listings and removed duplicate article text from the public snapshot.
+- Fixed mobile window stacking and same-origin API checks found during browser testing.
+- Verified npm test, TypeScript, lint, production build, 14 Vitest tests and 9 Playwright scenarios using installed Chrome. Default database-only tests remain opt-in.
+- Local production measurement without a database showed initial script gzip size falling from 363,206 to 257,398 bytes. Details are in docs/testing-performance.md.
+- Next action: Phase 14, Docker, CI and final documentation verification.

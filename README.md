@@ -1,10 +1,10 @@
 # peter-port
 
-A Linux-inspired portfolio platform. Phase 1 provides the Next.js foundation; desktop and backend features are scheduled in SPEC.md.
+A Linux-inspired portfolio platform with a desktop workspace and a database-backed administration interface.
 
 ## Development
 
-Install Node.js and npm, then run:
+Install Node.js 22.12 or newer and npm, then run:
 
 ```bash
 npm ci
@@ -91,3 +91,9 @@ The desktop links to conventional pages at /about, /projects, /articles, /educat
 The application sends security headers and a CSP that permits inline Next.js hydration scripts and desktop styles. Production disables eval. External Markdown images are links and uploaded images can use /media/ URLs. Review the CSP when adding third-party integrations.
 
 Run npm run test:seo for metadata checks. The optional test:phase12:http requires RUN_PHASE12_HTTP_TESTS=1 and TEST_BASE_URL. The browser smoke test requires Chrome and can use CHROME_PATH and TEST_BASE_URL. It checks keyboard window movement, dialog dismissal, mobile layout and CSP violations.
+
+## Automated testing and performance
+
+Run `npm test` for the default test suites and `npm run test:coverage` for core module coverage. Install Chromium with `npx playwright install chromium`, then run `npm run test:e2e` for desktop and mobile browser tests.
+
+See [Testing and performance](docs/testing-performance.md) for database test limitations, browser options and production measurement results.

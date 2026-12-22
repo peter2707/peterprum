@@ -10,8 +10,10 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
 import { usePublicContent } from "../virtual/content-context";
 import type { DesktopApp } from "../desktop/apps";
-import { VirtualTerminal } from "../virtual/terminal";
-import { VirtualFiles } from "../virtual/file-manager";
+import dynamic from "next/dynamic";
+
+const VirtualTerminal = dynamic(() => import("../virtual/terminal").then(module => module.VirtualTerminal), { loading: () => <p role="status">Loading terminal…</p> });
+const VirtualFiles = dynamic(() => import("../virtual/file-manager").then(module => module.VirtualFiles), { loading: () => <p role="status">Loading files…</p> });
 
 type AppId = DesktopApp["id"];
 
@@ -94,11 +96,11 @@ function ArticlesView() {
   const [selected, setSelected] = useState<string | null>(null);
   const published = content.articles.filter(article => article.state === "published");
   const article = published.find(entry => entry.slug === selected);
-  const body = (a: typeof published[number]) => a.body || a.paragraphs.join("\n\n") + (a.code ? "\n\n```ts\n" + a.code + "\n```" : "");
+
   if (article) return <>
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All articles</button>
-    <AppHeading eyebrow={article.category + " · " + readingMinutes(body(article)) + " min read"} title={article.title} />
-    <Tags values={article.tags} /><Markdown body={body(article)} />
+    <AppHeading eyebrow={article.category + " · " + readingMinutes(article.body) + " min read"} title={article.title} />
+    <Tags values={article.tags} /><Markdown body={article.body} />
     <a className="portfolio-link" href={"/articles/" + article.slug} target="_blank" rel="noreferrer">Open shareable article <ExternalLink size={14} /></a>
     <h2>Related articles</h2>
     {published.filter(entry => entry.slug !== article.slug && (entry.category === article.category || entry.tags.some(t => article.tags.includes(t)))).slice(0, 4).map(entry =>
@@ -113,7 +115,7 @@ function ArticlesView() {
       <option>All categories</option>{[...new Set(published.map(entry => entry.category))].map(item => <option key={item}>{item}</option>)}
     </select></div>
     <div className="portfolio-list">{results.map(entry => <button key={entry.slug} className="portfolio-card" onClick={() => { track("ARTICLE_VIEW", entry.slug); setSelected(entry.slug); }}>
-      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingMinutes(body(entry))} min read</span>
+      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingMinutes(entry.body)} min read</span>
       <strong>{entry.title} <ArrowRight size={16} /></strong><Tags values={entry.tags} />
     </button>)}</div>
     {!results.length && <EmptyState>No articles match your search.</EmptyState>}

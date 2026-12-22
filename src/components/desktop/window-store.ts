@@ -70,7 +70,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     const windows = state.windows.filter((item) => allowed.includes(item.id));
     return { allowed, windows, active: topWindow(windows) };
   }),
-  setViewport: (viewport) => set((state) => ({
+  setViewport: (viewport) => set((state) => state.initialized && state.viewport.width === viewport.width && state.viewport.height === viewport.height ? state : ({
     viewport,
     initialized: true,
     windows: state.windows.map((item) => ({

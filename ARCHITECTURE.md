@@ -51,3 +51,11 @@ Service metrics are stored in PostgreSQL and emitted as structured logs. The mon
 Public pages reuse the published content repository. Canonical URLs, Open Graph metadata and the sitemap use SITE_URL or VERCEL_PROJECT_PRODUCTION_URL. Missing production origins disable indexing. Admin and API routes have noindex headers.
 
 Security headers include CSP, HSTS in production, frame restrictions and referrer controls. Next.js hydration and the desktop's inline positioning require inline scripts and styles in this policy. Markdown is rendered without raw HTML and external images are presented as links. The proxy checks publication before serving article and project detail pages, enabling HTTP 404 responses.
+
+## Phase 13
+
+Vitest tests core state and validation modules with V8 coverage thresholds. Playwright exercises desktop and mobile Chromium against an isolated development server. Existing Node and opt-in database tests remain available.
+
+Portfolio views, the terminal and file manager load on demand. The virtual filesystem is built lazily and indexes directory children. Public articles carry a single Markdown body in the client content snapshot. The system panel sits above the managed desktop stacking context. API origin checks account for the incoming host and the configured HTTPS origin.
+
+Measurement methodology and local results are documented in docs/testing-performance.md.

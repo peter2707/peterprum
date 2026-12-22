@@ -16,7 +16,7 @@
     "db:status": "prisma migrate status",
     "admin:create": "tsx scripts/admin-create.ts",
     "test:auth": "node --import tsx --test tests/auth.test.ts",
-    "test": "npm run test:virtual && npm run test:auth && npm run test:cms && npm run test:phase10 && npm run test:analytics && npm run test:seo",
+    "test": "npm run test:virtual && npm run test:auth && npm run test:cms && npm run test:phase10 && npm run test:analytics && npm run test:seo && npm run test:unit",
     "test:cms": "node --import tsx --test tests/cms.test.ts",
     "test:cms:db": "node --conditions=react-server --import tsx --test tests/cms.integration.test.ts",
     "test:phase10": "node --conditions=react-server --import tsx --test tests/phase10.integration.test.ts",
@@ -26,7 +26,11 @@
     "test:analytics:http": "node --conditions=react-server --import tsx --test tests/analytics.http.test.ts",
     "test:seo": "node --import tsx --test tests/seo.test.ts",
     "test:phase12:http": "node --import tsx --test tests/phase12.http.test.ts",
-    "test:phase12:browser": "node tests/phase12.browser.mjs"
+    "test:phase12:browser": "node tests/phase12.browser.mjs",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "perf:measure": "node scripts/measure-performance.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -52,20 +56,27 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "effect": "3.22.6",
     "mysql2": "3.27.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

@@ -5,6 +5,7 @@ import { AnalyticsTracker } from "@/components/analytics-tracker";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useShallow } from "zustand/react/shallow";
 import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
@@ -125,7 +126,11 @@ export function Desktop() {
   const surface = useRef<HTMLDivElement>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
-  const { windows, active, initialized, setViewport, setAllowed, open, focus, minimize, toggleMaximize, setMode } = useWindowStore();
+  const { windows, active, initialized, setViewport, setAllowed, open, focus, minimize, toggleMaximize, setMode } = useWindowStore(useShallow(state => ({
+    windows: state.windows, active: state.active, initialized: state.initialized, setViewport: state.setViewport,
+    setAllowed: state.setAllowed, open: state.open, focus: state.focus, minimize: state.minimize,
+    toggleMaximize: state.toggleMaximize, setMode: state.setMode,
+  })));
 
   useEffect(() => {
     setAllowed(desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map((app) => app.id));

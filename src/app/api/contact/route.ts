@@ -1,3 +1,4 @@
+import { isSameOrigin } from "@/lib/security/origin";
 import { monitored } from "@/lib/monitoring";
 import { submitContact } from "@/lib/contact";
 
@@ -6,7 +7,7 @@ async function handlePost(request: Request) {
   const length = Number(request.headers.get("content-length"));
   if (!length || length > 16000) return Response.json({ message: "Invalid request size." }, { status: 413 });
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ message: "Invalid origin." }, { status: 403 });
+  if (origin && !isSameOrigin(request)) return Response.json({ message: "Invalid origin." }, { status: 403 });
   try {
     const body: unknown = await request.json();
     const result = await submitContact(body, request.headers);

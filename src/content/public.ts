@@ -8,7 +8,7 @@ export type PublicContent = {
   experience: { title: string; organisation: string; period: string; responsibilities: string[]; achievements: string[]; technologies: string[] }[];
   certifications: { title: string; issuer: string; date: string; url: string; image: string }[];
   skillCategories: { name: string; skills: string[] }[];
-  articles: { slug: string; title: string; category: string; tags: string[]; state: "published"; paragraphs: string[]; code: string; body?: string }[];
+  articles: { slug: string; title: string; category: string; tags: string[]; state: "published"; body: string }[];
   timeline: { title: string; period: string; category: string; description: string }[];
 };
 

@@ -20,15 +20,6 @@ function period(start: Date | null, end: Date | null) {
   const year = (date: Date) => String(date.getUTCFullYear());
   return start ? `${year(start)} – ${end ? year(end) : "Present"}` : end ? year(end) : "";
 }
-function articleBody(body: string) {
-  const code: string[] = [];
-  const text = body.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, block: string) => {
-    code.push(block.trimEnd());
-    return "";
-  });
-  return { paragraphs: text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean), code: code.join("\n\n") };
-}
-
 export async function getPublicContent(): Promise<PublicContent> {
   const db = getDatabase();
   const [profile, socials, projects, education, experience, certifications, skills, articles, timeline, settings] = await Promise.all([
@@ -67,7 +58,7 @@ export async function getPublicContent(): Promise<PublicContent> {
       date: c.issuedAt ? c.issuedAt.toISOString().slice(0, 10) : "", url: publicLink(c.credentialUrl), image: publicAsset(c.image) })),
     skillCategories: skills.map((group) => ({ name: group.name, skills: group.skills.map((skill) => skill.name) })).filter((group) => group.skills.length),
     articles: articles.map((a) => ({ slug: a.slug, title: a.title, category: a.category?.name || "General",
-      tags: a.tags.map((tag) => tag.name), state: "published", body: a.body, ...articleBody(a.body) })),
+      tags: a.tags.map((tag) => tag.name), state: "published", body: a.body })),
     timeline: timeline.map((event) => ({ title: event.title, description: event.description, category: event.category,
       period: event.periodLabel || (event.occurredAt ? event.occurredAt.toISOString().slice(0, 10) : "") })),
   };
