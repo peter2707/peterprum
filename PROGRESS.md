@@ -91,3 +91,11 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Added server-side contact submissions, honeypot and rate limiting, plus an administrator inbox with read, unread, archive, spam and delete actions.
 - Verified file validation, local storage, contact limits and publication filtering against disposable PostgreSQL. Authenticated upload, media delivery, contact and protected routes passed HTTP checks. The Vercel Blob provider requires a connected store and has not been tested live.
 - Next action: Phase 11, analytics and monitoring.
+
+## Phase 11 — Complete
+
+- Added opt-in first-party analytics for desktop and article views, app opens, project views, resume downloads, social clicks, contact submissions and terminal command categories.
+- Added privacy controls, bounded event validation, anonymous 24-hour visitor sessions and retention cleanup. Raw terminal input is never collected.
+- Added a health endpoint, structured service logs, API timings and statuses, error records, and a protected monitoring page with audit and failed-login summaries.
+- Verified the migration and analytics against disposable PostgreSQL. HTTP checks passed for health, analytics cookies and authenticated monitoring.
+- Next action: Phase 12, security, accessibility and SEO.

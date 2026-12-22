@@ -325,3 +325,16 @@ model AuthRateLimit {
 
   @@index([expiresAt])
 }
+
+model ServiceMetric {
+  id         String   @id @default(cuid())
+  kind       String
+  route      String
+  status     Int?
+  durationMs Int?
+  code       String?
+  createdAt  DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@index([route, createdAt])
+}

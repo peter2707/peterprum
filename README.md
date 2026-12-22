@@ -75,3 +75,11 @@ Use /admin/media for PNG, JPEG, WebP and PDF uploads up to 4 MB. Images require 
 The contact form submits to /api/contact and stores messages in /admin/inbox. AUTH_SECRET is required for hashed rate-limit keys. The form uses a honeypot and a database-backed limit of five submissions per source per 15 minutes. Configure trusted proxy headers as described under authentication. Without a trusted proxy, local requests share a limit.
 
 The Phase 10 database test can be run with RUN_PHASE10_DB_TESTS=1, AUTH_SECRET and DATABASE_URL against an empty disposable local peter_port_test database after migrations. Run npm run test:phase10. The optional npm run test:phase10:http requires RUN_PHASE10_HTTP_TESTS=1, TEST_BASE_URL and test administrator credentials against a disposable running instance.
+
+## Analytics and monitoring
+
+Enable analytics in the website settings under /admin. Collection is disabled by default. Events respect browser Do Not Track and Global Privacy Control. Visitor cookies expire after 24 hours. Analytics and service metrics are eligible for cleanup after 90 and 30 days respectively during subsequent traffic.
+
+Visit /admin/monitoring for measured API response times, HTTP statuses, recent errors, failed sign-ins and administrator audit activity. The public /api/health endpoint returns a minimal database connectivity status. Configure an external uptime service to probe it after deployment. Database outages may prevent health samples from being stored, and process uptime only describes the current instance.
+
+Apply the new Prisma migration with npm run db:deploy. Run npm run test:analytics:db with RUN_ANALYTICS_DB_TESTS=1, AUTH_SECRET and DATABASE_URL against an empty disposable local peter_port_test database. The optional test:analytics:http script requires RUN_ANALYTICS_HTTP_TESTS=1, TEST_BASE_URL and test administrator credentials on a disposable running instance.

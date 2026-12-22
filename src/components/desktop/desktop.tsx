@@ -1,5 +1,8 @@
 "use client";
 
+import { AnalyticsTracker } from "@/components/analytics-tracker";
+
+
 import { useEffect, useRef, useState } from "react";
 import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
 import { desktopApps } from "./apps";
@@ -171,6 +174,7 @@ export function Desktop() {
 
   return (
     <main className="desktop">
+      <AnalyticsTracker enabled={settings.analyticsEnabled} page="desktop" />
       <SystemPanel onHome={() => open("home")} />
       <div className="desktop-surface managed-surface" data-wallpaper={settings.wallpaper} ref={surface}
         onPointerDown={() => setContextMenu(null)}

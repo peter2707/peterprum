@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics/client";
 import { create } from "zustand";
 import { desktopApps, type DesktopApp } from "./apps";
 
@@ -85,6 +86,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
       get().focus(id);
       return;
     }
+    if (id !== "home") track("APP_OPEN", id);
     set((state) => {
       const offset = (state.windows.length % 5) * 22;
       const rect = fitRect({ width: id === "home" ? 560 : 620, height: id === "home" ? 350 : 400,
@@ -95,6 +97,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     });
   },
   focus: (id) => set((state) => {
+    if (id !== "home" && state.windows.some((item) => item.id === id && item.minimized)) track("APP_OPEN", id);
     if (state.active === id && state.windows.some((item) => item.id === id && !item.minimized)) return state;
     return { active: id, counter: state.counter + 1,
       windows: state.windows.map((item) => item.id === id ? { ...item, minimized: false, z: state.counter + 1 } : item) };

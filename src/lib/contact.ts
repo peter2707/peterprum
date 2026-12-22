@@ -32,6 +32,10 @@ export async function submitContact(input: unknown, headers: Headers) {
       "expiresAt" = CASE WHEN "AuthRateLimit"."expiresAt" <= NOW() THEN NOW() + INTERVAL '15 minutes' ELSE "AuthRateLimit"."expiresAt" END
     RETURNING "count"`;
   if ((rows[0]?.count ?? 100) > 5) return { status: 429, message: "Too many submissions. Please try again later." };
-  await db.contactMessage.create({ data: { name: parsed.data.name, email: parsed.data.email, message: parsed.data.message } });
+  await db.$transaction(async tx => {
+    await tx.contactMessage.create({ data: { name: parsed.data.name, email: parsed.data.email, message: parsed.data.message } });
+    if (readSiteSettings(settings?.values).analyticsEnabled && headers.get("dnt") !== "1" && headers.get("sec-gpc") !== "1")
+      await tx.analyticsEvent.create({ data: { kind: "CONTACT_SUBMISSION" } });
+  });
   return { status: 200, message: "Message received." };
 }

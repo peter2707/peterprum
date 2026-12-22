@@ -39,10 +39,16 @@ async function AdminWorkspace({ searchParams }: { searchParams: Promise<Record<s
           <span>{item.action} · {item.resource}</span><small>{item.createdAt.slice(0, 10)}</small></li>)}</ul> : <p>No audit activity in this range.</p>}
       </section>
     </div>
+    <div className="cms-columns">
+      <section className="cms-panel"><h2>Devices</h2>{data.devices.length ? <ul>{data.devices.map(row =>
+        <li key={row.device}><span>{row.device}</span><strong>{row._count._all}</strong></li>)}</ul> : <p>No device data recorded.</p>}</section>
+      <section className="cms-panel"><h2>Referring hosts</h2>{data.referrers.length ? <ul>{data.referrers.map(row =>
+        <li key={row.referrerHost}><span>{row.referrerHost}</span><strong>{row._count.referrerHost}</strong></li>)}</ul> : <p>No external referrers recorded.</p>}</section>
+    </div>
     <section className="cms-panel"><h2>System</h2><p>Database connection {data.healthy ? "healthy" : "unavailable"}.</p>
       <p>{data.messages} unread contact messages in this range.</p>
       <p>{data.failedLogins} failed sign-ins in this range.</p>
-      <Link href="/admin/content/profile">Edit profile</Link></section>
+      <Link href="/admin/monitoring">Open monitoring</Link> · <Link href="/admin/content/profile">Edit profile</Link></section>
   </AdminShell>;
 }
 export default function AdminPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

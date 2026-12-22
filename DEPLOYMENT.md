@@ -17,3 +17,7 @@ Recommended initial hosting is Vercel for Next.js, Neon for PostgreSQL, and obje
 7. Verify the production URL, authentication, published content, health checks, uploads, contact submissions and backup restoration. Configure domain DNS and usage alerts.
 
 Production deployment requires explicit approval for any paid resources. No production resources have been provisioned.
+
+## Monitoring after deployment
+
+Configure an external uptime monitor to request /api/health. Stored probe statistics cannot capture outages when PostgreSQL is unavailable. Review /admin/monitoring and the hosting provider's structured logs for errors and API response times.

@@ -39,3 +39,9 @@ CMS resources define an allowlisted field catalog. Server actions authorize ever
 ## Phase 10
 
 Published articles have shareable routes, Markdown rendering and syntax highlighting. Authorized administrators manage media and contact messages. Development uses local disk storage and production uses Vercel Blob. Contact submissions use server validation, a honeypot and database-backed rate limits.
+
+## Phase 11
+
+Analytics are opt-in through website settings. Client events use an allowlist and anonymous 24-hour sessions. The server records contact submissions directly. Analytics respect Do Not Track and Global Privacy Control, and retain only coarse device categories and external referrer hostnames. Terminal inputs are reduced to categories before transmission.
+
+Service metrics are stored in PostgreSQL and emitted as structured logs. The monitoring page reports observed API timings, errors, audit records, process uptime and stored health probes. External uptime checks are needed to detect outages while the application or database is unavailable.

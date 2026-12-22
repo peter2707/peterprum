@@ -1,9 +1,10 @@
+import { monitored } from "@/lib/monitoring";
 import { getAdministrator } from "@/lib/auth/authorize";
 import { getDatabase } from "@/lib/database";
 import { maxFileBytes, validateFile, storeFile, removeFile } from "@/lib/media/files";
 import { revalidatePath } from "next/cache";
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const admin = await getAdministrator();
   if (!admin) return Response.json({ message: "Sign in required." }, { status: 401 });
   if (request.headers.get("origin") !== new URL(request.url).origin) return Response.json({ message: "Invalid origin." }, { status: 403 });
@@ -31,4 +32,9 @@ export async function POST(request: Request) {
     if (key) { try { await removeFile(key); } catch { console.error("Media cleanup failed."); } }
     return Response.json({ message: error instanceof Error && !key ? error.message : "Upload failed." }, { status: 400 });
   }
+}
+
+
+export async function POST(request: Request) {
+  return monitored("admin-media", () => handlePost(request));
 }

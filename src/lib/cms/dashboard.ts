@@ -28,6 +28,11 @@ export async function dashboardData(days: number) {
     const rows = await db.analyticsEvent.groupBy({ by: ["subject"], where: { ...where, kind: kind as "PROJECT_VIEW" | "ARTICLE_VIEW", subject: { not: null } }, _count: { subject: true }, orderBy: { _count: { subject: "desc" } }, take: 5 });
     return rows.map((row) => ({ subject: row.subject || "", count: row._count.subject }));
   }));
+  const [devices, referrers] = await Promise.all([
+    db.analyticsEvent.groupBy({ by: ["device"], where: { ...where, kind: "PAGE_VIEW", device: { not: null } }, _count: { _all: true } }),
+    db.analyticsEvent.groupBy({ by: ["referrerHost"], where: { ...where, kind: "PAGE_VIEW", referrerHost: { not: null } },
+      _count: { referrerHost: true }, orderBy: { _count: { referrerHost: "desc" } }, take: 5 }),
+  ]);
   const counts = Object.fromEntries(events.map((entry) => [entry.kind, entry._count._all]));
   const chart = Array.from({ length: days }, (_, index) => {
     const date = new Date(start);
@@ -36,5 +41,5 @@ export async function dashboardData(days: number) {
     return { day, views: daily.find((entry) => entry.day === day)?.count || 0 };
   });
   return { counts, chart, unique: unique.length, activity: activity.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
-    popularProjects, popularArticles, projects, articles, messages, failedLogins, healthy: Boolean(health), usage: usage.map((item) => ({ ...item, count: item._count._all })) };
+    devices, referrers, popularProjects, popularArticles, projects, articles, messages, failedLogins, healthy: Boolean(health), usage: usage.map((item) => ({ ...item, count: item._count._all })) };
 }

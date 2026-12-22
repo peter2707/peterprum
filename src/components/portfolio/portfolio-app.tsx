@@ -1,5 +1,8 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
+
+
 import { useMemo, useState } from "react";
 import { Markdown, readingMinutes } from "./markdown";
 import { ContactForm } from "./contact-form";
@@ -39,7 +42,7 @@ function AboutView() {
     {content.profile.interests.length ? <Tags values={content.profile.interests} /> : <EmptyState>Career interests have not been added yet.</EmptyState>}
     <h2>Social links</h2>
     {content.profile.socials.length ? content.profile.socials.map((link) =>
-      <a className="portfolio-link" key={link.label} href={link.url} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)
+      <a className="portfolio-link" key={link.label} href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)
       : <EmptyState>Social links have not been added yet.</EmptyState>}
   </>;
 }
@@ -76,7 +79,7 @@ function ProjectsView() {
       <button aria-pressed={featured} onClick={() => setFeatured(!featured)}>Featured</button>
     </div>
     <div className="portfolio-list">{results.map((entry) =>
-      <button className="portfolio-card" key={entry.slug} onClick={() => setSelected(entry.slug)}>
+      <button className="portfolio-card" key={entry.slug} onClick={() => { track("PROJECT_VIEW", entry.slug); setSelected(entry.slug); }}>
         <span className="card-kicker">{entry.status}{entry.featured ? " · Featured" : ""}</span>
         <strong>{entry.title} <ArrowRight size={16} /></strong>
         <span>{entry.description}</span><Tags values={entry.technologies} />
@@ -99,7 +102,7 @@ function ArticlesView() {
     <a className="portfolio-link" href={"/articles/" + article.slug} target="_blank" rel="noreferrer">Open shareable article <ExternalLink size={14} /></a>
     <h2>Related articles</h2>
     {published.filter(entry => entry.slug !== article.slug && (entry.category === article.category || entry.tags.some(t => article.tags.includes(t)))).slice(0, 4).map(entry =>
-      <button className="portfolio-back" key={entry.slug} onClick={() => setSelected(entry.slug)}>{entry.title} <ArrowRight size={15} /></button>)}
+      <button className="portfolio-back" key={entry.slug} onClick={() => { track("ARTICLE_VIEW", entry.slug); setSelected(entry.slug); }}>{entry.title} <ArrowRight size={15} /></button>)}
   </>;
   const results = published.filter(entry => (category === "All categories" || entry.category === category)
     && [entry.title, entry.category, ...entry.tags].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
@@ -109,7 +112,7 @@ function ArticlesView() {
     <div className="portfolio-filters"><select aria-label="Article category" value={category} onChange={event => setCategory(event.target.value)}>
       <option>All categories</option>{[...new Set(published.map(entry => entry.category))].map(item => <option key={item}>{item}</option>)}
     </select></div>
-    <div className="portfolio-list">{results.map(entry => <button key={entry.slug} className="portfolio-card" onClick={() => setSelected(entry.slug)}>
+    <div className="portfolio-list">{results.map(entry => <button key={entry.slug} className="portfolio-card" onClick={() => { track("ARTICLE_VIEW", entry.slug); setSelected(entry.slug); }}>
       <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingMinutes(body(entry))} min read</span>
       <strong>{entry.title} <ArrowRight size={16} /></strong><Tags values={entry.tags} />
     </button>)}</div>
@@ -173,12 +176,12 @@ export function PortfolioApp({ id }: { id: AppId }) {
     {content.profile.email ? <a className="portfolio-link" href={`mailto:${content.profile.email}`}>{content.profile.email}</a>
       : null}
     {content.settings.contactEnabled && <ContactForm />}
-    {content.profile.socials.map((link) => <a key={link.label} className="portfolio-link" href={link.url} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)}
+    {content.profile.socials.map((link) => <a key={link.label} className="portfolio-link" href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)}
   </div>;
   if (id === "resume") return <div className="portfolio-view">
     <AppHeading eyebrow="Document preview" title="Resume" />
     <div className="resume-preview"><FileText size={20} /><h2>{content.profile.name}</h2><p>Resume document</p></div>
-    {content.profile.resume ? <a className="portfolio-link" href={content.profile.resume} download><Download size={16} /> Download resume PDF</a> : <EmptyState>No resume has been published yet.</EmptyState>}
+    {content.profile.resume ? <a className="portfolio-link" href={content.profile.resume} onClick={() => track("RESUME_DOWNLOAD")} download><Download size={16} /> Download resume PDF</a> : <EmptyState>No resume has been published yet.</EmptyState>}
   </div>;
   if (id === "system") return <div className="portfolio-view">
     <AppHeading eyebrow="About this desktop" title="System information" description="peter-port is a Linux-inspired portfolio workspace." />

@@ -16,11 +16,14 @@
     "db:status": "prisma migrate status",
     "admin:create": "tsx scripts/admin-create.ts",
     "test:auth": "node --import tsx --test tests/auth.test.ts",
-    "test": "npm run test:virtual && npm run test:auth && npm run test:cms && npm run test:phase10",
+    "test": "npm run test:virtual && npm run test:auth && npm run test:cms && npm run test:phase10 && npm run test:analytics",
     "test:cms": "node --import tsx --test tests/cms.test.ts",
     "test:cms:db": "node --conditions=react-server --import tsx --test tests/cms.integration.test.ts",
     "test:phase10": "node --conditions=react-server --import tsx --test tests/phase10.integration.test.ts",
-    "test:phase10:http": "node --import tsx --test tests/phase10.http.test.ts"
+    "test:phase10:http": "node --import tsx --test tests/phase10.http.test.ts",
+    "test:analytics": "node --import tsx --test tests/analytics.test.ts",
+    "test:analytics:db": "node --conditions=react-server --import tsx --test tests/analytics.integration.test.ts",
+    "test:analytics:http": "node --conditions=react-server --import tsx --test tests/analytics.http.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

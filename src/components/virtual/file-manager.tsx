@@ -1,5 +1,8 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
+
+
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, Download, FileText, Folder, Grid2X2, List, Search, ExternalLink } from "lucide-react";
 import { resolvePath, visitorHome, type VirtualNode } from "./filesystem";
@@ -7,6 +10,7 @@ import { usePublicContent } from "./content-context";
 import { useWindowStore } from "../desktop/window-store";
 
 function downloadNode(node: VirtualNode) {
+  if (node.download && node.app === "resume") track("RESUME_DOWNLOAD");
   const url = node.download || URL.createObjectURL(new Blob([node.text || ""], { type: "text/plain;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;

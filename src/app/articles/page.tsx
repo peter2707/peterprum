@@ -1,3 +1,5 @@
+import { AnalyticsTracker } from "@/components/analytics-tracker";
+import { analyticsEnabled } from "@/lib/analytics/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -14,7 +16,7 @@ async function ArticleList({ searchParams }: { searchParams: Promise<Record<stri
   const all = await publishedArticles();
   const results = all.filter(a => (!category || a.category === category) &&
     [a.title, a.summary, a.category, ...a.tags].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
-  return <main className="reading-page"><Link href="/">← Portfolio desktop</Link>
+  return <main className="reading-page"><AnalyticsTracker enabled={await analyticsEnabled()} page="articles" /><Link href="/">← Portfolio desktop</Link>
     <h1>Articles</h1>
     <form className="portfolio-filters"><input name="q" aria-label="Search articles" placeholder="Search articles" defaultValue={query} />
       <select name="category" aria-label="Category" defaultValue={category}><option value="">All categories</option>

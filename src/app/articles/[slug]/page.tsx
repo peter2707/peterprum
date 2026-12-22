@@ -1,3 +1,5 @@
+import { AnalyticsTracker } from "@/components/analytics-tracker";
+import { analyticsEnabled } from "@/lib/analytics/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +21,7 @@ async function Article({ params }: Props) {
   const article = all.find(a => a.slug === slug);
   if (!article) notFound();
   const related = all.filter(a => a.slug !== slug && (a.category === article.category || a.tags.some(t => article.tags.includes(t)))).slice(0, 4);
-  return <main className="reading-page"><Link href="/articles">← All articles</Link><article>
+  return <main className="reading-page"><AnalyticsTracker enabled={await analyticsEnabled()} page="article" article={article.slug} /><Link href="/articles">← All articles</Link><article>
     <p className="card-kicker">{article.category} · {readingMinutes(article.body)} min read</p>
     <h1>{article.title}</h1><p>{article.summary}</p>
     <div className="portfolio-tags">{article.tags.map(t => <span key={t}>{t}</span>)}</div>

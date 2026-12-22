@@ -1,5 +1,9 @@
 "use client";
 
+import { track } from "@/lib/analytics/client";
+import { commandCategory } from "@/lib/analytics/events";
+
+
 import { useEffect, useRef } from "react";
 import "@xterm/xterm/css/xterm.css";
 import { displayPath, visitorHome } from "./filesystem";
@@ -55,6 +59,7 @@ export function VirtualTerminal() {
         line = ""; cursor = 0;
         if (input) {
           history.push(input);
+          track("TERMINAL_CATEGORY", commandCategory(input.split(/\s+/)[0].toLowerCase()));
           const result = runCommand(input, cwd, history, filesystem);
           if (result.cwd) cwd = result.cwd;
           const color = result.tone === "error" ? "\x1b[31m" : result.tone === "success" ? "\x1b[32m" : "";
