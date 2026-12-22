@@ -19,3 +19,7 @@ Public application views read typed development content from src/content/develop
 ## Phase 5
 
 The virtual filesystem is an in-memory map derived from public development content. The terminal parses an explicit command allowlist and returns structured actions for the desktop. File downloads use generated text blobs or predefined public document URLs. No host filesystem access is available to visitors.
+
+## Phase 6
+
+Prisma 7 uses the PostgreSQL driver adapter and a lazily created server-only client. The schema covers content, media, administrator sessions, analytics, contact messages and audit records. Migrations are committed under prisma/migrations. The local seed is guarded against production and non-local databases.

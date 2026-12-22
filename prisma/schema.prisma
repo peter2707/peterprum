@@ -1,0 +1,319 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AdminRole {
+  OWNER
+  ADMIN
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+  SPAM
+}
+
+enum MediaKind {
+  IMAGE
+  DOCUMENT
+  RESUME
+}
+
+enum AnalyticsKind {
+  PAGE_VIEW
+  APP_OPEN
+  PROJECT_VIEW
+  ARTICLE_VIEW
+  RESUME_DOWNLOAD
+  SOCIAL_CLICK
+  CONTACT_SUBMISSION
+  TERMINAL_CATEGORY
+}
+
+model Administrator {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  role         AdminRole     @default(ADMIN)
+  sessions     AuthSession[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model AuthSession {
+  id              String        @id @default(cuid())
+  tokenHash       String        @unique
+  administratorId String
+  administrator   Administrator @relation(fields: [administratorId], references: [id], onDelete: Cascade)
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+
+  @@index([administratorId])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id           String            @id @default(cuid())
+  key          String            @unique
+  name         String
+  introduction String            @default("")
+  background   String            @default("")
+  interests    String[]
+  email        String?
+  imageId      String?
+  image        MediaAsset?       @relation("ProfileImage", fields: [imageId], references: [id], onDelete: SetNull)
+  resumeId     String?
+  resume       MediaAsset?       @relation("ProfileResume", fields: [resumeId], references: [id], onDelete: SetNull)
+  status       PublicationStatus @default(DRAFT)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model Project {
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  title        String
+  description  String
+  technologies String[]
+  architecture String            @default("")
+  challenge    String            @default("")
+  solution     String            @default("")
+  projectState String            @default("development")
+  githubUrl    String?
+  liveUrl      String?
+  featured     Boolean           @default(false)
+  status       PublicationStatus @default(DRAFT)
+  sortOrder    Int               @default(0)
+  media        ProjectMedia[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status, featured, sortOrder])
+}
+
+model ProjectMedia {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  sortOrder Int        @default(0)
+
+  @@unique([projectId, mediaId])
+  @@index([projectId, sortOrder])
+}
+
+model Education {
+  id           String            @id @default(cuid())
+  title        String
+  institution  String
+  major        String            @default("")
+  startDate    DateTime?
+  endDate      DateTime?
+  coursework   String[]
+  achievements String[]
+  status       PublicationStatus @default(DRAFT)
+  sortOrder    Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model Experience {
+  id               String            @id @default(cuid())
+  title            String
+  organisation     String
+  startDate        DateTime?
+  endDate          DateTime?
+  responsibilities String[]
+  achievements     String[]
+  technologies     String[]
+  status           PublicationStatus @default(DRAFT)
+  sortOrder        Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model SkillCategory {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  sortOrder Int     @default(0)
+  skills    Skill[]
+}
+
+model Skill {
+  id         String            @id @default(cuid())
+  name       String
+  categoryId String
+  category   SkillCategory     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  status     PublicationStatus @default(DRAFT)
+  sortOrder  Int               @default(0)
+
+  @@unique([categoryId, name])
+  @@index([categoryId, status, sortOrder])
+}
+
+model ArticleCategory {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String    @unique
+  articles Article[]
+}
+
+model Tag {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String    @unique
+  articles Article[]
+}
+
+model Article {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  title       String
+  summary     String            @default("")
+  body        String
+  categoryId  String?
+  category    ArticleCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags        Tag[]
+  status      PublicationStatus @default(DRAFT)
+  featured    Boolean           @default(false)
+  publishedAt DateTime?
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+model Certification {
+  id            String            @id @default(cuid())
+  title         String
+  issuer        String
+  issuedAt      DateTime?
+  credentialUrl String?
+  imageId       String?
+  image         MediaAsset?       @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  status        PublicationStatus @default(DRAFT)
+  sortOrder     Int               @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+model TimelineEvent {
+  id          String            @id @default(cuid())
+  title       String
+  description String
+  category    String
+  occurredAt  DateTime?
+  periodLabel String            @default("")
+  status      PublicationStatus @default(DRAFT)
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, occurredAt, sortOrder])
+}
+
+model SocialLink {
+  id        String            @id @default(cuid())
+  label     String
+  url       String
+  status    PublicationStatus @default(DRAFT)
+  sortOrder Int               @default(0)
+
+  @@index([status, sortOrder])
+}
+
+model MediaAsset {
+  id             String          @id @default(cuid())
+  storageKey     String          @unique
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  altText        String          @default("")
+  kind           MediaKind
+  profileImages  Profile[]       @relation("ProfileImage")
+  profileResumes Profile[]       @relation("ProfileResume")
+  projectMedia   ProjectMedia[]
+  certifications Certification[]
+  createdAt      DateTime        @default(now())
+
+  @@index([kind, createdAt])
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    MessageStatus @default(UNREAD)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model VisitorSession {
+  id        String           @id @default(cuid())
+  tokenHash String           @unique
+  device    String?
+  events    AnalyticsEvent[]
+  createdAt DateTime         @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model AnalyticsEvent {
+  id               String          @id @default(cuid())
+  kind             AnalyticsKind
+  subject          String?
+  device           String?
+  referrerHost     String?
+  visitorSessionId String?
+  visitorSession   VisitorSession? @relation(fields: [visitorSessionId], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now())
+
+  @@index([kind, createdAt])
+  @@index([subject, createdAt])
+  @@index([visitorSessionId])
+}
+
+model AuditLog {
+  id              String         @id @default(cuid())
+  administratorId String?
+  administrator   Administrator? @relation(fields: [administratorId], references: [id], onDelete: SetNull)
+  action          String
+  resource        String
+  resourceId      String?
+  createdAt       DateTime       @default(now())
+
+  @@index([administratorId, createdAt])
+  @@index([createdAt])
+}
+
+model SiteSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  values    Json
+  updatedAt DateTime @updatedAt
+}

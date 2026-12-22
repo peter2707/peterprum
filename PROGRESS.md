@@ -45,3 +45,13 @@ Lint, TypeScript, production build and HTTP checks for the homepage and resume P
 - Added focused tests using the Node test runner.
 - Lint, TypeScript, all four virtual tests and the production build passed. Interactive browser behavior remains untested end to end.
 - Next action: Phase 6, PostgreSQL, Prisma and migrations.
+
+## Phase 6 — Complete
+
+- Added Prisma 7 and PostgreSQL schema, initial migration, server-only client factory and local Compose configuration.
+- Added a local-only, idempotent development seed and database commands.
+- Applied the migration to an isolated PostgreSQL 17 container, ran the seed twice and verified migration status. The test database contained 2 projects, 2 articles and 0 administrators. The temporary container was stopped and removed.
+- Patched vulnerable Prisma CLI transitive dependencies with npm overrides. npm reports zero vulnerabilities.
+- Next action: Phase 7, connect public applications to published database content.
+
+Schema validation, Compose configuration validation, lint, TypeScript, virtual tests and production build passed.

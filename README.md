@@ -23,3 +23,23 @@ npm start
 ```
 
 See TASKS.md for the roadmap, PROGRESS.md for verified work, and ARCHITECTURE.md for decisions.
+
+## PostgreSQL and Prisma
+
+Copy `.env.example` to `.env` and adjust `DATABASE_URL` for your local database. The example credentials are for local development only.
+
+```bash
+docker compose -f compose.postgres.yml up -d
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+npm run dev
+```
+
+Use `npm run db:migrate -- --name <name>` when developing schema changes. Use `npm run db:deploy` to apply committed migrations in deployment. Check migration state with `npm run db:status`.
+
+The seed is idempotent, only accepts a local database outside production, and creates labeled development examples. It creates no administrator accounts. Replace example content before publishing. Public desktop views still use the Phase 4 development data until Phase 7.
+
+To stop the local database without removing its data, run `docker compose -f compose.postgres.yml down`. Removing the named volume deletes its data.
+
+For hosted PostgreSQL, set `DATABASE_URL` in the deployment environment and run migrations with `npm run db:deploy` during release. Keep credentials out of source control.

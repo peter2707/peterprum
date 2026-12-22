@@ -5,7 +5,7 @@
 - [x] 3. Window management, dock and launcher
 - [x] 4. Public applications with development data
 - [x] 5. Virtual filesystem and terminal
-- [ ] 6. PostgreSQL, Prisma and migrations
+- [x] 6. PostgreSQL, Prisma and migrations
 - [ ] 7. Database-backed public applications
 - [ ] 8. Administrator authentication
 - [ ] 9. Admin dashboard and content management
