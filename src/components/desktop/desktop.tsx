@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, Terminal, House, X } from "lucide-react";
-import { desktopApps, type DesktopApp } from "./apps";
+import { useEffect, useRef, useState } from "react";
+import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
+import { desktopApps } from "./apps";
+import { useWindowStore, type WindowId } from "./window-store";
+import { DesktopWindowView } from "./window-view";
+import { ApplicationLauncher } from "./launcher";
 
-type AppId = DesktopApp["id"];
+
 
 function BrandMark() {
   return (
@@ -108,71 +111,98 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
 }
 
 export function Desktop() {
-  const [selected, setSelected] = useState<AppId | null>(null);
-  const app = desktopApps.find((item) => item.id === selected);
-  const AppIcon = app?.icon;
+  const surface = useRef<HTMLDivElement>(null);
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const { windows, active, initialized, setViewport, open, focus, minimize, toggleMaximize, setMode } = useWindowStore();
+
+  useEffect(() => {
+    const element = surface.current;
+    if (!element) return;
+    const measure = () => setViewport({ width: element.clientWidth, height: element.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [setViewport]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setLauncherOpen((value) => !value);
+      }
+      if (event.key === "Escape") setContextMenu(null);
+      if (!active || launcherOpen) return;
+      if (event.altKey && event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        minimize(active);
+      }
+      if (event.altKey && event.key === "Enter") {
+        event.preventDefault();
+        toggleMaximize(active);
+      }
+      if ((event.ctrlKey || event.metaKey) && event.altKey && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        setMode(active, event.key === "ArrowLeft" ? "left" : "right");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, launcherOpen, minimize, toggleMaximize, setMode]);
+
+  function handleDock(id: WindowId) {
+    const existing = windows.find((item) => item.id === id);
+    if (existing && !existing.minimized && active === id) minimize(id);
+    else if (existing) focus(id);
+    else open(id);
+  }
 
   return (
     <main className="desktop">
-      <SystemPanel onHome={() => setSelected(null)} />
-      <div className="desktop-surface">
+      <SystemPanel onHome={() => open("home")} />
+      <div className="desktop-surface managed-surface" ref={surface}
+        onPointerDown={() => setContextMenu(null)}
+        onContextMenu={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          const bounds = event.currentTarget.getBoundingClientRect();
+          setContextMenu({ x: Math.max(0, Math.min(event.clientX - bounds.left, bounds.width - 200)),
+            y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height - 110)) });
+        }}>
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
           {desktopApps.slice(0, 4).map(({ id, label, icon: Icon, color }) => (
-            <button key={id} className={`shortcut ${selected === id ? "selected" : ""}`}
-              onClick={() => setSelected(id)} aria-pressed={selected === id}>
+            <button key={id} className={`shortcut ${active === id ? "selected" : ""}`}
+              onClick={() => open(id)}>
               <span className={`app-icon ${color}`}><Icon size={24} strokeWidth={1.7} /></span>
               <span>{label}</span>
             </button>
           ))}
         </aside>
 
-        <section className="welcome-window" aria-label={app ? app.label : "Welcome workspace"}>
-          <div className="window-bar">
-            <span className="window-symbol"><Terminal size={16} /></span>
-            <span>{app ? app.label : "Workspace home"}</span>
-            <span className="window-dots" aria-hidden="true"><i /><i /><i /></span>
-          </div>
-          {app && AppIcon ? (
-            <div className="welcome-content app-preview">
-              <span className={`app-icon ${app.color}`}><AppIcon size={26} /></span>
-              <p className="eyebrow">Application preview</p>
-              <h1>{app.label}</h1>
-              <p className="intro">This workspace will hold the {app.label.toLowerCase()} application.</p>
-              <button className="return-button" onClick={() => setSelected(null)}><House size={16} /> Back to home</button>
-            </div>
-          ) : (
-            <div className="welcome-content">
-              <p className="eyebrow"><span className="eyebrow-line" /> Personal portfolio</p>
-              <h1>Peter Prum<span className="heading-period">.</span></h1>
-              <p className="welcome-subtitle">Welcome to my workspace</p>
-              <p className="intro">A desktop portfolio for exploring my projects, experience, and technical journey.</p>
-              <div className="welcome-rule" />
-              <div className="welcome-footer">
-                <span><span className="status-dot" /> Workspace ready</span>
-                <span className="workspace-index" aria-hidden="true">HOME / 01</span>
-              </div>
-            </div>
-          )}
-        </section>
-        <div className="wallpaper-caption" aria-hidden="true">
-          <span className="caption-line" />
-          <span>Terrain / 01</span>
-        </div>
+        {initialized && windows.map((item) => <DesktopWindowView key={item.id} window={item} />)}
+        <div className="wallpaper-caption" aria-hidden="true"><span className="caption-line" /><span>Terrain / 01</span></div>
         <nav className="desktop-dock" aria-label="Application dock">
-          <button className={`dock-button ${selected === null ? "active" : ""}`} onClick={() => setSelected(null)} aria-label="Workspace home" title="Workspace home">
-            <House size={21} />
-          </button>
+          <button className="dock-button launcher-button" onClick={() => setLauncherOpen(true)}
+            aria-label="Open application launcher" title="Applications (Ctrl / ⌘ K)"><Grid2X2 size={21} /></button>
           <span className="dock-divider" />
+          <button className={`dock-button ${active === "home" ? "active" : ""} ${windows.some((w) => w.id === "home") ? "running" : ""}`}
+            onClick={() => handleDock("home")} aria-label="Workspace home" title="Workspace home"><House size={21} /></button>
           {desktopApps.map(({ id, label, icon: Icon, color }) => (
-            <button key={id} className={`dock-button ${color} ${selected === id ? "active" : ""}`}
-              onClick={() => setSelected(id)} aria-label={label} aria-pressed={selected === id} title={label}>
+            <button key={id} className={`dock-button ${color} ${active === id ? "active" : ""} ${windows.some((w) => w.id === id) ? "running" : ""}`}
+              onClick={() => handleDock(id)} aria-label={label} title={label}>
               <Icon size={21} strokeWidth={1.8} />
             </button>
           ))}
         </nav>
         <div className="desktop-version"><Monitor size={14} /> peter-port <span>v0.1</span></div>
+        {contextMenu && <div className="desktop-context-menu" style={{ left: contextMenu.x, top: contextMenu.y }}>
+          <button onClick={() => { setContextMenu(null); setLauncherOpen(true); }}>Applications</button>
+          <button onClick={() => { setContextMenu(null); open("home"); }}>Workspace home</button>
+        </div>}
       </div>
+      {launcherOpen && <ApplicationLauncher onClose={() => setLauncherOpen(false)} />}
     </main>
   );
 }

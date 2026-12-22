@@ -19,3 +19,12 @@ Renamed the project to peter-port and set the portfolio owner to Peter Prum. Pha
 - Added the responsive desktop design system, original procedural terrain wallpaper, system panel, clock, quick settings, theme persistence and fullscreen control.
 - Added shortcut and dock navigation with application previews. Window management and full applications remain scheduled for later phases.
 - Next action: Phase 3, window management, dock and launcher.
+
+## Phase 3 — Complete
+
+- Added shared Zustand window state, draggable and resizable windows, focus, close, minimize, maximize, restore and edge snapping.
+- Connected shortcuts and dock to windows. Added a searchable launcher, desktop context menu, keyboard shortcuts and fullscreen mobile window views.
+- Application contents remain previews until Phase 4.
+- Next action: Phase 4, public portfolio applications with development data.
+
+Validation passed for lint, TypeScript, production build and HTTP route smoke test. Interactive browser behavior has not been end-to-end tested.

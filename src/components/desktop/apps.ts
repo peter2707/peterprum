@@ -1,4 +1,4 @@
-import { Home, FolderCode, BriefcaseBusiness, GraduationCap, Terminal, Files, BookOpenText, Mail } from "lucide-react";
+import { Home, FolderCode, BriefcaseBusiness, GraduationCap, Terminal, Files, BookOpenText, Mail, Layers, BadgeCheck, FileText, Monitor } from "lucide-react";
 
 export const desktopApps = [
   { id: "about", label: "About", icon: Home, color: "cyan" },
@@ -9,6 +9,10 @@ export const desktopApps = [
   { id: "contact", label: "Contact", icon: Mail, color: "teal" },
   { id: "terminal", label: "Terminal", icon: Terminal, color: "green" },
   { id: "files", label: "Files", icon: Files, color: "blue" },
+  { id: "skills", label: "Skills", icon: Layers, color: "teal" },
+  { id: "certifications", label: "Certifications", icon: BadgeCheck, color: "amber" },
+  { id: "resume", label: "Resume", icon: FileText, color: "violet" },
+  { id: "system", label: "System information", icon: Monitor, color: "blue" },
 ] as const;
 
 export type DesktopApp = (typeof desktopApps)[number];
