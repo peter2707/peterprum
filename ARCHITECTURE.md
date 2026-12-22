@@ -35,3 +35,7 @@ Auth.js uses encrypted JWT cookies backed by revocable database session records.
 ## Phase 9
 
 CMS resources define an allowlisted field catalog. Server actions authorize every mutation, validate inputs, and write content and audit records transactionally. Dashboard queries aggregate recorded events. Published site settings control desktop visibility, theme, wallpaper and metadata.
+
+## Phase 10
+
+Published articles have shareable routes, Markdown rendering and syntax highlighting. Authorized administrators manage media and contact messages. Development uses local disk storage and production uses Vercel Blob. Contact submissions use server validation, a honeypot and database-backed rate limits.

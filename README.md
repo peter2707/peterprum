@@ -62,6 +62,16 @@ Visit `/admin/login` to sign in. Sessions expire after eight hours and can be re
 
 Sign in at `/admin/login` and open the content section from the sidebar. Create and edit entries, choose Draft or Published, and use the preview before saving. The list supports search, status filters, sorting, pagination and ordering. Deletion requires confirmation.
 
-Profile settings include the contact email, image and resume references. Media uploads and the contact inbox are scheduled for Phase 10. Website settings control desktop applications, shortcuts, wallpaper, default theme and search metadata. Analytics collection is scheduled for Phase 11.
+Profile settings include the contact email, image and resume references. Media uploads and the contact inbox are available in the administration sidebar. Website settings control desktop applications, shortcuts, wallpaper, default theme and search metadata. Analytics collection is scheduled for Phase 11.
 
 Run the optional CMS integration test against an **empty, disposable local** PostgreSQL database named `peter_port_test` after applying migrations. Set `RUN_CMS_DB_TESTS=1` and `DATABASE_URL` for the command `npm run test:cms:db`. The test creates and removes test records.
+
+## Articles, media and contact
+
+Published articles are available at /articles and /articles/[slug]. The editor supports Markdown, code highlighting and a live preview. Drafts and future-dated articles remain private.
+
+Use /admin/media for PNG, JPEG, WebP and PDF uploads up to 4 MB. Images require alternative text. Remove content references before deleting an asset. Development stores uploads in the ignored .local-media directory. Production defaults to Vercel Blob. Connect a **public** Blob store to the Vercel project using OIDC or BLOB_READ_WRITE_TOKEN. Public blobs are accessible to anyone with their URL, including assets not yet linked to published content. Avoid uploading confidential files. MEDIA_STORAGE can select local or blob for non-Vercel environments.
+
+The contact form submits to /api/contact and stores messages in /admin/inbox. AUTH_SECRET is required for hashed rate-limit keys. The form uses a honeypot and a database-backed limit of five submissions per source per 15 minutes. Configure trusted proxy headers as described under authentication. Without a trusted proxy, local requests share a limit.
+
+The Phase 10 database test can be run with RUN_PHASE10_DB_TESTS=1, AUTH_SECRET and DATABASE_URL against an empty disposable local peter_port_test database after migrations. Run npm run test:phase10. The optional npm run test:phase10:http requires RUN_PHASE10_HTTP_TESTS=1, TEST_BASE_URL and test administrator credentials against a disposable running instance.

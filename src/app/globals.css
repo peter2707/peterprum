@@ -762,3 +762,23 @@ button.portfolio-card:hover { border-color: var(--accent); background: #91b5e512
   .cms-top { padding: 0 12px; }
   .cms-top > div > span { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
 }
+
+.reading-page { max-width: 850px; margin: 0 auto; padding: 48px 24px; min-height: 100vh; color: #e4ecf7; background: #101827; line-height: 1.65; }
+.reading-page h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.15; margin: 24px 0; }
+.reading-page h2, .markdown-body h2 { font-size: 1.6rem; margin: 1.3em 0 .5em; }
+.reading-page a, .markdown-body a { color: #87e1e7; text-decoration: underline; }
+.markdown-body { overflow-wrap: anywhere; line-height: 1.65; }
+.markdown-body p, .markdown-body ul, .markdown-body ol { margin: .8em 0; }
+.markdown-body ul { list-style: disc; padding-left: 1.5em; }
+.markdown-body ol { list-style: decimal; padding-left: 1.5em; }
+.markdown-body pre { overflow-x: auto; background: #101827; padding: 16px; border-radius: 10px; }
+.markdown-body :not(pre) > code { background: #233149; padding: 2px 4px; border-radius: 4px; }
+.markdown-body .hljs-keyword, .markdown-body .hljs-selector-tag { color: #c4a6ff; }
+.markdown-body .hljs-string, .markdown-body .hljs-attr { color: #9ee3b3; }
+.markdown-body .hljs-number, .markdown-body .hljs-title { color: #91d5ff; }
+.markdown-body .hljs-comment { color: #a0aec0; }
+.markdown-body blockquote { border-left: 3px solid #70cbd3; padding-left: 14px; }
+.markdown-body table { display: block; overflow-x: auto; }
+.markdown-body td, .markdown-body th { border: 1px solid #526077; padding: 6px; }
+.media-preview { width: 100%; max-width: 320px; height: 180px; object-fit: contain; border-radius: 8px; }
+.message-body { white-space: pre-wrap; overflow-wrap: anywhere; }

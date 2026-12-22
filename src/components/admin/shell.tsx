@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { LayoutDashboard, LogOut, Monitor, ExternalLink } from "lucide-react";
+import { LayoutDashboard, LogOut, Monitor, ExternalLink, Images, Inbox } from "lucide-react";
 import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resources";
 import { logout } from "@/app/admin/actions";
 
-export function AdminShell({ email, active, children }: { email: string; active?: ResourceKey; children: React.ReactNode }) {
+export function AdminShell({ email, active, section, children }: { email: string; active?: ResourceKey; section?: "media" | "inbox"; children: React.ReactNode }) {
   return <main className="cms-shell">
     <aside className="cms-sidebar">
       <Link href="/admin" className="cms-brand"><Monitor size={20} /> peter-port <span>Admin</span></Link>
       <nav aria-label="Administration">
-        <Link href="/admin" aria-current={!active ? "page" : undefined}><LayoutDashboard size={16} /> Overview</Link>
+        <Link href="/admin" aria-current={!active && !section ? "page" : undefined}><LayoutDashboard size={16} /> Overview</Link>
+        <Link href="/admin/media" aria-current={section === "media" ? "page" : undefined}><Images size={16} /> Media library</Link>
+        <Link href="/admin/inbox" aria-current={section === "inbox" ? "page" : undefined}><Inbox size={16} /> Contact inbox</Link>
         <p>Content</p>
         {resourceKeys.map((key) => <Link key={key} href={"/admin/content/" + key} aria-current={active === key ? "page" : undefined}>{resourceConfig(key).label}</Link>)}
       </nav>

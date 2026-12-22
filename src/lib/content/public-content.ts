@@ -3,7 +3,9 @@ import { getDatabase } from "@/lib/database";
 import { readSiteSettings } from "@/lib/cms/validation";
 import { emptyContent, type PublicContent } from "@/content/public";
 
-function publicAsset(key?: string | null) {
+function publicAsset(asset?: { id: string; storageKey: string } | null) {
+  const key = asset?.storageKey;
+  if (key && (key.startsWith("local/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(key))) return "/media/" + asset!.id;
   if (!key || !/^\/(documents|uploads|media)\/[a-zA-Z0-9_./-]+$/.test(key) || key.includes("..")) return "";
   return key;
 }
@@ -49,23 +51,23 @@ export async function getPublicContent(): Promise<PublicContent> {
     profile: profile ? {
       name: profile.name, introduction: profile.introduction, background: profile.background,
       interests: profile.interests, email: site.contactEnabled ? profile.email || "" : "",
-      image: profile.image?.kind === "IMAGE" ? publicAsset(profile.image.storageKey) : "",
-      resume: profile.resume?.kind === "RESUME" ? publicAsset(profile.resume.storageKey) : "",
+      image: profile.image?.kind === "IMAGE" ? publicAsset(profile.image) : "",
+      resume: profile.resume?.kind === "RESUME" ? publicAsset(profile.resume) : "",
       socials: socials.map((link) => ({ label: link.label, url: publicLink(link.url) })).filter((link) => link.url),
     } : { ...emptyContent.profile, socials: socials.map((link) => ({ label: link.label, url: publicLink(link.url) })).filter((link) => link.url) },
     projects: projects.map((p) => ({ slug: p.slug, title: p.title, description: p.description,
       technologies: p.technologies, status: p.projectState, featured: p.featured, architecture: p.architecture,
       challenge: p.challenge, solution: p.solution, github: publicLink(p.githubUrl), live: publicLink(p.liveUrl),
-      screenshot: publicAsset(p.media.find((m) => m.media.kind === "IMAGE")?.media.storageKey) })),
+      screenshot: publicAsset(p.media.find((m) => m.media.kind === "IMAGE")?.media) })),
     education: education.map((e) => ({ title: e.title, institution: e.institution, major: e.major,
       period: period(e.startDate, e.endDate), coursework: e.coursework, achievements: e.achievements })),
     experience: experience.map((e) => ({ title: e.title, organisation: e.organisation, period: period(e.startDate, e.endDate),
       responsibilities: e.responsibilities, achievements: e.achievements, technologies: e.technologies })),
     certifications: certifications.map((c) => ({ title: c.title, issuer: c.issuer,
-      date: c.issuedAt ? c.issuedAt.toISOString().slice(0, 10) : "", url: publicLink(c.credentialUrl), image: publicAsset(c.image?.storageKey) })),
+      date: c.issuedAt ? c.issuedAt.toISOString().slice(0, 10) : "", url: publicLink(c.credentialUrl), image: publicAsset(c.image) })),
     skillCategories: skills.map((group) => ({ name: group.name, skills: group.skills.map((skill) => skill.name) })).filter((group) => group.skills.length),
     articles: articles.map((a) => ({ slug: a.slug, title: a.title, category: a.category?.name || "General",
-      tags: a.tags.map((tag) => tag.name), state: "published", ...articleBody(a.body) })),
+      tags: a.tags.map((tag) => tag.name), state: "published", body: a.body, ...articleBody(a.body) })),
     timeline: timeline.map((event) => ({ title: event.title, description: event.description, category: event.category,
       period: event.periodLabel || (event.occurredAt ? event.occurredAt.toISOString().slice(0, 10) : "") })),
   };

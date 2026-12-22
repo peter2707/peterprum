@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import { Markdown, readingMinutes } from "./markdown";
+import { ContactForm } from "./contact-form";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
 import { usePublicContent } from "../virtual/content-context";
@@ -82,42 +84,37 @@ function ProjectsView() {
     {!results.length && <EmptyState>No projects match your filters.</EmptyState>}
   </>;
 }
-function HighlightedCode({ code }: { code: string }) {
-  const tokens = code.split(/("[^"]*"|\b(?:type|const|export|return|function|interface)\b)/g);
-  return <pre className="portfolio-code"><code>{tokens.map((token, index) =>
-    <span key={index} className={token.startsWith('"') ? "code-string" : /^(type|const|export|return|function|interface)$/.test(token) ? "code-keyword" : undefined}>{token}</span>)}</code></pre>;
-}
 function ArticlesView() {
   const { content } = usePublicContent();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState<string | null>(null);
-  const published = content.articles.filter((article) => article.state === "published");
-  const article = published.find((entry) => entry.slug === selected);
-  const readingTime = (paragraphs: string[]) => Math.max(1, Math.ceil(paragraphs.join(" ").split(/\s+/).length / 200));
+  const published = content.articles.filter(article => article.state === "published");
+  const article = published.find(entry => entry.slug === selected);
+  const body = (a: typeof published[number]) => a.body || a.paragraphs.join("\n\n") + (a.code ? "\n\n```ts\n" + a.code + "\n```" : "");
   if (article) return <>
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All articles</button>
-    <AppHeading eyebrow={`${article.category} · ${readingTime(article.paragraphs)} min read`} title={article.title} />
-    <Tags values={article.tags} />
-    {article.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-    {article.code && <HighlightedCode code={article.code} />}
+    <AppHeading eyebrow={article.category + " · " + readingMinutes(body(article)) + " min read"} title={article.title} />
+    <Tags values={article.tags} /><Markdown body={body(article)} />
+    <a className="portfolio-link" href={"/articles/" + article.slug} target="_blank" rel="noreferrer">Open shareable article <ExternalLink size={14} /></a>
     <h2>Related articles</h2>
-    {published.filter((entry) => entry.slug !== article.slug).map((entry) =>
+    {published.filter(entry => entry.slug !== article.slug && (entry.category === article.category || entry.tags.some(t => article.tags.includes(t)))).slice(0, 4).map(entry =>
       <button className="portfolio-back" key={entry.slug} onClick={() => setSelected(entry.slug)}>{entry.title} <ArrowRight size={15} /></button>)}
   </>;
-  const results = published.filter((entry) => (category === "All categories" || entry.category === category)
+  const results = published.filter(entry => (category === "All categories" || entry.category === category)
     && [entry.title, entry.category, ...entry.tags].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
   return <>
     <AppHeading eyebrow="Technical writing" title="Articles" description="Explore technical articles and writing." />
     <SearchField value={query} onChange={setQuery} placeholder="Search articles" />
-    <div className="portfolio-filters"><select aria-label="Article category" value={category} onChange={(event) => setCategory(event.target.value)}>
-      <option>All categories</option>{[...new Set(published.map((entry) => entry.category))].map((item) => <option key={item}>{item}</option>)}
+    <div className="portfolio-filters"><select aria-label="Article category" value={category} onChange={event => setCategory(event.target.value)}>
+      <option>All categories</option>{[...new Set(published.map(entry => entry.category))].map(item => <option key={item}>{item}</option>)}
     </select></div>
-    <div className="portfolio-list">{results.map((entry) => <button key={entry.slug} className="portfolio-card" onClick={() => setSelected(entry.slug)}>
-      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingTime(entry.paragraphs)} min read</span>
+    <div className="portfolio-list">{results.map(entry => <button key={entry.slug} className="portfolio-card" onClick={() => setSelected(entry.slug)}>
+      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingMinutes(body(entry))} min read</span>
       <strong>{entry.title} <ArrowRight size={16} /></strong><Tags values={entry.tags} />
     </button>)}</div>
     {!results.length && <EmptyState>No articles match your search.</EmptyState>}
+    <a className="portfolio-link" href="/articles" target="_blank" rel="noreferrer">Article index <ExternalLink size={14} /></a>
   </>;
 }
 
@@ -156,25 +153,6 @@ function TimelineView() {
   </>;
 }
 
-function ContactForm() {
-  const { content } = usePublicContent();
-  const [prepared, setPrepared] = useState(false);
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`Portfolio message from ${String(form.get("name")).trim()}`);
-    const body = encodeURIComponent(`Reply to: ${String(form.get("email")).trim()}\n\n${String(form.get("message")).trim()}`);
-    window.location.href = `mailto:${content.profile.email}?subject=${subject}&body=${body}`;
-    setPrepared(true);
-  }
-  return <form className="contact-form" onSubmit={submit}>
-    <label>Name<input name="name" required maxLength={100} /></label>
-    <label>Email<input name="email" type="email" required maxLength={254} /></label>
-    <label>Message<textarea name="message" required maxLength={3000} rows={5} /></label>
-    <button className="return-button" type="submit">Open email client</button>
-    {prepared && <p role="status">Your email client was requested. Send the message there to complete delivery.</p>}
-  </form>;
-}
 export function PortfolioApp({ id }: { id: AppId }) {
   const { content } = usePublicContent();
   if (id === "terminal") return <VirtualTerminal />;
@@ -193,8 +171,8 @@ export function PortfolioApp({ id }: { id: AppId }) {
   if (id === "contact") return <div className="portfolio-view">
     <AppHeading eyebrow="Get in touch" title="Contact" />
     {content.profile.email ? <a className="portfolio-link" href={`mailto:${content.profile.email}`}>{content.profile.email}</a>
-      : <EmptyState>Contact details and the submission form will be available when configured.</EmptyState>}
-    {content.profile.email && <ContactForm />}
+      : null}
+    {content.settings.contactEnabled && <ContactForm />}
     {content.profile.socials.map((link) => <a key={link.label} className="portfolio-link" href={link.url} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)}
   </div>;
   if (id === "resume") return <div className="portfolio-view">

@@ -9,7 +9,7 @@
 - [x] 7. Database-backed public applications
 - [x] 8. Administrator authentication
 - [x] 9. Admin dashboard and content management
-- [ ] 10. Articles, media and contact inbox
+- [x] 10. Articles, media and contact inbox
 - [ ] 11. Analytics and monitoring
 - [ ] 12. Security, accessibility and SEO
 - [ ] 13. Automated testing and performance

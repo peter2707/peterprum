@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Markdown } from "@/components/portfolio/markdown";
 import { saveAction } from "@/app/admin/content/actions";
 import { appIds, resourceConfig, type Field, type ResourceKey } from "@/lib/cms/resources";
 import type { ContentOptions } from "@/lib/cms/repository";
@@ -44,12 +45,12 @@ function FieldInput({ field, value, options }: { field: Field; value: unknown; o
 export function ContentEditor({ resource, record, options }: { resource: ResourceKey; record: Row; options: ContentOptions }) {
   const [state, action, pending] = useActionState(saveAction, { error: "" });
   const [preview, setPreview] = useState({ title: String(record.title || record.name || record.label || ""),
-    body: String(record.description || record.introduction || record.summary || record.body || "") });
+    body: String(record.body || record.description || record.introduction || record.summary || "") });
   return <div className="cms-editor">
     <form action={action} className="cms-editor-form" onChange={(event) => {
       const data = new FormData(event.currentTarget);
       setPreview({ title: String(data.get("title") || data.get("name") || data.get("label") || ""),
-        body: String(data.get("description") || data.get("introduction") || data.get("summary") || data.get("body") || "") });
+        body: String(data.get("body") || data.get("description") || data.get("introduction") || data.get("summary") || "") });
     }}>
       <input type="hidden" name="resource" value={resource} />
       {typeof record.id === "string" && <input type="hidden" name="id" value={record.id} />}
@@ -59,7 +60,7 @@ export function ContentEditor({ resource, record, options }: { resource: Resourc
     </form>
     <aside className="cms-panel cms-preview"><h2>Content preview</h2>
       <p className="eyebrow">Preview</p><h3>{preview.title || "Untitled entry"}</h3>
-      <p className="cms-prewrap">{preview.body || "Enter content to preview it here."}</p>
+      {resource === "articles" ? <Markdown body={preview.body || "Enter content to preview it here."} /> : <p className="cms-prewrap">{preview.body || "Enter content to preview it here."}</p>}
     </aside>
   </div>;
 }

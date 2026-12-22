@@ -1,0 +1,32 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { publishedArticles } from "@/lib/content/articles";
+import { Markdown, readingMinutes } from "@/components/portfolio/markdown";
+
+type Props = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: Props) {
+  await connection();
+  const { slug } = await params;
+  const article = (await publishedArticles()).find(a => a.slug === slug);
+  return article ? { title: article.title + " | Peter Prum", description: article.summary } : { title: "Article not found" };
+}
+async function Article({ params }: Props) {
+  await connection();
+  const { slug } = await params;
+  const all = await publishedArticles();
+  const article = all.find(a => a.slug === slug);
+  if (!article) notFound();
+  const related = all.filter(a => a.slug !== slug && (a.category === article.category || a.tags.some(t => article.tags.includes(t)))).slice(0, 4);
+  return <main className="reading-page"><Link href="/articles">← All articles</Link><article>
+    <p className="card-kicker">{article.category} · {readingMinutes(article.body)} min read</p>
+    <h1>{article.title}</h1><p>{article.summary}</p>
+    <div className="portfolio-tags">{article.tags.map(t => <span key={t}>{t}</span>)}</div>
+    <Markdown body={article.body} />
+  </article>{related.length > 0 && <section><h2>Related articles</h2>{related.map(a =>
+    <p key={a.slug}><Link href={"/articles/" + a.slug}>{a.title}</Link></p>)}</section>}</main>;
+}
+export default function ArticlePage(props: Props) {
+  return <Suspense fallback={<main className="reading-page">Loading article…</main>}><Article {...props} /></Suspense>;
+}
