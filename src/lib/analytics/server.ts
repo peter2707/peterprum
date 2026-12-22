@@ -2,7 +2,8 @@ import "server-only";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { getDatabase } from "@/lib/database";
 import { readSiteSettings } from "@/lib/cms/validation";
-import { eventSchema, safeReferrer, validSubject } from "./events";
+import { safeReferrer, validSubject } from "./events";
+import { eventSchema } from "./schema";
 
 export async function analyticsEnabled() {
   if (!process.env.DATABASE_URL) return false;

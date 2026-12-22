@@ -4,6 +4,7 @@ import { AnalyticsTracker } from "@/components/analytics-tracker";
 
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
@@ -87,7 +88,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
         <span>{settings.name}</span>
       </button>
       <div className="panel-divider" />
-      <span className="panel-workspace">Workspace</span>
+      <Link className="panel-workspace" href="/about">Browse pages</Link>
       <div className="panel-clock" aria-label={date && time ? `${date}, ${time}` : "Local time"}>
         <span className="clock-date">{date || "Local time"}</span>
         <span className="clock-time">{time || "—:—"}</span>
@@ -173,7 +174,7 @@ export function Desktop() {
   }
 
   return (
-    <main className="desktop">
+    <main id="main-content" tabIndex={-1} className="desktop">
       <AnalyticsTracker enabled={settings.analyticsEnabled} page="desktop" />
       <SystemPanel onHome={() => open("home")} />
       <div className="desktop-surface managed-surface" data-wallpaper={settings.wallpaper} ref={surface}

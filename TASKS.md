@@ -11,7 +11,7 @@
 - [x] 9. Admin dashboard and content management
 - [x] 10. Articles, media and contact inbox
 - [x] 11. Analytics and monitoring
-- [ ] 12. Security, accessibility and SEO
+- [x] 12. Security, accessibility and SEO
 - [ ] 13. Automated testing and performance
 - [ ] 14. Docker, CI and documentation
 

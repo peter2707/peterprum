@@ -83,3 +83,11 @@ Enable analytics in the website settings under /admin. Collection is disabled by
 Visit /admin/monitoring for measured API response times, HTTP statuses, recent errors, failed sign-ins and administrator audit activity. The public /api/health endpoint returns a minimal database connectivity status. Configure an external uptime service to probe it after deployment. Database outages may prevent health samples from being stored, and process uptime only describes the current instance.
 
 Apply the new Prisma migration with npm run db:deploy. Run npm run test:analytics:db with RUN_ANALYTICS_DB_TESTS=1, AUTH_SECRET and DATABASE_URL against an empty disposable local peter_port_test database. The optional test:analytics:http script requires RUN_ANALYTICS_HTTP_TESTS=1, TEST_BASE_URL and test administrator credentials on a disposable running instance.
+
+## Public pages and security
+
+The desktop links to conventional pages at /about, /projects, /articles, /education, /experience and /contact. Project and article details have shareable URLs. Set SITE_URL to the production HTTPS origin, such as https://example.com. Vercel can supply VERCEL_PROJECT_PRODUCTION_URL automatically. Without a production origin, indexing is disabled.
+
+The application sends security headers and a CSP that permits inline Next.js hydration scripts and desktop styles. Production disables eval. External Markdown images are links and uploaded images can use /media/ URLs. Review the CSP when adding third-party integrations.
+
+Run npm run test:seo for metadata checks. The optional test:phase12:http requires RUN_PHASE12_HTTP_TESTS=1 and TEST_BASE_URL. The browser smoke test requires Chrome and can use CHROME_PATH and TEST_BASE_URL. It checks keyboard window movement, dialog dismissal, mobile layout and CSP violations.

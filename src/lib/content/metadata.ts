@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { getDatabase } from "@/lib/database";
@@ -13,6 +14,5 @@ export async function portfolioMetadata(): Promise<Metadata> {
       settings = readSiteSettings(row?.values);
     } catch { /* Keep safe default metadata during a database outage. */ }
   }
-  return { title: settings.seoTitle || settings.name, description: settings.seoDescription,
-    openGraph: { title: settings.seoTitle || settings.name, description: settings.seoDescription, type: "website" } };
+  return pageMetadata(settings.seoTitle || settings.name, settings.seoDescription, "/");
 }

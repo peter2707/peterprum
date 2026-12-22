@@ -1,6 +1,7 @@
+import { eventSchema } from "../src/lib/analytics/schema";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { commandCategory, eventSchema, safeReferrer, validSubject } from "../src/lib/analytics/events";
+import { commandCategory, safeReferrer, validSubject } from "../src/lib/analytics/events";
 
 test("analytics accepts only bounded categories and published-content identifiers", () => {
   assert.equal(validSubject("APP_OPEN", "projects"), true);

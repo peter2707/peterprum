@@ -4,7 +4,7 @@ import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resour
 import { logout } from "@/app/admin/actions";
 
 export function AdminShell({ email, active, section, children }: { email: string; active?: ResourceKey; section?: "media" | "inbox" | "monitoring"; children: React.ReactNode }) {
-  return <main className="cms-shell">
+  return <main id="main-content" tabIndex={-1} className="cms-shell">
     <aside className="cms-sidebar">
       <Link href="/admin" className="cms-brand"><Monitor size={20} /> peter-port <span>Admin</span></Link>
       <nav aria-label="Administration">

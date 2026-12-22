@@ -99,3 +99,11 @@ Schema validation, Compose configuration validation, lint, TypeScript, virtual t
 - Added a health endpoint, structured service logs, API timings and statuses, error records, and a protected monitoring page with audit and failed-login summaries.
 - Verified the migration and analytics against disposable PostgreSQL. HTTP checks passed for health, analytics cookies and authenticated monitoring.
 - Next action: Phase 12, security, accessibility and SEO.
+
+## Phase 12 — Complete
+
+- Added security headers and a Content Security Policy, admin indexing restrictions and safe structured data.
+- Added conventional public pages, canonical and Open Graph metadata, robots.txt and a published-content sitemap.
+- Added skip navigation, visible focus, keyboard window movement and resizing, and responsive public navigation.
+- Verified SEO validation, production HTTP responses, published and draft filtering against disposable PostgreSQL, and headless Chrome keyboard, mobile and CSP smoke checks.
+- Next action: Phase 13, automated testing and performance.

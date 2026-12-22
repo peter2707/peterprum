@@ -45,3 +45,9 @@ Published articles have shareable routes, Markdown rendering and syntax highligh
 Analytics are opt-in through website settings. Client events use an allowlist and anonymous 24-hour sessions. The server records contact submissions directly. Analytics respect Do Not Track and Global Privacy Control, and retain only coarse device categories and external referrer hostnames. Terminal inputs are reduced to categories before transmission.
 
 Service metrics are stored in PostgreSQL and emitted as structured logs. The monitoring page reports observed API timings, errors, audit records, process uptime and stored health probes. External uptime checks are needed to detect outages while the application or database is unavailable.
+
+## Phase 12
+
+Public pages reuse the published content repository. Canonical URLs, Open Graph metadata and the sitemap use SITE_URL or VERCEL_PROJECT_PRODUCTION_URL. Missing production origins disable indexing. Admin and API routes have noindex headers.
+
+Security headers include CSP, HSTS in production, frame restrictions and referrer controls. Next.js hydration and the desktop's inline positioning require inline scripts and styles in this policy. Markdown is rendered without raw HTML and external images are presented as links. The proxy checks publication before serving article and project detail pages, enabling HTTP 404 responses.

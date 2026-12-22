@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/public/site";
+import { siteOrigin } from "@/lib/seo";
 import { Suspense } from "react";
 import { portfolioMetadata } from "@/lib/content/metadata";
 export const generateMetadata = portfolioMetadata;
@@ -36,6 +38,7 @@ async function DesktopWorkspace() {
     }
   }
   return <>
+    {siteOrigin() && <StructuredData value={{ "@context": "https://schema.org", "@type": "WebSite", name: content.settings.name, url: siteOrigin() }} />}
     <PublicContentProvider content={content}><Desktop /></PublicContentProvider>
     {notice && <p className="content-notice" role="status">{notice}</p>}
   </>;
