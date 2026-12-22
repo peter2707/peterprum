@@ -3,7 +3,7 @@
 - [x] 1. Next.js foundation
 - [x] 2. Visual design and desktop layout
 - [x] 3. Window management, dock and launcher
-- [ ] 4. Public applications with development data
+- [x] 4. Public applications with development data
 - [ ] 5. Virtual filesystem and terminal
 - [ ] 6. PostgreSQL, Prisma and migrations
 - [ ] 7. Database-backed public applications

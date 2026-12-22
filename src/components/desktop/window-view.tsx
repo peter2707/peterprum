@@ -4,6 +4,7 @@ import { Rnd } from "react-rnd";
 import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Square, Copy, X, Terminal } from "lucide-react";
 import { desktopApps } from "./apps";
+import { PortfolioApp } from "../portfolio/portfolio-app";
 import { displayedRect, getWindowLabel, useWindowStore, type DesktopWindow } from "./window-store";
 
 function HomeContent() {
@@ -23,20 +24,7 @@ function HomeContent() {
 }
 
 function WindowContent({ window }: { window: DesktopWindow }) {
-  const close = useWindowStore((state) => state.close);
-  const app = desktopApps.find((item) => item.id === window.id);
-  if (window.id === "home") return <HomeContent />;
-  if (!app) return null;
-  const Icon = app.icon;
-  return (
-    <div className="welcome-content app-preview">
-      <span className={`app-icon ${app.color}`}><Icon size={26} /></span>
-      <p className="eyebrow">Application preview</p>
-      <h1>{app.label}</h1>
-      <p className="intro">This workspace will hold the {app.label.toLowerCase()} application.</p>
-      <button className="return-button" onClick={() => close(window.id)}><X size={16} /> Close preview</button>
-    </div>
-  );
+  return window.id === "home" ? <HomeContent /> : <PortfolioApp id={window.id} />;
 }
 
 export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {

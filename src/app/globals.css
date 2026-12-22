@@ -514,3 +514,88 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) {
   .managed-surface { height: calc(100dvh - 54px); }
 }
+
+/* Portfolio application views */
+.portfolio-view {
+  padding: clamp(20px, 2.5vw, 34px);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.portfolio-heading { margin-bottom: 22px; }
+.portfolio-heading h1 { font-size: clamp(30px, 4vw, 49px); line-height: 1.12; letter-spacing: -.065em; font-weight: 700; margin: 10px 0 7px; }
+.portfolio-heading > p:last-child:not(.eyebrow), .portfolio-view > p { color: var(--muted); }
+.portfolio-view h2 { font-size: 17px; font-weight: 650; letter-spacing: -.03em; margin: 22px 0 8px; }
+.portfolio-empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.portfolio-search, .portfolio-filters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.portfolio-search {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: var(--muted);
+  background: #00000012;
+  margin-bottom: 10px;
+}
+.portfolio-search:focus-within { border-color: var(--accent); }
+.portfolio-search input { width: 100%; min-width: 0; color: var(--ink); background: transparent; outline: none; }
+.portfolio-filters { flex-wrap: wrap; margin-bottom: 14px; }
+.portfolio-filters select, .portfolio-filters button {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: #15243a;
+  color: #d8e5f6;
+  font-size: 12px;
+}
+.portfolio-filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.portfolio-list, .skill-grid { display: grid; gap: 10px; }
+.portfolio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #91b5e509;
+  color: var(--muted);
+  font-size: 13px;
+}
+button.portfolio-card:hover { border-color: var(--accent); background: #91b5e512; }
+.portfolio-card strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink); font-size: 16px; }
+.card-kicker { font: 10px var(--mono); letter-spacing: .04em; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; }
+.portfolio-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.portfolio-tags span { font: 10px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 4px 8px; }
+.portfolio-back, .portfolio-link { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; margin: 4px 8px 12px 0; }
+.portfolio-back:hover, .portfolio-link:hover { text-decoration: underline; }
+.architecture-flow { display: flex; align-items: center; gap: 10px; padding: 14px 0; color: var(--subtle); }
+.architecture-flow span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; color: var(--muted); }
+.portfolio-code { white-space: pre-wrap; overflow-wrap: anywhere; background: #0a1424; border: 1px solid #33455e; border-radius: 10px; padding: 13px; color: #d6e3f6; font: 12px/1.6 var(--mono); }
+.code-string { color: #a6e1b8; }
+.code-keyword { color: #c6aaff; }
+.skill-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+.timeline-entry { border-left: 2px solid var(--border); padding: 8px 0 12px 16px; }
+.resume-preview { background: #f2f6fc; color: #25364e; border-radius: 8px; padding: 22px; min-height: 140px; }
+.resume-preview h2 { margin: 8px 0; font-size: 23px; }
+[data-theme="light"] .portfolio-filters select, [data-theme="light"] .portfolio-filters button { background: #e1edf8; color: #263d57; }
+
+.profile-monogram { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 18px; margin-bottom: 16px; color: var(--accent); background: #78b5de18; border: 1px solid var(--border); font-size: 24px; font-weight: 700; letter-spacing: -.08em; }
+
+.profile-picture, .project-screenshot { border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+.profile-picture { object-fit: cover; }
+.project-screenshot { width: 100%; height: auto; margin-top: 10px; }
+.contact-form { display: grid; gap: 12px; margin: 12px 0; }
+.contact-form label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+.contact-form input, .contact-form textarea { border: 1px solid var(--border); border-radius: 8px; background: #00000012; padding: 8px 10px; color: var(--ink); }
+.contact-form .return-button { justify-self: start; margin-top: 0; }

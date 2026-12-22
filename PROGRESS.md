@@ -28,3 +28,12 @@ Renamed the project to peter-port and set the portfolio owner to Peter Prum. Pha
 - Next action: Phase 4, public portfolio applications with development data.
 
 Validation passed for lint, TypeScript, production build and HTTP route smoke test. Interactive browser behavior has not been end-to-end tested.
+
+## Phase 4 — Complete
+
+- Replaced portfolio previews with reusable application views for profile, projects, education, experience, skills, timeline, articles, certifications, contact, resume and system information.
+- Added searchable and filterable sample projects and articles, case studies, a project timeline and a name-only downloadable resume PDF.
+- Personal records and contact details remain empty pending verified content. Contact uses a validated email-client fallback when an address is configured. The inbox and spam protection are scheduled for Phase 10.
+- Next action: Phase 5, virtual filesystem and terminal.
+
+Lint, TypeScript, production build and HTTP checks for the homepage and resume PDF passed. Browser interactions remain untested end to end.
