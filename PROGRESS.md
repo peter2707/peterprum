@@ -13,3 +13,9 @@ Next action: Phase 2, visual design system and desktop layout.
 ## Branding update
 
 Renamed the project to peter-port and set the portfolio owner to Peter Prum. Phase 2 remains pending.
+
+## Phase 2 — Complete
+
+- Added the responsive desktop design system, original procedural terrain wallpaper, system panel, clock, quick settings, theme persistence and fullscreen control.
+- Added shortcut and dock navigation with application previews. Window management and full applications remain scheduled for later phases.
+- Next action: Phase 3, window management, dock and launcher.

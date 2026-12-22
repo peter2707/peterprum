@@ -1,7 +1,7 @@
 # Development tasks
 
 - [x] 1. Next.js foundation
-- [ ] 2. Visual design and desktop layout
+- [x] 2. Visual design and desktop layout
 - [ ] 3. Window management, dock and launcher
 - [ ] 4. Public applications with development data
 - [ ] 5. Virtual filesystem and terminal
