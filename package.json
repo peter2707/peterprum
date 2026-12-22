@@ -16,7 +16,9 @@
     "db:status": "prisma migrate status",
     "admin:create": "tsx scripts/admin-create.ts",
     "test:auth": "node --import tsx --test tests/auth.test.ts",
-    "test": "npm run test:virtual && npm run test:auth"
+    "test": "npm run test:virtual && npm run test:auth && npm run test:cms",
+    "test:cms": "node --import tsx --test tests/cms.test.ts",
+    "test:cms:db": "node --conditions=react-server --import tsx --test tests/cms.integration.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -32,6 +34,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-rnd": "^10.5.6",
+    "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"

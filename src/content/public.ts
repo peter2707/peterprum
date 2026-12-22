@@ -1,4 +1,7 @@
+import { defaultSettings } from "@/lib/cms/resources";
+
 export type PublicContent = {
+  settings: typeof defaultSettings;
   profile: { name: string; introduction: string; background: string; interests: string[]; email: string; image: string; resume: string; socials: { label: string; url: string }[] };
   projects: { slug: string; title: string; description: string; technologies: string[]; status: string; featured: boolean; architecture: string; challenge: string; solution: string; github: string; live: string; screenshot: string }[];
   education: { title: string; institution: string; period: string; major: string; coursework: string[]; achievements: string[] }[];
@@ -10,6 +13,7 @@ export type PublicContent = {
 };
 
 export const emptyContent: PublicContent = {
+  settings: defaultSettings,
   profile: { name: "Peter Prum", introduction: "", background: "", interests: [], email: "", image: "", resume: "", socials: [] },
   projects: [], education: [], experience: [], certifications: [], skillCategories: [], articles: [], timeline: [],
 };

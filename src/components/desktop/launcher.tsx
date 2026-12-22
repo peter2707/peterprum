@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, House, X } from "lucide-react";
 import { desktopApps } from "./apps";
+import { usePublicContent } from "../virtual/content-context";
 import { useWindowStore, type WindowId } from "./window-store";
 
 export function ApplicationLauncher({ onClose }: { onClose: () => void }) {
+  const { content: { settings } } = usePublicContent();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const open = useWindowStore((state) => state.open);
@@ -17,7 +19,7 @@ export function ApplicationLauncher({ onClose }: { onClose: () => void }) {
 
   const entries = [
     { id: "home" as WindowId, label: "Workspace home", icon: House, color: "cyan" },
-    ...desktopApps,
+    ...desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)),
   ].filter((app) => app.label.toLowerCase().includes(query.trim().toLowerCase()));
 
   function launch(id: WindowId) {

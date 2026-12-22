@@ -57,3 +57,11 @@ Set `AUTH_SECRET` and `DATABASE_URL` in your untracked `.env`, apply migrations,
 To rotate an existing password and revoke its sessions, run `npm run admin:create -- --reset`. Automation can provide `ADMIN_EMAIL` and `ADMIN_PASSWORD` through a secure environment. Remove these variables after use.
 
 Visit `/admin/login` to sign in. Sessions expire after eight hours and can be revoked in the database. Auth.js encrypts the session cookie. Login attempts are rate-limited in PostgreSQL. Configure `AUTH_TRUST_PROXY=true` only behind a proxy that overwrites forwarded IP headers. Vercel is detected automatically. Self-hosted production also needs `AUTH_TRUST_HOST=true` behind a trusted proxy.
+
+## Content management
+
+Sign in at `/admin/login` and open the content section from the sidebar. Create and edit entries, choose Draft or Published, and use the preview before saving. The list supports search, status filters, sorting, pagination and ordering. Deletion requires confirmation.
+
+Profile settings include the contact email, image and resume references. Media uploads and the contact inbox are scheduled for Phase 10. Website settings control desktop applications, shortcuts, wallpaper, default theme and search metadata. Analytics collection is scheduled for Phase 11.
+
+Run the optional CMS integration test against an **empty, disposable local** PostgreSQL database named `peter_port_test` after applying migrations. Set `RUN_CMS_DB_TESTS=1` and `DATABASE_URL` for the command `npm run test:cms:db`. The test creates and removes test records.

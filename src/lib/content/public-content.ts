@@ -1,5 +1,6 @@
 import "server-only";
 import { getDatabase } from "@/lib/database";
+import { readSiteSettings } from "@/lib/cms/validation";
 import { emptyContent, type PublicContent } from "@/content/public";
 
 function publicAsset(key?: string | null) {
@@ -28,7 +29,7 @@ function articleBody(body: string) {
 
 export async function getPublicContent(): Promise<PublicContent> {
   const db = getDatabase();
-  const [profile, socials, projects, education, experience, certifications, skills, articles, timeline] = await Promise.all([
+  const [profile, socials, projects, education, experience, certifications, skills, articles, timeline, settings] = await Promise.all([
     db.profile.findFirst({ where: { key: "primary", status: "PUBLISHED" }, include: { image: true, resume: true } }),
     db.socialLink.findMany({ where: { status: "PUBLISHED" }, orderBy: { sortOrder: "asc" } }),
     db.project.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
@@ -40,11 +41,14 @@ export async function getPublicContent(): Promise<PublicContent> {
     db.article.findMany({ where: { status: "PUBLISHED", OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] },
       orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }], include: { category: true, tags: true } }),
     db.timelineEvent.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ sortOrder: "asc" }, { occurredAt: "desc" }] }),
+    db.siteSettings.findUnique({ where: { key: "site" } }),
   ]);
+  const site = readSiteSettings(settings?.values);
   return {
+    settings: site,
     profile: profile ? {
       name: profile.name, introduction: profile.introduction, background: profile.background,
-      interests: profile.interests, email: profile.email || "",
+      interests: profile.interests, email: site.contactEnabled ? profile.email || "" : "",
       image: profile.image?.kind === "IMAGE" ? publicAsset(profile.image.storageKey) : "",
       resume: profile.resume?.kind === "RESUME" ? publicAsset(profile.resume.storageKey) : "",
       socials: socials.map((link) => ({ label: link.label, url: publicLink(link.url) })).filter((link) => link.url),

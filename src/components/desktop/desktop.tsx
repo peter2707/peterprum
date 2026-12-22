@@ -6,6 +6,7 @@ import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
 import { DesktopWindowView } from "./window-view";
 import { ApplicationLauncher } from "./launcher";
+import { usePublicContent } from "../virtual/content-context";
 
 
 
@@ -19,6 +20,7 @@ function BrandMark() {
 }
 
 function SystemPanel({ onHome }: { onHome: () => void }) {
+  const { content: { settings } } = usePublicContent();
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,10 +37,11 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     const start = window.setTimeout(tick, 0);
     const timer = window.setInterval(tick, 1000);
     const saved = localStorage.getItem("peter-port-theme");
-    if (saved === "light" || saved === "dark") {
-      document.documentElement.dataset.theme = saved;
+    const initialTheme = saved === "light" || saved === "dark" ? saved : settings.defaultTheme === "light" ? "light" : "dark";
+    {
+      document.documentElement.dataset.theme = initialTheme;
       // The timer keeps initial server and client markup consistent.
-      window.setTimeout(() => setTheme(saved), 0);
+      window.setTimeout(() => setTheme(initialTheme), 0);
     }
     const onTheme = (event: Event) => { const value = (event as CustomEvent<string>).detail; if (value === "dark" || value === "light") setTheme(value); };
     window.addEventListener("peter-port-theme", onTheme);
@@ -55,7 +58,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
       document.removeEventListener("fullscreenchange", onFullscreen);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [settings.defaultTheme]);
 
   function changeTheme() {
     const next = theme === "dark" ? "light" : "dark";
@@ -76,9 +79,9 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
 
   return (
     <header className="system-panel">
-      <button className="brand" onClick={onHome} aria-label="peter-port home">
+      <button className="brand" onClick={onHome} aria-label={settings.name + " home"}>
         <span className="brand-mark"><BrandMark /></span>
-        <span>peter-port</span>
+        <span>{settings.name}</span>
       </button>
       <div className="panel-divider" />
       <span className="panel-workspace">Workspace</span>
@@ -114,10 +117,15 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
 }
 
 export function Desktop() {
+  const { content: { settings } } = usePublicContent();
   const surface = useRef<HTMLDivElement>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
-  const { windows, active, initialized, setViewport, open, focus, minimize, toggleMaximize, setMode } = useWindowStore();
+  const { windows, active, initialized, setViewport, setAllowed, open, focus, minimize, toggleMaximize, setMode } = useWindowStore();
+
+  useEffect(() => {
+    setAllowed(desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map((app) => app.id));
+  }, [settings.visibleApps, settings.contactEnabled, setAllowed]);
 
   useEffect(() => {
     const element = surface.current;
@@ -164,7 +172,7 @@ export function Desktop() {
   return (
     <main className="desktop">
       <SystemPanel onHome={() => open("home")} />
-      <div className="desktop-surface managed-surface" ref={surface}
+      <div className="desktop-surface managed-surface" data-wallpaper={settings.wallpaper} ref={surface}
         onPointerDown={() => setContextMenu(null)}
         onContextMenu={(event) => {
           if (event.target !== event.currentTarget) return;
@@ -175,7 +183,7 @@ export function Desktop() {
         }}>
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
-          {desktopApps.slice(0, 4).map(({ id, label, icon: Icon, color }) => (
+          {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
             <button key={id} className={`shortcut ${active === id ? "selected" : ""}`}
               onClick={() => open(id)}>
               <span className={`app-icon ${color}`}><Icon size={24} strokeWidth={1.7} /></span>
@@ -192,14 +200,14 @@ export function Desktop() {
           <span className="dock-divider" />
           <button className={`dock-button ${active === "home" ? "active" : ""} ${windows.some((w) => w.id === "home") ? "running" : ""}`}
             onClick={() => handleDock("home")} aria-label="Workspace home" title="Workspace home"><House size={21} /></button>
-          {desktopApps.map(({ id, label, icon: Icon, color }) => (
+          {desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
             <button key={id} className={`dock-button ${color} ${active === id ? "active" : ""} ${windows.some((w) => w.id === id) ? "running" : ""}`}
               onClick={() => handleDock(id)} aria-label={label} title={label}>
               <Icon size={21} strokeWidth={1.8} />
             </button>
           ))}
         </nav>
-        <div className="desktop-version"><Monitor size={14} /> peter-port <span>v0.1</span></div>
+        <div className="desktop-version"><Monitor size={14} /> {settings.name} <span>v0.1</span></div>
         {contextMenu && <div className="desktop-context-menu" style={{ left: contextMenu.x, top: contextMenu.y }}>
           <button onClick={() => { setContextMenu(null); setLauncherOpen(true); }}>Applications</button>
           <button onClick={() => { setContextMenu(null); open("home"); }}>Workspace home</button>

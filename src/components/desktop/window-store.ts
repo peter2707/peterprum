@@ -18,6 +18,8 @@ type WindowState = {
   viewport: Viewport;
   counter: number;
   initialized: boolean;
+  allowed: WindowId[];
+  setAllowed: (ids: WindowId[]) => void;
   setViewport: (viewport: Viewport) => void;
   open: (id: WindowId) => void;
   focus: (id: WindowId) => void;
@@ -61,6 +63,12 @@ export const useWindowStore = create<WindowState>((set, get) => ({
   viewport: { width: 1200, height: 800 },
   counter: 1,
   initialized: false,
+  allowed: ["home", ...desktopApps.map((app) => app.id)],
+  setAllowed: (ids) => set((state) => {
+    const allowed = ["home" as const, ...ids];
+    const windows = state.windows.filter((item) => allowed.includes(item.id));
+    return { allowed, windows, active: topWindow(windows) };
+  }),
   setViewport: (viewport) => set((state) => ({
     viewport,
     initialized: true,
@@ -72,6 +80,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     })),
   })),
   open: (id) => {
+    if (!get().allowed.includes(id)) return;
     if (get().windows.some((item) => item.id === id)) {
       get().focus(id);
       return;

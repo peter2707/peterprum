@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { LayoutDashboard, LogOut, Monitor, ExternalLink } from "lucide-react";
+import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resources";
+import { logout } from "@/app/admin/actions";
+
+export function AdminShell({ email, active, children }: { email: string; active?: ResourceKey; children: React.ReactNode }) {
+  return <main className="cms-shell">
+    <aside className="cms-sidebar">
+      <Link href="/admin" className="cms-brand"><Monitor size={20} /> peter-port <span>Admin</span></Link>
+      <nav aria-label="Administration">
+        <Link href="/admin" aria-current={!active ? "page" : undefined}><LayoutDashboard size={16} /> Overview</Link>
+        <p>Content</p>
+        {resourceKeys.map((key) => <Link key={key} href={"/admin/content/" + key} aria-current={active === key ? "page" : undefined}>{resourceConfig(key).label}</Link>)}
+      </nav>
+      <Link href="/" className="cms-exit"><ExternalLink size={15} /> View desktop</Link>
+    </aside>
+    <div className="cms-main">
+      <header className="cms-top"><span>Administration</span><div><span>{email}</span>
+        <form action={logout}><button aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></form></div></header>
+      <div className="cms-content">{children}</div>
+    </div>
+  </main>;
+}

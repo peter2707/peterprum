@@ -31,3 +31,7 @@ A server-only repository maps published database records to a public content con
 ## Phase 8
 
 Auth.js uses encrypted JWT cookies backed by revocable database session records. Administrator authorization is checked server-side through getAdministrator or requireAdministrator. Passwords use salted scrypt. Login rate-limit keys are HMAC hashed and stored in PostgreSQL.
+
+## Phase 9
+
+CMS resources define an allowlisted field catalog. Server actions authorize every mutation, validate inputs, and write content and audit records transactionally. Dashboard queries aggregate recorded events. Published site settings control desktop visibility, theme, wallpaper and metadata.
