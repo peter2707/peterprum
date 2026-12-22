@@ -5,13 +5,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Square, Copy, X, Terminal } from "lucide-react";
 import { desktopApps } from "./apps";
 import { PortfolioApp } from "../portfolio/portfolio-app";
+import { usePublicContent } from "../virtual/content-context";
 import { displayedRect, getWindowLabel, useWindowStore, type DesktopWindow } from "./window-store";
 
 function HomeContent() {
+  const { content } = usePublicContent();
   return (
     <div className="welcome-content">
       <p className="eyebrow"><span className="eyebrow-line" /> Personal portfolio</p>
-      <h1>Peter Prum<span className="heading-period">.</span></h1>
+      <h1>{content.profile.name}<span className="heading-period">.</span></h1>
       <p className="welcome-subtitle">Welcome to my workspace</p>
       <p className="intro">A desktop portfolio for exploring my projects, experience, and technical journey.</p>
       <div className="welcome-rule" />

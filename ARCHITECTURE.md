@@ -23,3 +23,7 @@ The virtual filesystem is an in-memory map derived from public development conte
 ## Phase 6
 
 Prisma 7 uses the PostgreSQL driver adapter and a lazily created server-only client. The schema covers content, media, administrator sessions, analytics, contact messages and audit records. Migrations are committed under prisma/migrations. The local seed is guarded against production and non-local databases.
+
+## Phase 7
+
+A server-only repository maps published database records to a public content contract. A client context shares that snapshot with portfolio views and a virtual filesystem instance. Database errors never expose connection details. Development without DATABASE_URL uses labeled sample content.

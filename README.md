@@ -22,7 +22,7 @@ npm run build
 npm start
 ```
 
-See TASKS.md for the roadmap, PROGRESS.md for verified work, and ARCHITECTURE.md for decisions.
+See TASKS.md for the roadmap, PROGRESS.md for verified work, ARCHITECTURE.md for decisions and DEPLOYMENT.md for the production release plan.
 
 ## PostgreSQL and Prisma
 
@@ -38,7 +38,7 @@ npm run dev
 
 Use `npm run db:migrate -- --name <name>` when developing schema changes. Use `npm run db:deploy` to apply committed migrations in deployment. Check migration state with `npm run db:status`.
 
-The seed is idempotent, only accepts a local database outside production, and creates labeled development examples. It creates no administrator accounts. Replace example content before publishing. Public desktop views still use the Phase 4 development data until Phase 7.
+The seed is idempotent, only accepts a local database outside production, and creates labeled development examples. It creates no administrator accounts. Replace example content before publishing. Public desktop views read published database content. Development without DATABASE_URL uses sample content.
 
 To stop the local database without removing its data, run `docker compose -f compose.postgres.yml down`. Removing the named volume deletes its data.
 

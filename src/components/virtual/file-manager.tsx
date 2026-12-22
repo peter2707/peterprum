@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, Download, FileText, Folder, Grid2X2, List, Search, ExternalLink } from "lucide-react";
-import { childrenOf, getNode, resolvePath, visitorHome, virtualFiles, type VirtualNode } from "./filesystem";
+import { resolvePath, visitorHome, type VirtualNode } from "./filesystem";
+import { usePublicContent } from "./content-context";
 import { useWindowStore } from "../desktop/window-store";
 
 function downloadNode(node: VirtualNode) {
@@ -15,6 +16,7 @@ function downloadNode(node: VirtualNode) {
 }
 
 export function VirtualFiles() {
+  const { filesystem: { childrenOf, getNode, virtualFiles } } = usePublicContent();
   const [path, setPath] = useState(visitorHome);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");

@@ -1,4 +1,4 @@
-import * as content from "../../content/development";
+import type { PublicContent } from "../../content/public";
 import type { WindowId } from "../desktop/window-store";
 
 export const visitorHome = "/home/visitor";
@@ -23,7 +23,7 @@ export function resolvePath(input: string, cwd = visitorHome): string {
   return "/" + parts.join("/");
 }
 
-function buildFilesystem() {
+export function createFilesystem(content: PublicContent) {
   const nodes = new Map<string, VirtualNode>();
   function directory(path: string, app?: WindowId) {
     if (path !== "/") {
@@ -59,22 +59,22 @@ function buildFilesystem() {
     file(`${visitorHome}/articles/${a.slug}.md`, `# ${a.title}\n\n${a.paragraphs.join("\n\n")}${a.code ? "\n\n\`\`\`ts\n" + a.code + "\n\`\`\`" : ""}`, "articles");
   readme("certifications", "# Certifications\n\n" + (content.certifications.map((c) => `${c.title} · ${c.issuer} · ${c.date}`).join("\n") || "No entries added yet."), "certifications");
   readme("timeline", "# Timeline\n\n" + content.timeline.map((e) => `${e.period} · ${e.title}\n${e.description}`).join("\n\n"), "timeline");
-  readme("resume", "# Resume\n\nName-only development placeholder. Download resume.pdf for the document.", "resume");
-  file(`${visitorHome}/resume/resume.pdf`, "", "resume", "/documents/peter-prum-resume.pdf");
+  readme("resume", "# Resume\n\nDownload resume.pdf when a resume has been published.", "resume");
+  if (content.profile.resume) file(`${visitorHome}/resume/resume.pdf`, "", "resume", content.profile.resume);
   readme("contact", "# Contact\n\n" + (content.profile.email || "Contact details have not been added yet.") + "\n" + content.profile.socials.map((link) => `${link.label} | ${link.url}`).join("\n"), "contact");
-  return nodes;
+  return {
+    virtualFiles: nodes,
+    getNode: (path: string, cwd = visitorHome) => nodes.get(resolvePath(path, cwd)),
+    childrenOf: (path: string): VirtualNode[] => {
+      const parent = resolvePath(path);
+      return [...nodes.values()].filter((node) => node.path !== parent &&
+        (node.path.slice(0, node.path.lastIndexOf("/")) || "/") === parent)
+        .sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1);
+    },
+  };
 }
 
-export const virtualFiles = buildFilesystem();
-export function getNode(path: string, cwd = visitorHome) {
-  return virtualFiles.get(resolvePath(path, cwd));
-}
-export function childrenOf(path: string): VirtualNode[] {
-  const parent = resolvePath(path);
-  return [...virtualFiles.values()].filter((node) => node.path !== parent &&
-    (node.path.slice(0, node.path.lastIndexOf("/")) || "/") === parent)
-    .sort((a, b) => a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1);
-}
+export type VirtualFilesystem = ReturnType<typeof createFilesystem>;
 export function displayPath(path: string) {
   return path === visitorHome || path.startsWith(visitorHome + "/") ? "~" + path.slice(visitorHome.length) : path;
 }

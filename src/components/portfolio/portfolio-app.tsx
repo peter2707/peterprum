@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
-import * as content from "@/content/development";
+import { usePublicContent } from "../virtual/content-context";
 import type { DesktopApp } from "../desktop/apps";
 import { VirtualTerminal } from "../virtual/terminal";
 import { VirtualFiles } from "../virtual/file-manager";
@@ -28,8 +28,9 @@ function SearchField({ value, onChange, placeholder }: { value: string; onChange
     placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 function AboutView() {
+  const { content } = usePublicContent();
   return <>
-    {content.profile.image ? <Image src={content.profile.image} alt={content.profile.name} width={72} height={72} unoptimized className="profile-picture" /> : <div className="profile-monogram" aria-hidden="true">PP</div>}
+    {content.profile.image ? <Image src={content.profile.image} alt={content.profile.name} width={72} height={72} unoptimized className="profile-picture" /> : <div className="profile-monogram" aria-hidden="true">{content.profile.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div>}
     <AppHeading eyebrow="Personal profile" title={content.profile.name} description={content.profile.introduction} />
     {content.profile.background && <p>{content.profile.background}</p>}
     <h2>Career interests</h2>
@@ -41,6 +42,7 @@ function AboutView() {
   </>;
 }
 function ProjectsView() {
+  const { content } = usePublicContent();
   const [query, setQuery] = useState("");
   const [featured, setFeatured] = useState(false);
   const [technology, setTechnology] = useState("All technologies");
@@ -86,6 +88,7 @@ function HighlightedCode({ code }: { code: string }) {
     <span key={index} className={token.startsWith('"') ? "code-string" : /^(type|const|export|return|function|interface)$/.test(token) ? "code-keyword" : undefined}>{token}</span>)}</code></pre>;
 }
 function ArticlesView() {
+  const { content } = usePublicContent();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState<string | null>(null);
@@ -94,7 +97,7 @@ function ArticlesView() {
   const readingTime = (paragraphs: string[]) => Math.max(1, Math.ceil(paragraphs.join(" ").split(/\s+/).length / 200));
   if (article) return <>
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All articles</button>
-    <AppHeading eyebrow={`${article.category} · ${readingTime(article.paragraphs)} min read · Example`} title={article.title} />
+    <AppHeading eyebrow={`${article.category} · ${readingTime(article.paragraphs)} min read`} title={article.title} />
     <Tags values={article.tags} />
     {article.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
     {article.code && <HighlightedCode code={article.code} />}
@@ -105,13 +108,13 @@ function ArticlesView() {
   const results = published.filter((entry) => (category === "All categories" || entry.category === category)
     && [entry.title, entry.category, ...entry.tags].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
   return <>
-    <AppHeading eyebrow="Technical writing" title="Articles" description="Development examples from the technical writing library." />
+    <AppHeading eyebrow="Technical writing" title="Articles" description="Explore technical articles and writing." />
     <SearchField value={query} onChange={setQuery} placeholder="Search articles" />
     <div className="portfolio-filters"><select aria-label="Article category" value={category} onChange={(event) => setCategory(event.target.value)}>
       <option>All categories</option>{[...new Set(published.map((entry) => entry.category))].map((item) => <option key={item}>{item}</option>)}
     </select></div>
     <div className="portfolio-list">{results.map((entry) => <button key={entry.slug} className="portfolio-card" onClick={() => setSelected(entry.slug)}>
-      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingTime(entry.paragraphs)} min read · Example</span>
+      <span className="card-kicker"><BookOpen size={13} /> {entry.category} · {readingTime(entry.paragraphs)} min read</span>
       <strong>{entry.title} <ArrowRight size={16} /></strong><Tags values={entry.tags} />
     </button>)}</div>
     {!results.length && <EmptyState>No articles match your search.</EmptyState>}
@@ -119,6 +122,7 @@ function ArticlesView() {
 }
 
 function RecordsView({ kind }: { kind: "education" | "experience" | "certifications" }) {
+  const { content } = usePublicContent();
   const titles = { education: "Education", experience: "Experience", certifications: "Certifications" };
   const records = content[kind];
   return <>
@@ -137,6 +141,7 @@ function RecordsView({ kind }: { kind: "education" | "experience" | "certificati
 }
 
 function TimelineView() {
+  const { content } = usePublicContent();
   const events = content.timeline;
   const [category, setCategory] = useState("All");
   const categories = [...new Set(events.map((event) => event.category))];
@@ -152,6 +157,7 @@ function TimelineView() {
 }
 
 function ContactForm() {
+  const { content } = usePublicContent();
   const [prepared, setPrepared] = useState(false);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -170,6 +176,7 @@ function ContactForm() {
   </form>;
 }
 export function PortfolioApp({ id }: { id: AppId }) {
+  const { content } = usePublicContent();
   if (id === "terminal") return <VirtualTerminal />;
   if (id === "files") return <VirtualFiles />;
   if (id === "about") return <div className="portfolio-view"><AboutView /></div>;
@@ -178,7 +185,7 @@ export function PortfolioApp({ id }: { id: AppId }) {
   if (id === "education" || id === "experience" || id === "certifications") return <div className="portfolio-view"><RecordsView kind={id} /></div>;
   if (id === "timeline") return <div className="portfolio-view"><TimelineView /></div>;
   if (id === "skills") return <div className="portfolio-view">
-    <AppHeading eyebrow="Technical profile" title="Skills" description="Development examples from the peter-port project stack." />
+    <AppHeading eyebrow="Technical profile" title="Skills" description="Technical skills and areas of expertise." />
     <div className="skill-grid">{content.skillCategories.map((category) => <article className="portfolio-card" key={category.name}>
       <strong>{category.name}</strong>{category.skills.length ? <Tags values={category.skills} /> : <span>Not yet added</span>}
     </article>)}</div>
@@ -192,8 +199,8 @@ export function PortfolioApp({ id }: { id: AppId }) {
   </div>;
   if (id === "resume") return <div className="portfolio-view">
     <AppHeading eyebrow="Document preview" title="Resume" />
-    <div className="resume-preview"><FileText size={20} /><h2>{content.profile.name}</h2><p>Profile details pending.</p></div>
-    <a className="portfolio-link" href="/documents/peter-prum-resume.pdf" download><Download size={16} /> Download placeholder PDF</a>
+    <div className="resume-preview"><FileText size={20} /><h2>{content.profile.name}</h2><p>Resume document</p></div>
+    {content.profile.resume ? <a className="portfolio-link" href={content.profile.resume} download><Download size={16} /> Download resume PDF</a> : <EmptyState>No resume has been published yet.</EmptyState>}
   </div>;
   if (id === "system") return <div className="portfolio-view">
     <AppHeading eyebrow="About this desktop" title="System information" description="peter-port is a Linux-inspired portfolio workspace." />

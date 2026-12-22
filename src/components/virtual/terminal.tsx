@@ -3,11 +3,13 @@
 import { useEffect, useRef } from "react";
 import "@xterm/xterm/css/xterm.css";
 import { displayPath, visitorHome } from "./filesystem";
+import { usePublicContent } from "./content-context";
 import { completeCommand, runCommand } from "./commands";
 import { useWindowStore } from "../desktop/window-store";
 
 export function VirtualTerminal() {
   const container = useRef<HTMLDivElement>(null);
+  const { filesystem } = usePublicContent();
   useEffect(() => {
     const element = container.current;
     if (!element) return;
@@ -53,7 +55,7 @@ export function VirtualTerminal() {
         line = ""; cursor = 0;
         if (input) {
           history.push(input);
-          const result = runCommand(input, cwd, history);
+          const result = runCommand(input, cwd, history, filesystem);
           if (result.cwd) cwd = result.cwd;
           const color = result.tone === "error" ? "\x1b[31m" : result.tone === "success" ? "\x1b[32m" : "";
           for (const output of result.lines) terminal.write(color + clean(output) + "\x1b[0m\r\n");
@@ -85,7 +87,7 @@ export function VirtualTerminal() {
         else if (data === "\x03") { terminal.write("^C\r\n"); line = ""; cursor = 0; draw(); return; }
         else if (data === "\x0c") { terminal.clear(); draw(); return; }
         else if (data === "\t") {
-          line = completeCommand(line.slice(0, cursor), cwd) + line.slice(cursor);
+          line = completeCommand(line.slice(0, cursor), cwd, filesystem) + line.slice(cursor);
           cursor = line.length;
         } else if (!data.startsWith("\x1b")) {
           const inserted = clean(data.replace(/[\r\n\t]/g, " ")).slice(0, 500 - line.length);
@@ -108,6 +110,6 @@ export function VirtualTerminal() {
       if (!disposed && element) element.textContent = "Terminal could not be initialized.";
     });
     return () => { disposed = true; cleanup(); };
-  }, []);
+  }, [filesystem]);
   return <div className="terminal-container" ref={container} aria-label="Virtual terminal" />;
 }

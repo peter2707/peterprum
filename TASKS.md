@@ -6,7 +6,7 @@
 - [x] 4. Public applications with development data
 - [x] 5. Virtual filesystem and terminal
 - [x] 6. PostgreSQL, Prisma and migrations
-- [ ] 7. Database-backed public applications
+- [x] 7. Database-backed public applications
 - [ ] 8. Administrator authentication
 - [ ] 9. Admin dashboard and content management
 - [ ] 10. Articles, media and contact inbox
@@ -14,3 +14,5 @@
 - [ ] 12. Security, accessibility and SEO
 - [ ] 13. Automated testing and performance
 - [ ] 14. Docker, CI and documentation
+
+- [ ] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.

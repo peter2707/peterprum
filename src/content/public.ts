@@ -1,0 +1,15 @@
+export type PublicContent = {
+  profile: { name: string; introduction: string; background: string; interests: string[]; email: string; image: string; resume: string; socials: { label: string; url: string }[] };
+  projects: { slug: string; title: string; description: string; technologies: string[]; status: string; featured: boolean; architecture: string; challenge: string; solution: string; github: string; live: string; screenshot: string }[];
+  education: { title: string; institution: string; period: string; major: string; coursework: string[]; achievements: string[] }[];
+  experience: { title: string; organisation: string; period: string; responsibilities: string[]; achievements: string[]; technologies: string[] }[];
+  certifications: { title: string; issuer: string; date: string; url: string; image: string }[];
+  skillCategories: { name: string; skills: string[] }[];
+  articles: { slug: string; title: string; category: string; tags: string[]; state: "published"; paragraphs: string[]; code: string }[];
+  timeline: { title: string; period: string; category: string; description: string }[];
+};
+
+export const emptyContent: PublicContent = {
+  profile: { name: "Peter Prum", introduction: "", background: "", interests: [], email: "", image: "", resume: "", socials: [] },
+  projects: [], education: [], experience: [], certifications: [], skillCategories: [], articles: [], timeline: [],
+};

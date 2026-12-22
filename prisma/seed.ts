@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { stat } from "node:fs/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { profile, projects, articles, skillCategories, timeline } from "../src/content/development";
@@ -13,10 +14,15 @@ async function main() {
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   try {
     await db.$transaction(async (tx) => {
+      const resume = await tx.mediaAsset.upsert({
+        where: { storageKey: "/documents/peter-prum-resume.pdf" }, update: {},
+        create: { storageKey: "/documents/peter-prum-resume.pdf", originalName: "peter-prum-resume.pdf",
+          mimeType: "application/pdf", sizeBytes: (await stat("public/documents/peter-prum-resume.pdf")).size, kind: "RESUME" },
+      });
       await tx.profile.upsert({
         where: { key: "primary" }, update: {},
         create: { key: "primary", name: profile.name, introduction: profile.introduction,
-          background: profile.background, interests: profile.interests, status: "PUBLISHED" },
+          background: profile.background, interests: profile.interests, resumeId: resume.id, status: "PUBLISHED" },
       });
       for (const [sortOrder, project] of projects.entries()) {
         await tx.project.upsert({

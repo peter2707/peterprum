@@ -1,5 +1,5 @@
 import type { WindowId } from "../desktop/window-store";
-import { childrenOf, displayPath, getNode, resolvePath, virtualFiles, visitorHome } from "./filesystem";
+import { displayPath, resolvePath, visitorHome, type VirtualFilesystem } from "./filesystem";
 
 export type TerminalResult = {
   lines: string[];
@@ -65,7 +65,8 @@ export function parseCommand(input: string): string[] {
   return tokens;
 }
 
-export function runCommand(input: string, cwd: string, history: string[]): TerminalResult {
+export function runCommand(input: string, cwd: string, history: string[], filesystem: VirtualFilesystem): TerminalResult {
+  const { childrenOf, getNode, virtualFiles } = filesystem;
   let tokens: string[];
   try { tokens = parseCommand(input); } catch { return { lines: ["Unclosed quote."], tone: "error" }; }
   const [rawCommand, ...args] = tokens;
@@ -139,7 +140,8 @@ export function runCommand(input: string, cwd: string, history: string[]): Termi
   return node?.text ? { lines: node.text.split("\n") } : error("Content unavailable.");
 }
 
-export function completeCommand(line: string, cwd: string): string {
+export function completeCommand(line: string, cwd: string, filesystem: VirtualFilesystem): string {
+  const { childrenOf } = filesystem;
   const match = line.match(/^(.*?)([^\s]*)$/);
   if (!match) return line;
   const [, prefix, fragment] = match;
