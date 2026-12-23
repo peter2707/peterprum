@@ -155,3 +155,9 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Moved protected admin pages under a persistent layout and added audience comparisons.
 
 - Moved window controls to the right and made light-mode sidebar and dock icons gray.
+
+## Terminal, performance and About refinements
+
+- Added a line cursor and segmented terminal prompt, matching light wallpaper artwork, and icon hover inversion.
+- Reduced window rendering and blur costs and preserved application state while minimizing.
+- Added transparent About navigation, scroll reveals and curated résumé highlights when CMS sections are empty.

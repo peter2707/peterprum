@@ -13,7 +13,7 @@ test("windows support keyboard movement, maximize and dock restoration", async (
   await page.getByRole("button", { name: "Maximize Projects" }).click();
   await page.getByRole("button", { name: "Restore Projects" }).click();
   await page.getByRole("button", { name: "Minimize Projects" }).click();
-  await expect(controls).toHaveCount(0);
+  await expect(controls).toBeHidden();
   await dock.getByRole("button", { name: "Projects" }).click();
   await expect(controls).toBeVisible();
 });
@@ -67,4 +67,21 @@ test("light mode uses gray icons and right-aligned window controls", async ({ pa
   await expect(page.locator(".shortcut .app-icon").first()).toHaveCSS("color", "rgb(83, 90, 101)");
   await expect(page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "Projects" }))
     .toHaveCSS("color", "rgb(83, 90, 101)");
+});
+
+test("terminal keeps its input when minimized", async ({ page }) => {
+  await page.goto("/");
+  const dock = page.getByRole("navigation", { name: "Application dock" });
+  await dock.getByRole("button", { name: "Terminal" }).click();
+  const input = page.locator(".xterm-helper-textarea");
+  await input.waitFor({ state: "attached" });
+  await input.focus();
+  await page.keyboard.type("help");
+  await page.getByRole("button", { name: "Minimize Terminal" }).click();
+  await dock.getByRole("button", { name: "Terminal" }).click();
+  await expect(page.getByRole("group", { name: "Terminal window controls" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.fonts.check('14px "Portfolio Powerline"', "\ue0b0"))).toBe(true);
+  await input.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".xterm-rows")).toContainText(/commands|Available/i);
 });

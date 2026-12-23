@@ -52,3 +52,13 @@ test("About sculpture motion can be paused", async ({ page }) => {
   await page.getByRole("button", { name: "Resume motion" }).click();
   await expect(page.getByRole("button", { name: "Pause motion" })).toHaveAttribute("aria-pressed", "false");
 });
+
+test("About sections reveal when scrolled with motion enabled", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/about");
+  const work = page.locator("#work");
+  await expect(work).toHaveClass(/reveal-ready/);
+  await page.getByRole("navigation", { name: "About sections" }).getByRole("link", { name: "Work" }).click();
+  await expect(work).toHaveClass(/reveal-visible/);
+  await expect(page.locator(".about-nav")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});

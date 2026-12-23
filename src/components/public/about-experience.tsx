@@ -8,6 +8,8 @@ import { siteOrigin } from "@/lib/seo";
 import { SocialLink } from "./social-link";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import { Sculpture } from "./sculpture";
+import { ScrollReveal } from "./scroll-reveal";
+import { resumeHighlights } from "@/content/resume-highlights";
 
 export async function AboutExperience() {
   const content = await publicPageContent();
@@ -15,6 +17,7 @@ export async function AboutExperience() {
   const origin = siteOrigin();
   const sections = [["Intro", "intro"], ["Work", "work"], ["Journey", "journey"], ["Skills", "skills"], ["Contact", "contact"]];
   return <main id="main-content" className="about-experience">
+    <ScrollReveal />
     <AnalyticsTracker enabled={content.settings.analyticsEnabled} page="about" />
     {origin && <StructuredData value={{ "@context": "https://schema.org", "@type": "Person", name: profile.name, url: origin + "/about" }} />}
     <header className="about-nav">
@@ -38,24 +41,29 @@ export async function AboutExperience() {
         <Link key={p.slug} className="about-card" href={"/projects/" + p.slug}>
           <small>{p.status}</small><h3>{p.title} <ArrowUpRight size={19} /></h3><p>{p.description}</p>
           <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div>
-        </Link>)}</div> : <p className="about-description">No projects published yet.</p>}
+        </Link>)}</div> : <div className="about-grid">{resumeHighlights.projects.map(p =>
+        <article className="about-card" key={p.title}><small>Résumé highlight</small><h3>{p.title}</h3><p>{p.description}</p>
+          <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div></article>)}</div>}
     </section>
     <section id="journey" className="about-section about-reveal">
       <p className="about-kicker"><span /> 02 / Professional journey</p><h2>Experience & education</h2>
       <div className="about-grid">
         <div className="about-card"><h3>Experience</h3>{experience.length ? experience.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.organisation} · {e.period}</small>
-            {e.responsibilities.map(r => <p key={r}>{r}</p>)}</article>) : <p>No experience entries published yet.</p>}</div>
+            {e.responsibilities.map(r => <p key={r}>{r}</p>)}</article>) : resumeHighlights.experience.map(e => <article className="about-record" key={e.title}>
+            <h4>{e.title}</h4><small>{e.organisation} · {e.period}</small><p>{e.description}</p></article>)}</div>
         <div className="about-card"><h3>Education</h3>{education.length ? education.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.institution} · {e.period}</small><p>{e.major}</p></article>)
-          : <p>No education entries published yet.</p>}</div>
+          : resumeHighlights.education.map(e => <article className="about-record" key={e.title}>
+            <h4>{e.title}</h4><small>{e.institution} · {e.period}</small></article>)}</div>
       </div>
     </section>
     <section id="skills" className="about-section about-reveal">
       <p className="about-kicker"><span /> 03 / Technical profile</p><h2>Skills</h2>
       {skillCategories.some(c => c.skills.length) ? <div className="about-grid">{skillCategories.filter(c => c.skills.length).map(c =>
         <article className="about-card" key={c.name}><h3>{c.name}</h3><div className="about-tags">{c.skills.map(s => <span key={s}>{s}</span>)}</div></article>)}</div>
-        : <p className="about-description">No skills published yet.</p>}
+        : <div className="about-grid">{resumeHighlights.skills.map(c => <article className="about-card" key={c.name}>
+          <h3>{c.name}</h3><div className="about-tags">{c.skills.map(s => <span key={s}>{s}</span>)}</div></article>)}</div>}
       {profile.interests.length > 0 && <div className="about-tags">{profile.interests.map(i => <span key={i}>{i}</span>)}</div>}
     </section>
     <section id="contact" className="about-section about-reveal">

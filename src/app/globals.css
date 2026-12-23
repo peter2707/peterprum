@@ -969,3 +969,63 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   background: #d5d9df; color: #303842;
 }
 [data-theme="light"] .window-symbol { color: #626a75; }
+
+/* Keep window painting independent of the wallpaper and neighboring windows. */
+.window-frame {
+  backdrop-filter: none;
+  background: #142238;
+  box-shadow: 0 12px 28px #050b1b60;
+}
+.managed-window.focused .window-frame { box-shadow: 0 16px 36px #050b1b70; }
+.desktop-dock { backdrop-filter: none; background: #101c30; }
+[data-theme="light"] .desktop-dock { background: #ffffff; }
+.window-frame:has(.terminal-container), .window-frame:has(.terminal-container) .window-bar,
+.terminal-container { background: #061820; }
+[data-theme="light"] .window-frame:has(.terminal-container),
+[data-theme="light"] .window-frame:has(.terminal-container) .window-bar,
+[data-theme="light"] .terminal-container { background: #f5f6f8; }
+[data-theme="light"] .shortcut:hover .app-icon,
+[data-theme="light"] .shortcut:focus-visible .app-icon,
+[data-theme="light"] .desktop-dock .dock-button:hover,
+[data-theme="light"] .desktop-dock .dock-button:focus-visible {
+  background: #535a65; color: #f1f2f4; border-color: #535a65;
+}
+[data-theme="light"] .shortcut:hover > span:last-child,
+[data-theme="light"] .shortcut:focus-visible > span:last-child {
+  background: #535a65; color: #f1f2f4; border-radius: 12px; padding: 1px 8px;
+}
+[data-theme="light"] .desktop-dock .dock-button:not(.launcher-button):hover::before {
+  content: attr(aria-label); position: absolute; bottom: calc(100% + 12px); left: 50%;
+  transform: translateX(-50%); padding: 5px 9px; border-radius: 8px;
+  background: #535a65; color: #f1f2f4; font-size: 12px; white-space: nowrap;
+}
+
+/* Scroll reveals */
+.about-nav { background: transparent; border-color: transparent; }
+.about-reveal { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-reveal.reveal-ready > * {
+    opacity: 0; transform: translateY(36px); filter: blur(3px);
+    transition: opacity .65s ease, transform .8s cubic-bezier(.2,.75,.25,1), filter .65s ease;
+  }
+  .about-reveal.reveal-ready.reveal-visible > * { opacity: 1; transform: none; filter: none; }
+  .about-reveal.reveal-visible > :nth-child(2) { transition-delay: .08s; }
+  .about-reveal.reveal-visible > :nth-child(n+3) { transition-delay: .16s; }
+  .about-reveal.reveal-visible .about-card { animation: card-arrive .7s both; }
+  .about-reveal.reveal-visible .about-card:nth-child(2) { animation-delay: .08s; }
+  .about-reveal.reveal-visible .about-card:nth-child(3) { animation-delay: .16s; }
+  .about-reveal.reveal-visible .about-card:nth-child(4) { animation-delay: .24s; }
+  @keyframes card-arrive {
+    from { opacity: 0; transform: translateY(22px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+@font-face {
+  font-family: "Portfolio Powerline";
+  src: url("/fonts/portfolio-powerline.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  unicode-range: U+E0B0, U+E0B6;
+}

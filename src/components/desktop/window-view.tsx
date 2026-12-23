@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { memo, useEffect, useRef, type KeyboardEvent } from "react";
 import { Rnd } from "react-rnd";
-import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Square, Copy, X, Terminal } from "lucide-react";
 import { desktopApps } from "./apps";
 import dynamic from "next/dynamic";
@@ -35,18 +34,16 @@ function WindowContent({ window }: { window: DesktopWindow }) {
   return window.id === "home" ? <HomeContent /> : <PortfolioApp id={window.id} />;
 }
 
-export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
-  const { viewport, active, focus, close, minimize, setRect, setMode, toggleMaximize } = useWindowStore(useShallow(state => ({
-    viewport: state.viewport, active: state.active, focus: state.focus, close: state.close, minimize: state.minimize,
+export const DesktopWindowView = memo(function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
+  const { viewport, focused, focus, close, minimize, setRect, setMode, toggleMaximize } = useWindowStore(useShallow(state => ({
+    viewport: state.viewport, focused: state.active === item.id, focus: state.focus, close: state.close, minimize: state.minimize,
     setRect: state.setRect, setMode: state.setMode, toggleMaximize: state.toggleMaximize,
   })));
-  const reducedMotion = useReducedMotion();
   const titlebar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!item.minimized && item.id !== "home" && document.activeElement?.matches(":focus-visible")) titlebar.current?.focus();
   }, [item.id, item.minimized]);
   const mobile = viewport.width <= 700;
-  if (item.minimized) return null;
   const rect = mobile
     ? { x: 0, y: 0, width: viewport.width, height: Math.max(1, viewport.height - 70) }
     : displayedRect(item, viewport);
@@ -63,8 +60,8 @@ export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
   }
   return (
     <Rnd
-      className={`managed-window ${active === item.id ? "focused" : ""}`}
-      style={{ zIndex: item.z + 10 }}
+      className={`managed-window ${focused ? "focused" : ""}`}
+      style={{ zIndex: item.z + 10, display: item.minimized ? "none" : undefined }}
       position={{ x: rect.x, y: rect.y }}
       size={{ width: rect.width, height: rect.height }}
       minWidth={Math.min(280, viewport.width)}
@@ -86,8 +83,7 @@ export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
         setRect(item.id, { ...position, width: element.offsetWidth, height: element.offsetHeight });
       }}
     >
-      <motion.section className="window-frame" onFocusCapture={() => focus(item.id)} aria-label={getWindowLabel(item.id)}
-        initial={{ opacity: reducedMotion ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: .16 }}>
+      <section className="window-frame" onFocusCapture={() => focus(item.id)} aria-label={getWindowLabel(item.id)}>
         <div ref={titlebar} className="window-bar window-drag-handle" tabIndex={0} role="group"
           aria-label={getWindowLabel(item.id) + " window controls"} aria-describedby={"window-help-" + item.id}
           onKeyDown={handleTitleKey} onDoubleClick={() => !mobile && toggleMaximize(item.id)}>
@@ -104,7 +100,7 @@ export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
         </div>
         <span className="sr-only" id={"window-help-" + item.id}>Use arrow keys to move the window. Hold Shift with arrow keys to resize.</span>
         <div className="window-body"><WindowContent window={item} /></div>
-      </motion.section>
+      </section>
     </Rnd>
   );
-}
+});

@@ -14,7 +14,7 @@ import { useWindowStore } from "../desktop/window-store";
 function terminalTheme() {
   return document.documentElement.dataset.theme === "light"
     ? { background: "#f5f6f8", foreground: "#253145", cursor: "#2468bb", selectionBackground: "#c2d9f3" }
-    : { background: "#1b1b27", foreground: "#e2e3f1", cursor: "#a6a4bd", selectionBackground: "#44445d" };
+    : { background: "#061820", foreground: "#e2e3f1", cursor: "#89dce5", selectionBackground: "#44445d" };
 }
 
 export function VirtualTerminal() {
@@ -28,9 +28,14 @@ export function VirtualTerminal() {
     async function initialize() {
       const [{ Terminal }, { FitAddon }] = await Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]);
       if (disposed || !element) return;
+      // Load the local separator glyphs before xterm measures its cells.
+      await document.fonts.load('14px "Portfolio Powerline"', "\ue0b0\ue0b6").catch(() => []);
+      if (disposed || !element) return;
       const terminal = new Terminal({
         cursorBlink: true,
-        fontFamily: '"Cascadia Code", "SFMono-Regular", Consolas, monospace',
+        cursorStyle: "bar",
+        cursorWidth: 2,
+        fontFamily: '"Portfolio Powerline", "Cascadia Code", "SFMono-Regular", Consolas, monospace',
         fontSize: 14,
         convertEol: true,
         scrollback: 1000,
@@ -49,15 +54,20 @@ export function VirtualTerminal() {
       const clean = (text: string) => text.replace(/[\x00-\x1f\x7f-\x9f]/g, "");
       const prompt = () => {
         const path = displayPath(cwd);
-        const short = path.length > 24 ? "…" + path.slice(-23) : path;
+        const maxPath = Math.max(3, Math.min(24, terminal.cols - 28));
+        const directory = path.length > maxPath ? "…" + path.slice(-(maxPath - 1)) : path;
         const user = "visitor";
-        const plain = " " + user + "▶ " + short + " ▶ ❯ ▶ ";
-        const colored = "\x1b[38;2;28;29;40;48;2;244;177;48m " + user
-          + "\x1b[38;2;244;177;48;48;2;239;126;39m▶"
-          + "\x1b[38;2;28;29;40m " + short + " "
-          + "\x1b[38;2;239;126;39;48;2;94;204;170m▶"
-          + "\x1b[38;2;28;29;40m ❯ "
-          + "\x1b[38;2;94;204;170;49m▶\x1b[0m ";
+        const name = "peterprum";
+        const arrow = "\ue0b0", round = "\ue0b6";
+        const segment = (fg: string, bg: string) => "\x1b[38;2;" + fg + ";48;2;" + bg + "m";
+        const yellow = "255;191;23", orange = "255;116;23", teal = "0;200;206", blue = "0;169;220", ink = "12;27;35";
+        const colored = "\x1b[38;2;" + yellow + ";49m" + round
+          + segment(ink, yellow) + " " + user + " "
+          + segment(yellow, orange) + arrow + segment(ink, orange) + " " + name + " "
+          + segment(orange, teal) + arrow + segment(ink, teal) + " " + directory + " "
+          + segment(teal, blue) + arrow + segment(ink, blue) + " ✓ "
+          + "\x1b[38;2;" + blue + ";49m" + arrow + "\x1b[0m ";
+        const plain = round + " " + user + " " + arrow + " " + name + " " + arrow + " " + directory + " " + arrow + " ✓ " + arrow + " ";
         return { plain, colored };
       };
       const draw = () => {
