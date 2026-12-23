@@ -211,3 +211,63 @@ test("cinematic RGB designs render and persist", async ({ page }) => {
     }
   }
 });
+
+test("desktop effects and new wallpapers persist", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await page.getByRole("button", { name: "RGB", exact: true }).click();
+  for (const name of ["Quantum field", "Chromatic ocean", "Neon city", "Fractal universe"]) {
+    await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
+  }
+  await page.getByRole("button", { name: /Neon city/ }).click();
+  await page.getByLabel("Custom cursor").uncheck();
+  await page.getByLabel("Window animations").uncheck();
+  await page.getByLabel("Reactive wallpaper").uncheck();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-custom-cursor", "false");
+  await expect(page.locator("html")).toHaveAttribute("data-window-animations", "false");
+  await expect(page.locator("html")).toHaveAttribute("data-reactive-wallpaper", "false");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await expect(page.getByRole("button", { name: /Neon city/ })).toHaveAttribute("aria-pressed", "true");
+  if (process.env.CAPTURE_LANDSCAPES) {
+    await page.addStyleTag({ content: ".rgb-design .rgb-canvas { width: 1000px !important; height: 600px !important; aspect-ratio: auto !important; }" });
+    const { writeFile } = await import("node:fs/promises");
+    for (const [label, file] of [["Quantum field", "quantum-field"], ["Chromatic ocean", "chromatic-ocean"], ["Neon city", "neon-city"], ["Fractal universe", "fractal-universe"]]) {
+      const canvas = page.getByRole("button", { name: new RegExp(label) }).locator("canvas");
+      await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThanOrEqual(1000);
+      const data = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL("image/png").split(",")[1]);
+      await writeFile("docs/" + file + ".png", Buffer.from(data, "base64"));
+    }
+  }
+});
+
+test("system monitor samples and pauses", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "System Monitor" }).click();
+  const monitor = page.getByRole("region", { name: "System Monitor" });
+  await expect(monitor.getByText(/\d+ fps/)).toBeVisible({ timeout: 10000 });
+  await monitor.getByRole("button", { name: "Pause" }).click();
+  await expect(monitor.getByText(/Last 30 samples · Paused/)).toBeVisible();
+});
+
+test("secret key sequence unlocks a wallpaper", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Close settings" }).click();
+  for (const key of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.getByRole("status").filter({ hasText: "Secret unlocked" })).toBeVisible();
+  await expect(page.locator(".rgb-wallpaper canvas")).toBeVisible();
+});
+
+test("wallpaper responds to a click on the desktop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Close settings" }).click();
+  const surface = page.locator(".desktop-surface");
+  await surface.click({ position: { x: 5, y: 100 } });
+  await expect(page.locator(".wallpaper-ripple")).toBeAttached();
+  await expect(page.locator(".wallpaper-ripple")).toHaveCount(0, { timeout: 3000 });
+});

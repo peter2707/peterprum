@@ -20,3 +20,13 @@ For the contribution calendar, set `GITHUB_TOKEN` to a token with public-only ac
 ## Deployment
 
 Apply the migration before running the new version against a database. Configure the optional environment variables in Vercel and redeploy. Spotify requires the owner to complete the consent flow after deployment. Never commit credentials or refresh tokens.
+
+## Desktop effects
+
+Open Appearance with the pencil button to toggle the custom cursor, window animations and reactive wallpaper. Click an empty area of the desktop for a ripple and move the pointer across it for a soft glow. Reduced-motion preferences disable animated effects.
+
+Choose RGB in Appearance to preview Quantum field, Chromatic ocean, Neon city and Fractal universe alongside the earlier designs. Lighting speed and brightness are adjustable. Preview images are in the docs directory.
+
+System Monitor in the dock shows frame rate, frame time, open windows and browser heap usage when supported. Sampling pauses when the window loses focus or when Pause is selected. Measurements stay in the browser.
+
+Hidden terminal commands `warp`, `starlight` and `neon` select secret wallpapers. The classic arrow-key sequence Up, Up, Down, Down, Left, Right, Left, Right, B, A unlocks Fractal universe outside text fields and the terminal.

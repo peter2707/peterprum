@@ -24,6 +24,14 @@ const styles: { id: RgbStyle; label: string; description: string; meaning: strin
   { id: "orbit", label: "Orbital lattice", description: "A geometric ring of intersecting lines.",
     meaning: "Structure, balance and connected components.",
     technique: "A projected torus drawn from intersecting circular paths." },
+  { id: "quantum", label: "Quantum field", description: "Thousands of luminous particles trace a changing field.",
+    meaning: "Ideas moving through connected systems.", technique: "Particles follow a procedural vector field." },
+  { id: "ocean", label: "Chromatic ocean", description: "A reflective surface with shifting rainbow waves.",
+    meaning: "Adaptability and continuous progress.", technique: "Perspective-projected waves with colour based on height." },
+  { id: "city", label: "Neon city", description: "A wireframe skyline with illuminated windows.",
+    meaning: "Building connected digital spaces.", technique: "Procedural buildings, projected edges and animated lights." },
+  { id: "fractal", label: "Fractal universe", description: "A rotating field of branching geometric forms.",
+    meaning: "Complexity emerging from simple rules.", technique: "Recursive branching and layered radial geometry." },
 ];
 
 export function AppearanceSync() {
@@ -72,6 +80,10 @@ export function AppearanceApp() {
     <label className="appearance-row"><span>Animated lighting</span><input type="checkbox" checked={value.lighting} onChange={e => update({ ...value, lighting: e.target.checked })} /></label>
     <label className="appearance-row"><span>Cycle duration · {value.speed}s</span><input type="range" min="6" max="30" value={value.speed} onChange={e => update({ ...value, speed: Number(e.target.value) })} /></label>
     <label className="appearance-row"><span>Brightness · {value.brightness}%</span><input type="range" min="20" max="100" value={value.brightness} onChange={e => update({ ...value, brightness: Number(e.target.value) })} /></label>
+    <h2>Desktop effects</h2>
+    {([["cursor", "Custom cursor"], ["animations", "Window animations"], ["reactive", "Reactive wallpaper"]] as const).map(([field, label]) =>
+      <label key={field} className="appearance-row"><span>{label}</span><input type="checkbox" checked={value[field]}
+        onChange={e => update({ ...value, [field]: e.target.checked })} /></label>)}
     <button className="portfolio-back" onClick={() => update(defaults)}>Restore defaults</button>
   </div>;
 }

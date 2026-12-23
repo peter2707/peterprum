@@ -211,3 +211,10 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Increased line density in terrain, ribbons and orbital designs.
 - Added descriptions, meanings and rendering techniques for all six designs.
 - Verified lint, TypeScript, unit tests, 33 browser tests and production build.
+
+## Interactive desktop effects
+
+- Added configurable custom cursors, window animations and reactive wallpaper.
+- Added a browser-based System Monitor, hidden terminal commands and a keyboard Easter egg.
+- Added Quantum field, Chromatic ocean, Neon city and Fractal universe with preview images.
+- Verified lint, TypeScript, unit tests, 37 browser tests and the production build.

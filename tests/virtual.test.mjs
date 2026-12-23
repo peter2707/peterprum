@@ -56,3 +56,10 @@ test("hidden terminal commands remain virtual and absent from completion", () =>
   assert.equal(complete("coff", visitorHome), "coff");
   assert.deepEqual(execute("open music", visitorHome, []).action, { type: "open", id: "music" });
 });
+
+test("secret wallpaper commands return bounded actions", () => {
+  for (const [command, style] of [["warp", "fractal"], ["starlight", "quantum"], ["neon", "city"]]) {
+    assert.deepEqual(execute(command, visitorHome, []).action, { type: "wallpaper", style });
+    assert.equal(complete(command, visitorHome), command);
+  }
+});

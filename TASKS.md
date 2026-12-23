@@ -33,3 +33,9 @@
 ## RGB wallpaper designs
 
 - [x] Add six selectable designs with descriptions and richer line detail.
+
+## Interactive desktop effects
+
+- [x] Add configurable cursor, window animations and reactive wallpaper.
+- [x] Add System Monitor and hidden Easter eggs.
+- [x] Add four procedural RGB wallpapers and previews.

@@ -1,5 +1,6 @@
 "use client";
 
+import { SystemMonitor } from "../desktop/system-monitor";
 import { IntegrationView } from "./integration-view";
 import { track } from "@/lib/analytics/client";
 
@@ -9,7 +10,7 @@ import { Markdown, readingMinutes } from "./markdown";
 import { markdownText } from "@/lib/content/markdown-text";
 import { ContactForm } from "./contact-form";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search } from "lucide-react";
 import { usePublicContent } from "../virtual/content-context";
 import type { DesktopApp } from "../desktop/apps";
 import dynamic from "next/dynamic";
@@ -191,10 +192,6 @@ export function PortfolioApp({ id }: { id: AppId }) {
     <div className="resume-preview"><FileText size={20} /><h2>{content.profile.name}</h2><p>Resume document</p></div>
     {content.profile.resume ? <a className="portfolio-link" href={content.profile.resume} onClick={() => track("RESUME_DOWNLOAD")} download><Download size={16} /> Download resume PDF</a> : <EmptyState>No resume has been published yet.</EmptyState>}
   </div>;
-  if (id === "system") return <div className="portfolio-view">
-    <AppHeading eyebrow="About this desktop" title="System information" description="peterprum is a Linux-inspired portfolio workspace." />
-    <div className="portfolio-card"><strong><Terminal size={16} /> Workspace</strong><p>Version 0.1 · Virtual desktop</p>
-      <Tags values={["Next.js", "React", "TypeScript", "Zustand", "Tailwind CSS"]} /></div>
-  </div>;
+  if (id === "system") return <SystemMonitor />;
   return null;
 }

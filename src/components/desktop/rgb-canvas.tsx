@@ -2,9 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { paintArtwork } from "./rgb-artwork";
+import { paintLandscape } from "./rgb-landscape";
 import type { RgbStyle } from "@/lib/appearance";
 
 function paint(ctx: CanvasRenderingContext2D, style: RgbStyle, phase: number, brightness: number) {
+  if (style === "quantum" || style === "ocean" || style === "city" || style === "fractal") {
+    paintLandscape(ctx, style, phase, brightness);
+    return;
+  }
   if (style === "knot" || style === "gravity" || style === "bloom") {
     paintArtwork(ctx, style, phase, brightness);
     return;
@@ -97,7 +102,7 @@ export function RgbCanvas({ style, animated, speed = 14, brightness = .65 }: {
     const start = performance.now();
     function draw(now: number) {
       if (!canvas || !ctx) return;
-      if (now - last >= 1000 / (style === "knot" ? 12 : style === "bloom" ? 16 : 24)) {
+      if (now - last >= 1000 / (style === "knot" || style === "fractal" ? 12 : style === "bloom" || style === "quantum" || style === "city" || style === "ocean" ? 16 : 24)) {
         ctx.setTransform(width / 1000, 0, 0, height / 600, 0, 0);
         const phase = animated && !motion.matches ? ((now - start) / (speed * 1000) * 360) % 360 : 0;
         paint(ctx, style, phase, brightness);

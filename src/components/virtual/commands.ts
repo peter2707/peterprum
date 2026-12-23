@@ -5,7 +5,7 @@ export type TerminalResult = {
   lines: string[];
   tone?: "normal" | "error" | "success";
   cwd?: string;
-  action?: { type: "clear" | "exit" } | { type: "open"; id: WindowId } | { type: "theme"; theme: "dark" | "light" };
+  action?: { type: "clear" | "exit" } | { type: "open"; id: WindowId } | { type: "theme"; theme: "dark" | "light" } | { type: "wallpaper"; style: "quantum" | "fractal" | "city" };
 };
 
 export const commandHelp: Record<string, string> = {
@@ -79,6 +79,11 @@ export function runCommand(input: string, cwd: string, history: string[], filesy
     fortune: ["A small, well-tested change goes a long way."],
     matrix: ["01 10 01 11", "10 01 11 00", "11 00 10 01"],
   };
+  const secrets = { warp: "fractal", starlight: "quantum", neon: "city" } as const;
+  if (Object.hasOwn(secrets, command)) {
+    const style = secrets[command as keyof typeof secrets];
+    return { lines: ["Secret unlocked: " + style + "."], tone: "success", action: { type: "wallpaper", style } };
+  }
   if (Object.hasOwn(surprises, command)) return { lines: surprises[command], tone: "success" };
   if (command === "sudo") return { lines: ["This virtual workspace has no elevated shell."] };
   if (!Object.hasOwn(commandHelp, command)) return error(`Command not found: ${command}. Type help for commands.`);

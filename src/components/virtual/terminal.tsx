@@ -1,6 +1,7 @@
 "use client";
 
 import { applyTheme } from "@/lib/theme";
+import { readAppearance, saveAppearance } from "@/lib/appearance";
 import { track } from "@/lib/analytics/client";
 import { commandCategory } from "@/lib/analytics/events";
 
@@ -87,6 +88,9 @@ export function VirtualTerminal() {
           if (result.cwd) cwd = result.cwd;
           const color = result.tone === "error" ? "\x1b[31m" : result.tone === "success" ? "\x1b[32m" : "";
           for (const output of result.lines) terminal.write(color + clean(output) + "\x1b[0m\r\n");
+          if (result.action?.type === "wallpaper") {
+            saveAppearance({ ...readAppearance(), wallpaper: "rgb", rgbStyle: result.action.style });
+          }
           if (result.action?.type === "clear") terminal.clear();
           if (result.action?.type === "open") useWindowStore.getState().open(result.action.id);
           if (result.action?.type === "theme") {
