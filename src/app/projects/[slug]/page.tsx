@@ -26,7 +26,12 @@ async function Project({ params }: Props) {
       {([["Architecture", p.architecture], ["Challenge", p.challenge], ["Solution", p.solution]] as const).map(([label, value]) =>
         value && <section key={label}><h2>{label}</h2><p>{value}</p></section>)}
       {p.github && <p><a href={p.github}>GitHub repository</a></p>}{p.live && <p><a href={p.live}>Live demo</a></p>}
-      {p.screenshot && <Image src={p.screenshot} alt={p.title + " screenshot"} className="project-screenshot" width={900} height={500} unoptimized />}
+      {(p.images?.length ? p.images : p.screenshot ? [{ src: p.screenshot, alt: "Project preview for " + p.title }] : []).length > 0 && <section>
+        <h2>Project gallery</h2>
+        <div className="project-gallery">{(p.images?.length ? p.images : [{ src: p.screenshot, alt: "Project preview for " + p.title }]).map(image =>
+          <figure key={image.src}><Image src={image.src} alt={image.alt} className="project-screenshot" width={960} height={640} unoptimized />
+            <figcaption>{image.alt}</figcaption></figure>)}</div>
+      </section>}
     </article></PublicPage>;
 }
 export default function ProjectPage(props: Props) {

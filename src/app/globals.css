@@ -1112,3 +1112,9 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 [data-theme="light"] .admin-error { color: #a32939; }
 .cms-shell { --cms-chart-grid: #34445b; --cms-chart-ink: #aab9d2; --cms-chart-stroke: #8de4eb; --cms-chart-fill: #285866; --cms-chart-surface: #15243a; }
 [data-theme="light"] .cms-shell { --cms-chart-grid: #c4d1df; --cms-chart-ink: #4a586b; --cms-chart-stroke: #2768ae; --cms-chart-fill: #c5dff6; --cms-chart-surface: #fff; }
+
+.about-project-cover { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #102039; border-radius: 10px; margin-bottom: 12px; }
+.project-gallery { display: grid; gap: 20px; }
+.project-gallery figure { margin: 0; }
+.project-gallery figcaption, .portfolio-card figcaption { font-size: 13px; color: var(--muted); }
+.project-gallery .project-screenshot { display: block; width: 100%; height: auto; }

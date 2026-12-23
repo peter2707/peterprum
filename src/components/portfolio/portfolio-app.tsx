@@ -70,7 +70,9 @@ function ProjectsView() {
     <h2>Solution</h2><p>{project.solution}</p>
     {project.github && <a className="portfolio-link" href={project.github} target="_blank" rel="noreferrer">GitHub <ExternalLink size={14} /></a>}
     {project.live && <a className="portfolio-link" href={project.live} target="_blank" rel="noreferrer">Live demo <ExternalLink size={14} /></a>}
-    {project.screenshot && <Image src={project.screenshot} alt={`${project.title} screenshot`} width={900} height={500} unoptimized className="project-screenshot" />}
+    {(project.images?.length ? project.images : project.screenshot ? [{ src: project.screenshot, alt: "Project preview for " + project.title }] : []).map(image =>
+      <figure key={image.src}><Image src={image.src} alt={image.alt} width={960} height={640} unoptimized className="project-screenshot" />
+        <figcaption>{image.alt}</figcaption></figure>)}
   </>;
   return <>
     <AppHeading eyebrow="Portfolio library" title="Projects" description="Explore project case studies and their technical design." />

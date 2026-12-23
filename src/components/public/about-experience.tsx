@@ -8,13 +8,13 @@ import { SocialLink } from "./social-link";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import { Sculpture } from "./sculpture";
 import { ScrollReveal } from "./scroll-reveal";
-import { resumeHighlights } from "@/content/resume-highlights";
+import Image from "next/image";
 
 export async function AboutExperience() {
   const content = await publicPageContent();
-  const { profile, projects, experience, education, skillCategories } = content;
+  const { profile, projects, experience, education, skillCategories, certifications } = content;
   const origin = siteOrigin();
-  const sections = [["Intro", "intro"], ["Work", "work"], ["Journey", "journey"], ["Skills", "skills"], ["Contact", "contact"]];
+  const sections = [["Intro", "intro"], ["Work", "work"], ["Journey", "journey"], ["Skills", "skills"], ["Certifications", "certifications"], ["Contact", "contact"]];
   return <main id="main-content" className="about-experience">
     <ScrollReveal />
     <AnalyticsTracker enabled={content.settings.analyticsEnabled} page="about" />
@@ -38,35 +38,37 @@ export async function AboutExperience() {
       <p className="about-kicker"><span /> 01 / Selected work</p><h2>Projects</h2>
       {projects.length ? <div className="about-grid">{projects.map(p =>
         <Link key={p.slug} className="about-card" href={"/projects/" + p.slug}>
-          <small>{p.status}</small><h3>{p.title} <ArrowUpRight size={19} /></h3><p>{p.description}</p>
+          {(p.images?.[0]?.src || p.screenshot) && <Image className="about-project-cover" src={p.images?.[0]?.src || p.screenshot} alt="" width={960} height={640} unoptimized />}
+          <small>{p.status}{p.images?.[0]?.alt.startsWith("Application screenshot") ? " · Application screenshot" : ""}</small><h3>{p.title} <ArrowUpRight size={19} /></h3><p>{p.description}</p>
           <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div>
-        </Link>)}</div> : <div className="about-grid">{resumeHighlights.projects.map(p =>
-        <article className="about-card" key={p.title}><small>Résumé highlight</small><h3>{p.title}</h3><p>{p.description}</p>
-          <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div></article>)}</div>}
+        </Link>)}</div> : <p>No projects have been published yet.</p>}
     </section>
     <section id="journey" className="about-section about-reveal">
       <p className="about-kicker"><span /> 02 / Professional journey</p><h2>Experience & education</h2>
       <div className="about-grid">
         <div className="about-card"><h3>Experience</h3>{experience.length ? experience.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.organisation} · {e.period}</small>
-            {e.responsibilities.map(r => <p key={r}>{r}</p>)}</article>) : resumeHighlights.experience.map(e => <article className="about-record" key={e.title}>
-            <h4>{e.title}</h4><small>{e.organisation} · {e.period}</small><p>{e.description}</p></article>)}</div>
+            {e.responsibilities.map(r => <p key={r}>{r}</p>)}</article>) : <p>No experience entries have been published yet.</p>}</div>
         <div className="about-card"><h3>Education</h3>{education.length ? education.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.institution} · {e.period}</small><p>{e.major}</p></article>)
-          : resumeHighlights.education.map(e => <article className="about-record" key={e.title}>
-            <h4>{e.title}</h4><small>{e.institution} · {e.period}</small></article>)}</div>
+          : <p>No education entries have been published yet.</p>}</div>
       </div>
     </section>
     <section id="skills" className="about-section about-reveal">
       <p className="about-kicker"><span /> 03 / Technical profile</p><h2>Skills</h2>
       {skillCategories.some(c => c.skills.length) ? <div className="about-grid">{skillCategories.filter(c => c.skills.length).map(c =>
         <article className="about-card" key={c.name}><h3>{c.name}</h3><div className="about-tags">{c.skills.map(s => <span key={s}>{s}</span>)}</div></article>)}</div>
-        : <div className="about-grid">{resumeHighlights.skills.map(c => <article className="about-card" key={c.name}>
-          <h3>{c.name}</h3><div className="about-tags">{c.skills.map(s => <span key={s}>{s}</span>)}</div></article>)}</div>}
+        : <p>No skills have been published yet.</p>}
       {profile.interests.length > 0 && <div className="about-tags">{profile.interests.map(i => <span key={i}>{i}</span>)}</div>}
     </section>
+    <section id="certifications" className="about-section about-reveal">
+      <p className="about-kicker"><span /> 04 / Credentials</p><h2>Certifications</h2>
+      {certifications.length ? <div className="about-grid">{certifications.map(c =>
+        <article className="about-card" key={c.title}><h3>{c.title}</h3><p>{c.issuer}{c.date ? " · " + c.date : ""}</p>
+          {c.url && <SocialLink href={c.url}>View credential</SocialLink>}</article>)}</div> : <p>No certifications have been published yet.</p>}
+    </section>
     <section id="contact" className="about-section about-reveal">
-      <p className="about-kicker"><span /> 04 / Get in touch</p><h2>Contact</h2>
+      <p className="about-kicker"><span /> 05 / Get in touch</p><h2>Contact</h2>
       {profile.email && <a className="about-cta" href={"mailto:" + profile.email}>{profile.email} <ArrowUpRight size={16} /></a>}
       {profile.socials.map(s => <p key={s.url}><SocialLink href={s.url}>{s.label}</SocialLink></p>)}
       {content.settings.contactEnabled && <ContactForm />}

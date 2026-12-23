@@ -167,3 +167,9 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Reworked terminal prompt separators and verified their appearance in Chrome.
 - Added light and dark administration styles and a shared theme toggle, including synchronization across tabs.
 - Verified lint, TypeScript, unit tests, browser tests and the production build.
+
+## Portfolio content import
+
+- Prepared professional case studies using the supplied portfolio and available repository documentation.
+- Added optimized application screenshots and clearly labelled conceptual cover illustrations.
+- Connected the About page sections and project galleries to published CMS records.
