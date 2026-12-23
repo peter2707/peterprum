@@ -1,3 +1,4 @@
+import { ThemeSync } from "@/components/theme-sync";
 import { siteOrigin } from "@/lib/seo";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -13,7 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: `try { var t = localStorage.getItem("peterprum-theme") || localStorage.getItem("peter-port-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}` }} /></head>
-      <body><a className="skip-link" href="#main-content">Skip to content</a>{children}</body>
+      <body><ThemeSync /><a className="skip-link" href="#main-content">Skip to content</a>{children}</body>
     </html>
   );
 }

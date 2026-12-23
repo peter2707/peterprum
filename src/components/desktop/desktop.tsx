@@ -1,5 +1,6 @@
 "use client";
 
+import { applyTheme, setDocumentTheme } from "@/lib/theme";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 
 
@@ -38,7 +39,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
     if (saved === "light" || saved === "dark") localStorage.setItem("peterprum-theme", saved);
     const initialTheme = saved === "light" || saved === "dark" ? saved : settings.defaultTheme === "light" ? "light" : "dark";
     {
-      document.documentElement.dataset.theme = initialTheme;
+      setDocumentTheme(initialTheme);
       // The timer keeps initial server and client markup consistent.
       window.setTimeout(() => setTheme(initialTheme), 0);
     }
@@ -62,8 +63,7 @@ function SystemPanel({ onHome }: { onHome: () => void }) {
   function changeTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("peterprum-theme", next);
+    applyTheme(next);
   }
 
   async function toggleFullscreen() {

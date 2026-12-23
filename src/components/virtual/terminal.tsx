@@ -1,5 +1,6 @@
 "use client";
 
+import { applyTheme } from "@/lib/theme";
 import { track } from "@/lib/analytics/client";
 import { commandCategory } from "@/lib/analytics/events";
 
@@ -28,14 +29,11 @@ export function VirtualTerminal() {
     async function initialize() {
       const [{ Terminal }, { FitAddon }] = await Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]);
       if (disposed || !element) return;
-      // Load the local separator glyphs before xterm measures its cells.
-      await document.fonts.load('14px "Portfolio Powerline"', "\ue0b0\ue0b6").catch(() => []);
-      if (disposed || !element) return;
       const terminal = new Terminal({
         cursorBlink: true,
         cursorStyle: "bar",
         cursorWidth: 2,
-        fontFamily: '"Portfolio Powerline", "Cascadia Code", "SFMono-Regular", Consolas, monospace',
+        fontFamily: '"Cascadia Code", "SFMono-Regular", Consolas, monospace',
         fontSize: 14,
         convertEol: true,
         scrollback: 1000,
@@ -58,17 +56,15 @@ export function VirtualTerminal() {
         const directory = path.length > maxPath ? "…" + path.slice(-(maxPath - 1)) : path;
         const user = "visitor";
         const name = "terminal";
-        const arrow = "\ue0b0", round = "\ue0b6";
-        const segment = (fg: string, bg: string) => "\x1b[38;2;" + fg + ";48;2;" + bg + "m";
-        const edge = (fg: string) => "\x1b[38;2;" + fg + ";49m";
-        const yellow = "255;191;23", orange = "255;116;23", teal = "0;200;206", blue = "0;169;220", ink = "12;27;35";
-        const colored = "\x1b[38;2;" + yellow + ";49m" + round
-          + segment(ink, yellow) + " " + user + " "
-          + edge(yellow) + arrow + segment(ink, orange) + " " + name + " "
-          + edge(orange) + arrow + segment(ink, teal) + " " + directory + " "
-          + edge(teal) + arrow + segment(ink, blue) + " ✓ "
-          + "\x1b[38;2;" + blue + ";49m" + arrow + "\x1b[0m ";
-        const plain = round + " " + user + " " + arrow + " " + name + " " + arrow + " " + directory + " " + arrow + " ✓ " + arrow + " ";
+        const segment = (bg: string) => "\x1b[38;2;12;27;35;48;2;" + bg + "m";
+        const parts = [
+          { bg: "255;191;23", text: " " + user + "  " },
+          { bg: "255;116;23", text: " " + name + "  " },
+          { bg: "0;200;206", text: " " + directory + "  " },
+          { bg: "0;169;220", text: " ✓  " },
+        ];
+        const colored = parts.map(part => segment(part.bg) + part.text).join("") + "\x1b[0m ";
+        const plain = parts.map(part => part.text).join("") + " ";
         return { plain, colored };
       };
       const draw = () => {
@@ -95,9 +91,7 @@ export function VirtualTerminal() {
           if (result.action?.type === "open") useWindowStore.getState().open(result.action.id);
           if (result.action?.type === "theme") {
             const theme = result.action.theme;
-            document.documentElement.dataset.theme = theme;
-            localStorage.setItem("peterprum-theme", theme);
-            window.dispatchEvent(new CustomEvent("peterprum-theme", { detail: theme }));
+            applyTheme(theme);
           }
           if (result.action?.type === "exit") { useWindowStore.getState().close("terminal"); return; }
         }

@@ -80,7 +80,7 @@ test("terminal keeps its input when minimized", async ({ page }) => {
   await page.getByRole("button", { name: "Minimize Terminal" }).click();
   await dock.getByRole("button", { name: "Terminal" }).click();
   await expect(page.getByRole("group", { name: "Terminal window controls" })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.fonts.check('14px "Portfolio Powerline"', "\ue0b0"))).toBe(true);
+  await expect(page.locator(".xterm-rows")).toContainText(/visitor.*terminal/);
   await input.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".xterm-rows")).toContainText(/commands|Available/i);

@@ -161,3 +161,9 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added a line cursor and segmented terminal prompt, matching light wallpaper artwork, and icon hover inversion.
 - Reduced window rendering and blur costs and preserved application state while minimizing.
 - Added transparent About navigation, scroll reveals and curated résumé highlights when CMS sections are empty.
+
+## Shared theme and terminal prompt
+
+- Reworked terminal prompt separators and verified their appearance in Chrome.
+- Added light and dark administration styles and a shared theme toggle, including synchronization across tabs.
+- Verified lint, TypeScript, unit tests, browser tests and the production build.

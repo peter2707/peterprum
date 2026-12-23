@@ -62,3 +62,28 @@ test("About sections reveal when scrolled with motion enabled", async ({ page })
   await expect(work).toHaveClass(/reveal-visible/);
   await expect(page.locator(".about-nav")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
+
+test("admin and portfolio share the selected theme", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.goto("/admin/login");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+});
+
+test("theme changes synchronize across tabs", async ({ page, context }) => {
+  await page.goto("/");
+  const admin = await context.newPage();
+  await admin.goto("/admin/login");
+  await admin.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  await admin.close();
+});

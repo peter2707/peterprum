@@ -1017,35 +1017,25 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   }
 }
 
-@font-face {
-  font-family: "Portfolio Powerline";
-  src: url("/fonts/portfolio-powerline.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  unicode-range: U+E0B0, U+E0B6;
+/* Shape the prompt segments within their terminal cells. */
+.terminal-container .xterm-rows span[style*="background-color: rgb(255, 191, 23)"],
+.terminal-container .xterm-rows span[style*="background-color: rgb(255, 116, 23)"],
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 200, 206)"],
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 169, 220)"] {
+  display: inline-block;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%);
 }
-
-/* Keep prompt backgrounds within the separator glyphs. */
+.terminal-container .xterm-rows span[style*="background-color: rgb(255, 116, 23)"],
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 200, 206)"],
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 169, 220)"] {
+  margin-left: -7px;
+  padding-left: 7px;
+}
 .terminal-container .xterm-rows span[style*="background-color: rgb(255, 191, 23)"] {
-  background-color: transparent !important;
-  background-image: linear-gradient(rgb(255, 191, 23), rgb(255, 191, 23));
-  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
-}
-.terminal-container .xterm-rows span[style*="background-color: rgb(255, 116, 23)"] {
-  background-color: transparent !important;
-  background-image: linear-gradient(rgb(255, 116, 23), rgb(255, 116, 23));
-  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
-}
-.terminal-container .xterm-rows span[style*="background-color: rgb(0, 200, 206)"] {
-  background-color: transparent !important;
-  background-image: linear-gradient(rgb(0, 200, 206), rgb(0, 200, 206));
-  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 75%, 0 25%);
 }
 .terminal-container .xterm-rows span[style*="background-color: rgb(0, 169, 220)"] {
-  background-color: transparent !important;
-  background-image: linear-gradient(rgb(0, 169, 220), rgb(0, 169, 220));
-  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%);
 }
 
 /* Use the same title bar surfaces for every application. */
@@ -1083,3 +1073,42 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   .pacman-upper { transform: rotate(-36deg); }
   .pacman-lower { transform: rotate(36deg); }
 }
+
+/* Administration follows the shared desktop theme. */
+.admin-login-theme { display: flex; justify-content: flex-end; margin: -8px -8px 8px; }
+.admin-theme-toggle { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); }
+.admin-theme-toggle:hover { background: #83b8ed19; color: var(--ink); }
+[data-theme="light"] .cms-shell {
+  background: #f2f4f7; color: #253145;
+  --muted: #4a586b; --border: #a5b4c866; --accent: #2768ae; --ink: #253145;
+}
+[data-theme="light"] .cms-sidebar { background: #e8edf3; }
+[data-theme="light"] .cms-top { background: #f8fafc; color: var(--muted); }
+[data-theme="light"] .cms-brand span, [data-theme="light"] .cms-badge { color: var(--accent); }
+[data-theme="light"] .cms-sidebar nav p { color: #56687e; }
+[data-theme="light"] .cms-sidebar nav a, [data-theme="light"] .cms-exit,
+[data-theme="light"] .cms-heading form, [data-theme="light"] .cms-filters, [data-theme="light"] .cms-pagination,
+[data-theme="light"] .cms-metrics span, [data-theme="light"] .cms-panel > p, [data-theme="light"] .cms-panel li,
+[data-theme="light"] .cms-empty, [data-theme="light"] .cms-field, [data-theme="light"] .cms-fieldset,
+[data-theme="light"] .cms-check, [data-theme="light"] .cms-preview-field { color: var(--muted); }
+[data-theme="light"] .cms-sidebar nav a:hover, [data-theme="light"] .cms-sidebar nav a[aria-current="page"] { color: #195a99; background: #d3e3f5; }
+[data-theme="light"] .cms-metrics section, [data-theme="light"] .cms-panel { background: #fff; }
+[data-theme="light"] .cms-shell input:not([type="checkbox"]), [data-theme="light"] .cms-shell select,
+[data-theme="light"] .cms-shell textarea { background: #fff; color: #253145; }
+[data-theme="light"] .cms-shell button:not(.cms-primary), [data-theme="light"] .cms-pagination a,
+[data-theme="light"] .cms-filters a, [data-theme="light"] .cms-row-actions > a { color: #40546c; }
+[data-theme="light"] .cms-primary { background: #2768ae; color: #fff; }
+[data-theme="light"] .cms-table th, [data-theme="light"] .cms-delete-details form { background: #e8edf3; color: #40546c; }
+[data-theme="light"] .cms-preview-field strong { color: #253145; }
+[data-theme="light"] .cms-delete-details, [data-theme="light"] .cms-shell .cms-danger { color: #a32939 !important; }
+[data-theme="light"] .cms-notice { color: #226a51; }
+[data-theme="light"] .cms-check input { accent-color: #2768ae; }
+[data-theme="light"] .admin-screen { background: #e4eaf2 url("/wallpapers/terrain-light.svg") center / cover no-repeat; color: #253145; }
+[data-theme="light"] .admin-card { background: #f8fafc; border-color: #b7c5d6; box-shadow: 0 24px 70px #52698240; }
+[data-theme="light"] .admin-card > p:not(.eyebrow), [data-theme="light"] .admin-form label { color: #4a586b; }
+[data-theme="light"] .admin-form input { background: #fff; color: #253145; border-color: #a5b4c8; }
+[data-theme="light"] .admin-form button { background: #2768ae; color: #fff; }
+[data-theme="light"] .admin-card .portfolio-back { color: #2768ae; }
+[data-theme="light"] .admin-error { color: #a32939; }
+.cms-shell { --cms-chart-grid: #34445b; --cms-chart-ink: #aab9d2; --cms-chart-stroke: #8de4eb; --cms-chart-fill: #285866; --cms-chart-surface: #15243a; }
+[data-theme="light"] .cms-shell { --cms-chart-grid: #c4d1df; --cms-chart-ink: #4a586b; --cms-chart-stroke: #2768ae; --cms-chart-fill: #c5dff6; --cms-chart-surface: #fff; }

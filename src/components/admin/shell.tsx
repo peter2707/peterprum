@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AdminThemeToggle } from "./theme-toggle";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { LayoutDashboard, LogOut, ExternalLink, Images, Inbox, Activity } from "lucide-react";
@@ -26,6 +27,7 @@ export function AdminShell({ email, children }: { email: string; children: React
     </aside>
     <div className="cms-main">
       <header className="cms-top"><span>Administration</span><div><span>{email}</span>
+        <AdminThemeToggle />
         <form action={logout}><button aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></form></div></header>
       <div className="cms-content">{children}</div>
     </div>
