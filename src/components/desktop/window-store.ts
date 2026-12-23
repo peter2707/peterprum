@@ -70,7 +70,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     const windows = state.windows.filter((item) => allowed.includes(item.id));
     return { allowed, windows, active: topWindow(windows) };
   }),
-  setViewport: (viewport) => set((state) => state.initialized && state.viewport.width === viewport.width && state.viewport.height === viewport.height ? state : ({
+  setViewport: (viewport) => set((state) => viewport.width <= 0 || viewport.height <= dockReserve || (state.initialized && state.viewport.width === viewport.width && state.viewport.height === viewport.height) ? state : ({
     viewport,
     initialized: true,
     windows: state.windows.map((item) => ({
@@ -90,9 +90,13 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     track("APP_OPEN", id);
     set((state) => {
       const offset = (state.windows.length % 5) * 22;
-      const rect = fitRect({ width: 620, height: 600,
-        x: state.viewport.width * .19 + offset,
-        y: 44 + offset }, state.viewport);
+      const appearanceWidth = Math.max(1, Math.min(920, state.viewport.width - 32));
+      const appearanceHeight = Math.max(1, Math.min(760, state.viewport.height - dockReserve - 32));
+      const rect = fitRect(id === "appearance" ? {
+        width: appearanceWidth, height: appearanceHeight,
+        x: (state.viewport.width - appearanceWidth) / 2,
+        y: (state.viewport.height - dockReserve - appearanceHeight) / 2,
+      } : { width: 620, height: 600, x: state.viewport.width * .19 + offset, y: 44 + offset }, state.viewport);
       return { windows: [...state.windows, { id, rect, mode: "normal", minimized: false, z: state.counter + 1 }],
         active: id, counter: state.counter + 1 };
     });

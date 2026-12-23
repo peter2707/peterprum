@@ -2,33 +2,15 @@
 
 import { useEffect, useState } from "react";
 
-type Appearance = { wallpaper: "default" | "charcoal" | "mist" | "rgb"; lighting: boolean; speed: number; brightness: number };
-const defaults: Appearance = { wallpaper: "default", lighting: true, speed: 14, brightness: 65 };
-const key = "peterprum-appearance";
-const eventName = "peterprum-appearance-change";
-function readAppearance(): Appearance {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "{}");
-    return {
-      wallpaper: ["default", "charcoal", "mist", "rgb"].includes(value.wallpaper) ? value.wallpaper : defaults.wallpaper,
-      lighting: typeof value.lighting === "boolean" ? value.lighting : defaults.lighting,
-      speed: Number.isFinite(value.speed) ? Math.max(6, Math.min(30, value.speed)) : defaults.speed,
-      brightness: Number.isFinite(value.brightness) ? Math.max(20, Math.min(100, value.brightness)) : defaults.brightness,
-    };
-  } catch { return defaults; }
-}
-function apply(value: Appearance) {
-  const root = document.documentElement;
-  root.dataset.wallpaperStyle = value.wallpaper;
-  root.dataset.rgbEnabled = String(value.lighting);
-  root.style.setProperty("--rgb-duration", value.speed + "s");
-  root.style.setProperty("--rgb-opacity", String(value.brightness / 100));
-}
-function save(value: Appearance) {
-  apply(value);
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be disabled. */ }
-  window.dispatchEvent(new Event(eventName));
-}
+import { appearanceDefaults as defaults, appearanceKey as key, appearanceEvent as eventName, readAppearance, applyAppearance as apply, saveAppearance as save, type Appearance, type RgbStyle } from "@/lib/appearance";
+import { RgbCanvas } from "./rgb-canvas";
+
+const styles: { id: RgbStyle; label: string; description: string }[] = [
+  { id: "terrain", label: "Prism terrain", description: "A wireframe landscape with travelling colours." },
+  { id: "ribbons", label: "Aurora ribbons", description: "Layered, flowing waves across charcoal." },
+  { id: "orbit", label: "Orbital lattice", description: "A rotating, rainbow-lit geometric form." },
+];
+
 export function AppearanceSync() {
   useEffect(() => {
     const sync = () => apply(readAppearance());
@@ -58,6 +40,16 @@ export function AppearanceApp() {
           <span className={"wallpaper-swatch swatch-" + id} />{label}
         </button>)}
     </div>
+    {value.wallpaper === "rgb" && <>
+      <h2>RGB designs</h2>
+      <div className="rgb-designs">
+        {styles.map(style => <button key={style.id} className="rgb-design" aria-pressed={value.rgbStyle === style.id}
+          onClick={() => update({ ...value, rgbStyle: style.id })}>
+          <RgbCanvas style={style.id} animated={false} />
+          <strong>{style.label}</strong><span>{style.description}</span>
+        </button>)}
+      </div>
+    </>}
     <h2>RGB lighting</h2>
     <label className="appearance-row"><span>Animated lighting</span><input type="checkbox" checked={value.lighting} onChange={e => update({ ...value, lighting: e.target.checked })} /></label>
     <label className="appearance-row"><span>Cycle duration · {value.speed}s</span><input type="range" min="6" max="30" value={value.speed} onChange={e => update({ ...value, speed: Number(e.target.value) })} /></label>

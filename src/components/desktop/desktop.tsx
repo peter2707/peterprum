@@ -11,6 +11,7 @@ import { useShallow } from "zustand/react/shallow";
 import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, X, Grid2X2, Pencil } from "lucide-react";
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
+import { RgbWallpaper } from "./rgb-wallpaper";
 import { DesktopWindowView } from "./window-view";
 import { ApplicationLauncher } from "./launcher";
 import { usePublicContent } from "../virtual/content-context";
@@ -185,6 +186,7 @@ export function Desktop() {
           setContextMenu({ x: Math.max(0, Math.min(event.clientX - bounds.left, bounds.width - 200)),
             y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height - 110)) });
         }}>
+        <RgbWallpaper />
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
           {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (

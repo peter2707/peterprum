@@ -170,3 +170,21 @@ test("window control icons are centered", async ({ page }) => {
     expect(Math.abs((box!.y + box!.height / 2) - (glyph!.y + glyph!.height / 2))).toBeLessThan(1);
   }
 });
+
+test("RGB wallpaper designs can be previewed and saved", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  const window = page.getByRole("group", { name: "Appearance window controls" });
+  const box = await window.boundingBox();
+  expect(box!.width).toBeGreaterThan(700);
+  await page.getByRole("button", { name: "RGB", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Prism terrain/ })).toBeVisible();
+  if (process.env.CAPTURE_RGB_PREVIEW) await page.screenshot({ path: "docs/rgb-wallpaper-preview.png" });
+  await page.getByRole("button", { name: /Aurora ribbons/ }).click();
+  await expect(page.getByRole("button", { name: /Aurora ribbons/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".rgb-wallpaper canvas")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".rgb-wallpaper canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await expect(page.getByRole("button", { name: /Aurora ribbons/ })).toHaveAttribute("aria-pressed", "true");
+});

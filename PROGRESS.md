@@ -199,3 +199,8 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Centered window control icons and added a solid themed portfolio navigation background.
 - Updated project case studies to share the portfolio theme and include links back to the projects section.
 - Fixed light-theme primary action hover colors.
+
+## RGB wallpaper designs
+
+- Enlarged and centered the Appearance window.
+- Added selectable procedural terrain, aurora and orbital RGB designs with previews and motion controls.

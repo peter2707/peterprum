@@ -1448,3 +1448,32 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 @media (max-width: 700px) {
   .about-experience .about-section { scroll-margin-top: 140px; }
 }
+
+/* RGB wallpaper designs */
+:root[data-wallpaper-style="rgb"] .managed-surface { background: #202020; animation: none; }
+.rgb-wallpaper { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.rgb-canvas { display: block; width: 100%; height: 100%; }
+.shortcut-column { z-index: 2; }
+.rgb-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.rgb-design { min-width: 0; text-align: left; border: 1px solid var(--border); border-radius: 12px; padding: 8px; color: var(--ink); background: transparent; }
+.rgb-design[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.rgb-design .rgb-canvas { aspect-ratio: 5 / 3; height: auto; border-radius: 7px; margin-bottom: 9px; }
+.rgb-design strong, .rgb-design span { display: block; padding: 0 3px; }
+.rgb-design span { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+:root[data-wallpaper-style="rgb"] .desktop-surface .shortcut,
+:root[data-wallpaper-style="rgb"] .desktop-surface .section-label,
+:root[data-wallpaper-style="rgb"] .desktop-surface .desktop-version {
+  color: #dedede;
+}
+:root[data-wallpaper-style="rgb"] .desktop-surface .shortcut:not(.selected):not(:hover) .app-icon { color: #dedede; }
+
+.appearance-view .appearance-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.appearance-view .wallpaper-swatch { height: 40px; }
+.appearance-view .swatch-rgb {
+  background: repeating-linear-gradient(165deg, transparent 0 9px, #b56891 10px, transparent 11px 17px, #55a8a0 18px, transparent 19px 25px, #b99a59 26px, transparent 27px 34px), #202020;
+}
+.appearance-view .rgb-design .rgb-canvas { aspect-ratio: 2.2; }
+@media (max-width: 700px) {
+  .appearance-view .appearance-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
