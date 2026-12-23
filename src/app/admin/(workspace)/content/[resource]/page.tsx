@@ -5,14 +5,13 @@ import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
 import { isResource, resourceConfig, defaultSettings } from "@/lib/cms/resources";
 import { contentOptions, getContent, listContent } from "@/lib/cms/repository";
-import { AdminShell } from "@/components/admin/shell";
 import { ContentEditor } from "@/components/admin/content-editor";
 import { RowActions } from "@/components/admin/row-actions";
 
 type Props = { params: Promise<{ resource: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 async function ContentWorkspace({ params, searchParams }: Props) {
   await connection();
-  const admin = await requireAdministrator();
+  await requireAdministrator();
   const { resource } = await params;
   if (!isResource(resource)) notFound();
   const query = await searchParams;
@@ -41,7 +40,7 @@ async function ContentWorkspace({ params, searchParams }: Props) {
     return base + "?" + params;
   }
   const pages = Math.max(1, Math.ceil(total / 20));
-  return <AdminShell email={admin.email} active={resource}>
+  return <>
     <div className="cms-heading"><div><p className="eyebrow">Content management</p><h1>{config.label}</h1></div>
       {!edit && (!config.singleton || total === 0) && <Link className="cms-primary" href={base + "?edit=new"}>New entry</Link>}
       {edit && <Link href={base}>Back to entries</Link>}
@@ -79,7 +78,7 @@ async function ContentWorkspace({ params, searchParams }: Props) {
         {page < pages && <Link href={pageLink(page + 1)}>Next</Link>}
       </div>
     </>}
-  </AdminShell>;
+  </>;
 }
 export default function ContentPage(props: Props) {
   return <Suspense fallback={<main className="admin-screen" aria-label="Loading content" />}><ContentWorkspace {...props} /></Suspense>;

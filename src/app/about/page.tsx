@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PublicSectionPage, sectionInfo } from "@/components/public/sections";
+import { AboutExperience } from "@/components/public/about-experience";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   await connection();
-  return pageMetadata(sectionInfo.about[0] + " | Peter Prum", sectionInfo.about[1], "/about");
+  return pageMetadata("About | Peter Prum", "Explore Peter Prum's portfolio, projects and professional journey.", "/about");
 }
 export default function Page() {
-  return <Suspense fallback={<main id="main-content">Loading…</main>}><PublicSectionPage section="about" /></Suspense>;
+  return <Suspense fallback={<main id="main-content" className="about-experience" />}><AboutExperience /></Suspense>;
 }

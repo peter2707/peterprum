@@ -23,8 +23,8 @@ describe("window management", () => {
   });
   test("respects visibility and supports snapping and maximizing", () => {
     const store = useWindowStore.getState();
-    store.setAllowed(["projects"]); store.open("articles"); store.open("projects");
-    expect(useWindowStore.getState().windows.map(w => w.id)).toEqual(["home", "projects"]);
+    store.setAllowed(["about", "projects"]); store.open("articles"); store.open("projects");
+    expect(useWindowStore.getState().windows.map(w => w.id)).toEqual(["about", "projects"]);
     store.setMode("projects", "left");
     const window = useWindowStore.getState().windows.find(w => w.id === "projects")!;
     expect(displayedRect(window, { width: 1000, height: 700 })).toEqual({ x: 0, y: 0, width: 500, height: 618 });
@@ -33,7 +33,15 @@ describe("window management", () => {
     store.toggleMaximize("projects");
     expect(useWindowStore.getState().windows.find(w => w.id === "projects")?.mode).toBe("normal");
     store.setAllowed([]);
-    expect(useWindowStore.getState().active).toBe("home");
+    expect(useWindowStore.getState().active).toBeNull();
+  });
+  test("home and About share one window", () => {
+    const store = useWindowStore.getState();
+    store.minimize("about");
+    store.open("home");
+    store.open("about");
+    expect(useWindowStore.getState().windows.map(w => w.id)).toEqual(["about"]);
+    expect(useWindowStore.getState().active).toBe("about");
   });
   test("ignores repeated viewport measurements", () => {
     const store = useWindowStore.getState();

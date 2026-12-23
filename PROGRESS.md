@@ -146,3 +146,10 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added the new logo to the desktop, administrator pages, favicon, social preview and Vercel project avatar.
 - Preserved existing database and Compose identifiers and migrated the browser theme preference on first use.
 - Verified lint, types, unit tests, production build and browser tests locally.
+
+## Desktop and portfolio refinement
+
+- Unified the home and About window, added colored window controls and a themed virtual terminal.
+- Added a dedicated light wallpaper and updated light surfaces.
+- Rebuilt About as a responsive, animated portfolio with scroll sections and a projected 3D sculpture.
+- Moved protected admin pages under a persistent layout and added audience comparisons.

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useShallow } from "zustand/react/shallow";
-import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, House, X, Grid2X2 } from "lucide-react";
+import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, X, Grid2X2 } from "lucide-react";
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
 import { DesktopWindowView } from "./window-view";
@@ -175,7 +175,7 @@ export function Desktop() {
   return (
     <main id="main-content" tabIndex={-1} className="desktop">
       <AnalyticsTracker enabled={settings.analyticsEnabled} page="desktop" />
-      <SystemPanel onHome={() => open("home")} />
+      <SystemPanel onHome={() => open("about")} />
       <div className="desktop-surface managed-surface" data-wallpaper={settings.wallpaper} ref={surface}
         onPointerDown={() => setContextMenu(null)}
         onContextMenu={(event) => {
@@ -202,8 +202,6 @@ export function Desktop() {
           <button className="dock-button launcher-button" onClick={() => setLauncherOpen(true)}
             aria-label="Open application launcher" title="Applications (Ctrl / ⌘ K)"><Grid2X2 size={21} /></button>
           <span className="dock-divider" />
-          <button className={`dock-button ${active === "home" ? "active" : ""} ${windows.some((w) => w.id === "home") ? "running" : ""}`}
-            onClick={() => handleDock("home")} aria-label="Workspace home" title="Workspace home"><House size={21} /></button>
           {desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
             <button key={id} className={`dock-button ${color} ${active === id ? "active" : ""} ${windows.some((w) => w.id === id) ? "running" : ""}`}
               onClick={() => handleDock(id)} aria-label={label} title={label}>
@@ -214,7 +212,7 @@ export function Desktop() {
         <div className="desktop-version"><Monitor size={14} /> {settings.name} <span>v0.1</span></div>
         {contextMenu && <div className="desktop-context-menu" style={{ left: contextMenu.x, top: contextMenu.y }}>
           <button onClick={() => { setContextMenu(null); setLauncherOpen(true); }}>Applications</button>
-          <button onClick={() => { setContextMenu(null); open("home"); }}>Workspace home</button>
+          <button onClick={() => { setContextMenu(null); open("about"); }}>About</button>
         </div>}
       </div>
       {launcherOpen && <ApplicationLauncher onClose={() => setLauncherOpen(false)} />}

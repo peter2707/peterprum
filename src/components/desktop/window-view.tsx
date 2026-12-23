@@ -94,12 +94,12 @@ export function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
           <span className="window-symbol"><Icon size={16} /></span>
           <span className="window-title">{getWindowLabel(item.id)}</span>
           <div className="window-controls" onDoubleClick={(event) => event.stopPropagation()}>
-            <button aria-label={`Minimize ${getWindowLabel(item.id)}`} onClick={() => minimize(item.id)}><Minus size={15} /></button>
-            {!mobile && <button aria-label={`${item.mode === "normal" ? "Maximize" : "Restore"} ${getWindowLabel(item.id)}`}
+            <button className="traffic-minimize" aria-label={`Minimize ${getWindowLabel(item.id)}`} onClick={() => minimize(item.id)}><Minus size={15} /></button>
+            {!mobile && <button className="traffic-maximize" aria-label={`${item.mode === "normal" ? "Maximize" : "Restore"} ${getWindowLabel(item.id)}`}
               onClick={() => item.mode === "normal" ? toggleMaximize(item.id) : setMode(item.id, "normal")}>
               {item.mode === "normal" ? <Square size={13} /> : <Copy size={13} />}
             </button>}
-            <button className="close-control" aria-label={`Close ${getWindowLabel(item.id)}`} onClick={() => close(item.id)}><X size={15} /></button>
+            <button className="close-control traffic-close" aria-label={`Close ${getWindowLabel(item.id)}`} onClick={() => close(item.id)}><X size={15} /></button>
           </div>
         </div>
         <span className="sr-only" id={"window-help-" + item.id}>Use arrow keys to move the window. Hold Shift with arrow keys to resize.</span>

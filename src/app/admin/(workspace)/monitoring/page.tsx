@@ -2,17 +2,16 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
 import { monitoringData } from "@/lib/monitoring";
-import { AdminShell } from "@/components/admin/shell";
 
 async function Monitoring({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
-  const admin = await requireAdministrator();
+  await requireAdministrator();
   const params = await searchParams;
   const days = [1, 7, 30].includes(Number(params.days)) ? Number(params.days) : 7;
   const data = await monitoringData(days);
   const total = data.health.reduce((n, row) => n + row._count._all, 0);
   const healthy = data.health.filter(row => row.status === 200).reduce((n, row) => n + row._count._all, 0);
-  return <AdminShell email={admin.email} section="monitoring">
+  return <>
     <div className="cms-heading"><h1>Monitoring</h1><form><label>Range <select name="days" defaultValue={days}>
       {[1, 7, 30].map(n => <option key={n} value={n}>Last {n} days</option>)}</select></label><button>Apply</button></form></div>
     <div className="cms-metrics">
@@ -30,7 +29,7 @@ async function Monitoring({ searchParams }: { searchParams: Promise<Record<strin
     <section className="cms-panel"><h2>Administrator audit</h2>{data.audits.length ? <ul>{data.audits.map((row, i) =>
       <li key={i}><span>{row.action} · {row.resource}</span><small>{row.createdAt.toISOString()}</small></li>)}</ul> : <p>No audit entries.</p>}</section>
     <p>Health percentages reflect stored probes only. Database outages may prevent storage. Process uptime applies to this server instance.</p>
-  </AdminShell>;
+  </>;
 }
 export default function MonitoringPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return <Suspense fallback={<main>Loading monitoring…</main>}><Monitoring {...props} /></Suspense>;

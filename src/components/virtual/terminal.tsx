@@ -11,6 +11,12 @@ import { usePublicContent } from "./content-context";
 import { completeCommand, runCommand } from "./commands";
 import { useWindowStore } from "../desktop/window-store";
 
+function terminalTheme() {
+  return document.documentElement.dataset.theme === "light"
+    ? { background: "#f5f6f8", foreground: "#253145", cursor: "#2468bb", selectionBackground: "#c2d9f3" }
+    : { background: "#1b1b27", foreground: "#e2e3f1", cursor: "#a6a4bd", selectionBackground: "#44445d" };
+}
+
 export function VirtualTerminal() {
   const container = useRef<HTMLDivElement>(null);
   const { filesystem } = usePublicContent();
@@ -24,12 +30,14 @@ export function VirtualTerminal() {
       if (disposed || !element) return;
       const terminal = new Terminal({
         cursorBlink: true,
-        fontFamily: '"Cascadia Code", Consolas, monospace',
-        fontSize: 13,
+        fontFamily: '"Cascadia Code", "SFMono-Regular", Consolas, monospace',
+        fontSize: 14,
         convertEol: true,
         scrollback: 1000,
-        theme: { background: "#0b1423", foreground: "#d5e4f7", cursor: "#8de4eb", selectionBackground: "#395778" },
+        theme: terminalTheme(),
       });
+      const themeObserver = new MutationObserver(() => { terminal.options.theme = terminalTheme(); });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       const fit = new FitAddon();
       terminal.loadAddon(fit);
       terminal.open(element);
@@ -41,15 +49,23 @@ export function VirtualTerminal() {
       const clean = (text: string) => text.replace(/[\x00-\x1f\x7f-\x9f]/g, "");
       const prompt = () => {
         const path = displayPath(cwd);
-        const short = path.length > 27 ? "…" + path.slice(-26) : path;
-        return `visitor@portfolio:${short}$ `;
+        const short = path.length > 24 ? "…" + path.slice(-23) : path;
+        const user = "visitor";
+        const plain = " " + user + "▶ " + short + " ▶ ❯ ▶ ";
+        const colored = "\x1b[38;2;28;29;40;48;2;244;177;48m " + user
+          + "\x1b[38;2;244;177;48;48;2;239;126;39m▶"
+          + "\x1b[38;2;28;29;40m " + short + " "
+          + "\x1b[38;2;239;126;39;48;2;94;204;170m▶"
+          + "\x1b[38;2;28;29;40m ❯ "
+          + "\x1b[38;2;94;204;170;49m▶\x1b[0m ";
+        return { plain, colored };
       };
       const draw = () => {
         const prefix = prompt();
-        const available = Math.max(1, terminal.cols - prefix.length - 1);
+        const available = Math.max(1, terminal.cols - prefix.plain.length - 3);
         const start = Math.max(0, cursor - available + 1);
         const visible = line.slice(start, start + available);
-        terminal.write("\r\x1b[2K\x1b[36m" + prefix + "\x1b[0m" + visible);
+        terminal.write("\r\x1b[2K" + prefix.colored + visible);
         const back = visible.length - (cursor - start);
         if (back > 0) terminal.write(`\x1b[${back}D`);
       };
@@ -105,11 +121,11 @@ export function VirtualTerminal() {
       const observer = new ResizeObserver(resize);
       observer.observe(element);
       resize();
-      terminal.writeln("\x1b[36mpeterprum virtual terminal\x1b[0m");
+      terminal.writeln("Welcome to the peterprum virtual terminal.");
       terminal.writeln("Type help to list available commands.\r\n");
       draw();
       terminal.focus();
-      cleanup = () => { observer.disconnect(); input.dispose(); terminal.dispose(); };
+      cleanup = () => { themeObserver.disconnect(); observer.disconnect(); input.dispose(); terminal.dispose(); };
     }
     initialize().catch(() => {
       if (!disposed && element) element.textContent = "Terminal could not be initialized.";

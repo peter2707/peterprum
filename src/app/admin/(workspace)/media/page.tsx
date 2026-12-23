@@ -3,16 +3,15 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
 import { getDatabase } from "@/lib/database";
-import { AdminShell } from "@/components/admin/shell";
 import { MediaUpload } from "@/components/admin/media-upload";
-import { updateAlt, deleteMedia } from "./actions";
+import { updateAlt, deleteMedia } from "@/app/admin/media/actions";
 
 async function MediaLibrary() {
   await connection();
-  const admin = await requireAdministrator();
+  await requireAdministrator();
   const assets = await getDatabase().mediaAsset.findMany({ orderBy: { createdAt: "desc" },
     include: { _count: { select: { profileImages: true, profileResumes: true, projectMedia: true, certifications: true } } } });
-  return <AdminShell email={admin.email} section="media">
+  return <>
     <div className="cms-heading"><h1>Media library</h1></div><MediaUpload />
     <div className="cms-columns">{assets.map(asset => {
       const used = Object.values(asset._count).reduce((a, b) => a + b, 0);
@@ -27,7 +26,7 @@ async function MediaLibrary() {
           <label><input type="checkbox" name="confirmed" value="yes" required /> Confirm deletion</label> <button>Delete</button></form>}
       </section>;
     })}</div>{!assets.length && <p>No media uploaded yet.</p>}
-  </AdminShell>;
+  </>;
 }
 export default function MediaPage() {
   return <Suspense fallback={<main>Loading media…</main>}><MediaLibrary /></Suspense>;

@@ -3,12 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
 import { getDatabase } from "@/lib/database";
-import { AdminShell } from "@/components/admin/shell";
-import { messageAction } from "./actions";
+import { messageAction } from "@/app/admin/inbox/actions";
 
 async function Inbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
-  const admin = await requireAdministrator();
+  await requireAdministrator();
   const params = await searchParams;
   const statuses = ["UNREAD", "READ", "ARCHIVED", "SPAM"] as const;
   const status = statuses.find(s => s === params.status) || "UNREAD";
@@ -18,7 +17,7 @@ async function Inbox({ searchParams }: { searchParams: Promise<Record<string, st
     db.contactMessage.findMany({ where: { status }, orderBy: { createdAt: "desc" }, skip: (page - 1) * 20, take: 20 }),
     db.contactMessage.count({ where: { status } }),
   ]);
-  return <AdminShell email={admin.email} section="inbox">
+  return <>
     <div className="cms-heading"><h1>Contact inbox</h1></div>
     <nav className="portfolio-filters">{statuses.map(s => <Link key={s} aria-current={s === status ? "page" : undefined} href={"/admin/inbox?status=" + s}>{s}</Link>)}</nav>
     <p>{count} messages · Page {page}</p>
@@ -33,7 +32,7 @@ async function Inbox({ searchParams }: { searchParams: Promise<Record<string, st
     {!messages.length && <p>No messages in this folder.</p>}
     <nav className="portfolio-filters">{page > 1 && <Link href={`/admin/inbox?status=${status}&page=${page - 1}`}>Previous</Link>}
       {page * 20 < count && <Link href={`/admin/inbox?status=${status}&page=${page + 1}`}>Next</Link>}</nav>
-  </AdminShell>;
+  </>;
 }
 export default function InboxPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return <Suspense fallback={<main>Loading inbox…</main>}><Inbox {...props} /></Suspense>;

@@ -34,3 +34,23 @@ test("terminal opens applications and files display previews", async ({ page }) 
   await files.getByRole("button", { name: /workspace-shell/i }).click();
   await expect(files.getByRole("region", { name: "File preview" })).toBeVisible();
 });
+test("About opens once and the logo focuses the same window", async ({ page }) => {
+  await page.goto("/");
+  const controls = page.getByRole("group", { name: "About window controls" });
+  await expect(controls).toHaveCount(1);
+  await page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "About", exact: true }).click();
+  await page.getByRole("button", { name: /peterprum home/i }).click();
+  await expect(controls).toHaveCount(1);
+  await expect(controls).toBeVisible();
+});
+
+test("terminal controls and light theme update together", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "Terminal" }).click();
+  await expect(page.locator(".xterm-helper-textarea")).toBeAttached();
+  await expect(page.getByRole("button", { name: "Close Terminal" })).toHaveClass(/traffic-close/);
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".terminal-container")).toHaveCSS("background-color", "rgb(245, 246, 248)");
+});

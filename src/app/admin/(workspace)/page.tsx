@@ -3,12 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
 import { dashboardData } from "@/lib/cms/dashboard";
-import { AdminShell } from "@/components/admin/shell";
 import { ViewsChart } from "@/components/admin/views-chart";
 
 async function AdminWorkspace({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
-  const admin = await requireAdministrator();
+  await requireAdministrator();
   const params = await searchParams;
   const days = [7, 30, 90].includes(Number(params.days)) ? Number(params.days) : 30;
   const data = await dashboardData(days);
@@ -17,12 +16,23 @@ async function AdminWorkspace({ searchParams }: { searchParams: Promise<Record<s
     ["Resume downloads", data.counts.RESUME_DOWNLOAD || 0], ["Contact submissions", data.counts.CONTACT_SUBMISSION || 0],
     ["Published projects", data.projects], ["Published articles", data.articles],
   ];
-  return <AdminShell email={admin.email}>
+  return <>
     <div className="cms-heading"><div><p className="eyebrow">Workspace overview</p><h1>Dashboard</h1></div>
       <form><label>Range <select name="days" defaultValue={days}>
         {[7, 30, 90].map((n) => <option key={n} value={n}>Last {n} days</option>)}
       </select></label><button>Apply</button></form></div>
     <div className="cms-metrics">{metrics.map(([label, value]) => <section key={label}><span>{label}</span><strong>{value}</strong></section>)}</div>
+    <section className="cms-panel"><h2>Audience insights</h2>
+      <div className="cms-metrics">
+        <section><span>Views vs previous period</span><strong>{data.previousViews
+          ? (Math.round(((data.counts.PAGE_VIEW || 0) - data.previousViews) / data.previousViews * 100) > 0 ? "+" : "")
+            + Math.round(((data.counts.PAGE_VIEW || 0) - data.previousViews) / data.previousViews * 100) + "%"
+          : "No baseline"}</strong></section>
+        <section><span>Contact submissions per 100 views</span><strong>{data.counts.PAGE_VIEW
+          ? ((data.counts.CONTACT_SUBMISSION || 0) / data.counts.PAGE_VIEW * 100).toFixed(1) : "No views"}</strong></section>
+      </div>
+      <p>Comparisons use the previous period of equal length. Submission rates use recorded page views.</p>
+    </section>
     <section className="cms-panel"><h2>Page views</h2><ViewsChart data={data.chart} /></section>
     <div className="cms-columns">
       {[["Popular projects", data.popularProjects], ["Popular articles", data.popularArticles]].map(([label, entries]) => <section className="cms-panel" key={String(label)}>
@@ -49,7 +59,7 @@ async function AdminWorkspace({ searchParams }: { searchParams: Promise<Record<s
       <p>{data.messages} unread contact messages in this range.</p>
       <p>{data.failedLogins} failed sign-ins in this range.</p>
       <Link href="/admin/monitoring">Open monitoring</Link> · <Link href="/admin/content/profile">Edit profile</Link></section>
-  </AdminShell>;
+  </>;
 }
 export default function AdminPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return <Suspense fallback={<main className="admin-screen" aria-label="Loading administration" />}>

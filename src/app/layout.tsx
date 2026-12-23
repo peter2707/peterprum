@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: `try { var t = localStorage.getItem("peterprum-theme") || localStorage.getItem("peter-port-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}` }} /></head>
       <body><a className="skip-link" href="#main-content">Skip to content</a>{children}</body>
     </html>
   );

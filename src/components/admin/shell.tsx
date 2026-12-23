@@ -1,10 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { LayoutDashboard, LogOut, ExternalLink, Images, Inbox, Activity } from "lucide-react";
 import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resources";
 import { logout } from "@/app/admin/actions";
 
-export function AdminShell({ email, active, section, children }: { email: string; active?: ResourceKey; section?: "media" | "inbox" | "monitoring"; children: React.ReactNode }) {
+export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const active = pathname.startsWith("/admin/content/") ? pathname.slice("/admin/content/".length) as ResourceKey : undefined;
+  const section = ["/admin/media", "/admin/inbox", "/admin/monitoring"].find(path => path === pathname)?.split("/").at(-1);
   return <main id="main-content" tabIndex={-1} className="cms-shell">
     <aside className="cms-sidebar">
       <Link href="/admin" className="cms-brand"><Image src="/brand-mark.svg" alt="" width={28} height={28} unoptimized /> peterprum <span>Admin</span></Link>

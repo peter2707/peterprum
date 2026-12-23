@@ -7,7 +7,9 @@ export async function dashboardData(days: number) {
   start.setUTCHours(0, 0, 0, 0);
   start.setUTCDate(start.getUTCDate() - days + 1);
   const where = { createdAt: { gte: start } };
-  const [events, daily, unique, activity, projects, articles, messages, health, failedLogins] = await Promise.all([
+  const previousStart = new Date(start);
+  previousStart.setUTCDate(previousStart.getUTCDate() - days);
+  const [events, daily, unique, activity, projects, articles, messages, health, failedLogins, previousViews] = await Promise.all([
     db.analyticsEvent.groupBy({ by: ["kind"], where, _count: { _all: true } }),
     db.$queryRaw<{ day: string; count: number }[]>`
       SELECT TO_CHAR("createdAt", 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
@@ -21,6 +23,7 @@ export async function dashboardData(days: number) {
     db.contactMessage.count({ where: { ...where, status: "UNREAD" } }),
     db.$queryRaw`SELECT 1`,
     db.auditLog.count({ where: { ...where, action: "LOGIN_FAILED" } }),
+    db.analyticsEvent.count({ where: { kind: "PAGE_VIEW", createdAt: { gte: previousStart, lt: start } } }),
   ]);
   const usage = await db.analyticsEvent.groupBy({ by: ["kind", "subject"], where, _count: { _all: true },
     orderBy: { _count: { subject: "desc" } }, take: 12 });
@@ -40,6 +43,6 @@ export async function dashboardData(days: number) {
     const day = date.toISOString().slice(0, 10);
     return { day, views: daily.find((entry) => entry.day === day)?.count || 0 };
   });
-  return { counts, chart, unique: unique.length, activity: activity.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
+  return { counts, chart, previousViews, unique: unique.length, activity: activity.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })),
     devices, referrers, popularProjects, popularArticles, projects, articles, messages, failedLogins, healthy: Boolean(health), usage: usage.map((item) => ({ ...item, count: item._count._all })) };
 }

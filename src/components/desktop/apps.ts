@@ -7,7 +7,7 @@ export const desktopApps = [
   { id: "education", label: "Education", icon: GraduationCap, color: "blue" },
   { id: "articles", label: "Articles", icon: BookOpenText, color: "rose" },
   { id: "contact", label: "Contact", icon: Mail, color: "teal" },
-  { id: "terminal", label: "Terminal", icon: Terminal, color: "green" },
+  { id: "terminal", label: "Terminal", icon: Terminal, color: "gray" },
   { id: "files", label: "Files", icon: Files, color: "blue" },
   { id: "skills", label: "Skills", icon: Layers, color: "teal" },
   { id: "certifications", label: "Certifications", icon: BadgeCheck, color: "amber" },

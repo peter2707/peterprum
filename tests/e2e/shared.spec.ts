@@ -15,10 +15,12 @@ test("launcher searches, opens and closes applications", async ({ page }) => {
 test("public pages link to shareable project and article pages", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { name: "Peter Prum" })).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Portfolio pages" });
-  await nav.getByRole("link", { name: "Projects" }).click();
+  const sections = page.getByRole("navigation", { name: "About sections" });
+  await sections.getByRole("link", { name: "Work" }).click();
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
   await page.getByRole("link", { name: /Workspace Shell/ }).click();
   await expect(page.getByRole("heading", { name: "Workspace Shell" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Portfolio pages" });
   await nav.getByRole("link", { name: "Articles" }).click();
   await page.getByRole("link", { name: /Managing desktop window state/ }).click();
   await expect(page.getByRole("heading", { name: "Managing desktop window state" })).toBeVisible();
@@ -41,4 +43,12 @@ test("brand logo and legacy theme preference work", async ({ page }) => {
   await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("peterprum-theme"))).toBe("light");
+});
+
+test("About sculpture motion can be paused", async ({ page }) => {
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect(page.getByRole("button", { name: "Resume motion" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Resume motion" }).click();
+  await expect(page.getByRole("button", { name: "Pause motion" })).toHaveAttribute("aria-pressed", "false");
 });
