@@ -80,10 +80,6 @@ export function AppearanceApp() {
     <label className="appearance-row"><span>Animated lighting</span><input type="checkbox" checked={value.lighting} onChange={e => update({ ...value, lighting: e.target.checked })} /></label>
     <label className="appearance-row"><span>Cycle duration · {value.speed}s</span><input type="range" min="6" max="30" value={value.speed} onChange={e => update({ ...value, speed: Number(e.target.value) })} /></label>
     <label className="appearance-row"><span>Brightness · {value.brightness}%</span><input type="range" min="20" max="100" value={value.brightness} onChange={e => update({ ...value, brightness: Number(e.target.value) })} /></label>
-    <h2>Desktop effects</h2>
-    {([["cursor", "Custom cursor"], ["animations", "Window animations"], ["reactive", "Reactive wallpaper"]] as const).map(([field, label]) =>
-      <label key={field} className="appearance-row"><span>{label}</span><input type="checkbox" checked={value[field]}
-        onChange={e => update({ ...value, [field]: e.target.checked })} /></label>)}
     <button className="portfolio-back" onClick={() => update(defaults)}>Restore defaults</button>
   </div>;
 }

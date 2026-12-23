@@ -1482,39 +1482,10 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .rgb-design span b { color: var(--ink); font-weight: 650; margin-right: 4px; }
 .rgb-design span + span { margin-top: 6px; line-height: 1.4; }
 
-/* Desktop effects */
-@media (hover: hover) and (pointer: fine) {
-  :root[data-custom-cursor="true"] .desktop { cursor: url("/cursors/desktop-arrow.svg") 4 2, default; }
-  :root[data-custom-cursor="true"] .desktop :is(button, a, select, [role="button"]) {
-    cursor: url("/cursors/desktop-link.svg") 12 3, pointer;
-  }
-  :root[data-custom-cursor="true"] .desktop :is(input, textarea, [contenteditable="true"], .terminal-container) { cursor: text; }
-  :root[data-custom-cursor="true"] .desktop .window-drag-handle { cursor: move; }
-}
-.wallpaper-effects { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.wallpaper-glow {
-  position: absolute; top: 0; left: 0; width: 360px; height: 360px; margin: -180px;
-  background: radial-gradient(circle, #b0c4cc30, #a17bdd15 34%, transparent 70%);
-  opacity: 0; transition: opacity .25s ease; will-change: transform;
-}
-.wallpaper-ripple {
-  position: absolute; width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
-  z-index: 1; background: repeating-radial-gradient(circle, transparent 0 15px, #8de9e500 16px, #8de9e59c 17px, transparent 19px 27px);
-  mask-image: radial-gradient(circle, transparent 5%, black 30%, transparent 71%);
-}
 .surprise-notice {
   position: fixed; z-index: 10000; top: 72px; left: 50%; transform: translateX(-50%);
   background: #27272b; color: #f2f2f2; border: 1px solid #696971; border-radius: 12px;
   padding: 12px 20px; box-shadow: 0 8px 25px #0005; pointer-events: none;
-}
-@keyframes desktop-window-appear {
-  from { opacity: 0; transform: translateY(9px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-window-animations="true"] .managed-window .window-frame {
-    animation: desktop-window-appear .2s cubic-bezier(.2,.75,.3,1) both;
-  }
 }
 .monitor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
 .monitor-metric, .monitor-chart { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -1525,6 +1496,3 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .monitor-chart-heading, .monitor-chart-heading strong { display: flex; align-items: center; gap: 8px; }
 .monitor-chart-heading { justify-content: space-between; }
 .monitor-chart svg { width: 100%; max-height: 160px; color: #79b9ad; }
-@media (prefers-reduced-motion: reduce) {
-  .wallpaper-glow, .wallpaper-ripple { display: none; }
-}

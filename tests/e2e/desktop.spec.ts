@@ -212,7 +212,7 @@ test("cinematic RGB designs render and persist", async ({ page }) => {
   }
 });
 
-test("desktop effects and new wallpapers persist", async ({ page }) => {
+test("new wallpapers persist", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Customize appearance" }).click();
   await page.getByRole("button", { name: "RGB", exact: true }).click();
@@ -220,13 +220,8 @@ test("desktop effects and new wallpapers persist", async ({ page }) => {
     await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   }
   await page.getByRole("button", { name: /Neon city/ }).click();
-  await page.getByLabel("Custom cursor").uncheck();
-  await page.getByLabel("Window animations").uncheck();
-  await page.getByLabel("Reactive wallpaper").uncheck();
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-custom-cursor", "false");
-  await expect(page.locator("html")).toHaveAttribute("data-window-animations", "false");
-  await expect(page.locator("html")).toHaveAttribute("data-reactive-wallpaper", "false");
+  await expect(page.locator(".rgb-wallpaper canvas")).toBeVisible();
   await page.getByRole("button", { name: "Customize appearance" }).click();
   await expect(page.getByRole("button", { name: /Neon city/ })).toHaveAttribute("aria-pressed", "true");
   if (process.env.CAPTURE_LANDSCAPES) {
@@ -259,15 +254,4 @@ test("secret key sequence unlocks a wallpaper", async ({ page }) => {
   }
   await expect(page.getByRole("status").filter({ hasText: "Secret unlocked" })).toBeVisible();
   await expect(page.locator(".rgb-wallpaper canvas")).toBeVisible();
-});
-
-test("wallpaper responds to a click on the desktop", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Quick settings" }).click();
-  await page.getByRole("button", { name: "Close settings" }).click();
-  const surface = page.locator(".desktop-surface");
-  await surface.click({ position: { x: 5, y: 100 } });
-  await expect(page.locator(".wallpaper-ripple")).toBeAttached();
-  await expect(page.locator(".wallpaper-ripple")).toHaveCount(0, { timeout: 3000 });
 });

@@ -36,6 +36,6 @@
 
 ## Interactive desktop effects
 
-- [x] Add configurable cursor, window animations and reactive wallpaper.
+- [x] Remove custom cursor, window animations and reactive wallpaper at the owner’s request.
 - [x] Add System Monitor and hidden Easter eggs.
 - [x] Add four procedural RGB wallpapers and previews.

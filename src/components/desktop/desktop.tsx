@@ -12,7 +12,7 @@ import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, X, Grid2X2, 
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
 import { RgbWallpaper } from "./rgb-wallpaper";
-import { DesktopEffects, SurpriseNotice } from "./desktop-effects";
+import { EasterEggs, SurpriseNotice } from "./easter-eggs";
 import { DesktopWindowView } from "./window-view";
 import { ApplicationLauncher } from "./launcher";
 import { usePublicContent } from "../virtual/content-context";
@@ -188,7 +188,6 @@ export function Desktop() {
             y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height - 110)) });
         }}>
         <RgbWallpaper />
-        <DesktopEffects surface={surface} />
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
           {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
@@ -219,6 +218,7 @@ export function Desktop() {
           <button onClick={() => { setContextMenu(null); open("about"); }}>About</button>
         </div>}
       </div>
+      <EasterEggs />
       <SurpriseNotice />
       {launcherOpen && <ApplicationLauncher onClose={() => setLauncherOpen(false)} />}
     </main>

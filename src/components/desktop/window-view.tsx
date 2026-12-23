@@ -42,18 +42,6 @@ export const DesktopWindowView = memo(function DesktopWindowView({ window: item 
     setRect: state.setRect, setMode: state.setMode, toggleMaximize: state.toggleMaximize,
   })));
   const titlebar = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLElement>(null);
-  const previousMode = useRef(item.mode);
-  useEffect(() => {
-    if (previousMode.current === item.mode) return;
-    previousMode.current = item.mode;
-    if (document.documentElement.dataset.windowAnimations === "false"
-      || globalThis.window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const animation = frame.current?.animate([
-      { transform: "scale(.97)", opacity: .8 }, { transform: "scale(1)", opacity: 1 },
-    ], { duration: 180, easing: "ease-out" });
-    return () => animation?.cancel();
-  }, [item.mode]);
   useEffect(() => {
     if (!item.minimized && item.id !== "home" && document.activeElement?.matches(":focus-visible")) titlebar.current?.focus();
   }, [item.id, item.minimized]);
@@ -97,7 +85,7 @@ export const DesktopWindowView = memo(function DesktopWindowView({ window: item 
         setRect(item.id, { ...position, width: element.offsetWidth, height: element.offsetHeight });
       }}
     >
-      <section ref={frame} data-window-id={item.id} className="window-frame" onFocusCapture={() => focus(item.id)} aria-label={getWindowLabel(item.id)}>
+      <section className="window-frame" onFocusCapture={() => focus(item.id)} aria-label={getWindowLabel(item.id)}>
         <div ref={titlebar} className="window-bar window-drag-handle" tabIndex={0} role="group"
           aria-label={getWindowLabel(item.id) + " window controls"} aria-describedby={"window-help-" + item.id}
           onKeyDown={handleTitleKey} onDoubleClick={() => !mobile && toggleMaximize(item.id)}>

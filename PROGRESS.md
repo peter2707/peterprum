@@ -218,3 +218,8 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added a browser-based System Monitor, hidden terminal commands and a keyboard Easter egg.
 - Added Quantum field, Chromatic ocean, Neon city and Fractal universe with preview images.
 - Verified lint, TypeScript, unit tests, 37 browser tests and the production build.
+
+## Desktop effects removal
+
+- Removed the custom cursor, window animations and reactive wallpaper controls and implementation.
+- Retained System Monitor, Easter eggs and all RGB wallpapers.

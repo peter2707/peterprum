@@ -58,22 +58,6 @@ function topWindow(windows: DesktopWindow[]): WindowId | null {
   return windows.filter((item) => !item.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
 }
 
-const exiting = new WeakSet<Element>();
-function animateExit(id: WindowId, kind: "close" | "minimize", commit: () => void) {
-  if (typeof document === "undefined" || document.documentElement.dataset.windowAnimations === "false"
-    || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { commit(); return; }
-  const frame = document.querySelector<HTMLElement>('[data-window-id="' + id + '"]');
-  if (!frame || !frame.animate || !frame.getClientRects().length) { commit(); return; }
-  if (exiting.has(frame)) return;
-  exiting.add(frame);
-  const animation = frame.animate(kind === "minimize"
-    ? [{ transform: "scale(1)", opacity: 1 }, { transform: "translateY(55px) scale(.82)", opacity: 0 }]
-    : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.96)", opacity: 0 }],
-    { duration: 170, easing: "cubic-bezier(.2,.75,.3,1)", fill: "forwards" });
-  const finish = () => { exiting.delete(frame); commit(); animation.cancel(); };
-  animation.finished.then(finish, finish);
-}
-
 export const useWindowStore = create<WindowState>((set, get) => ({
   windows: [{ id: "about", rect: initialRect, mode: "normal", minimized: false, z: 1 }],
   active: "about",
@@ -123,14 +107,14 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     return { active: id, counter: state.counter + 1,
       windows: state.windows.map((item) => item.id === id ? { ...item, minimized: false, z: state.counter + 1 } : item) };
   }),
-  close: (id) => animateExit(id, "close", () => set((state) => {
+  close: (id) => set((state) => {
     const windows = state.windows.filter((item) => item.id !== id);
     return { windows, active: topWindow(windows) };
-  })),
-  minimize: (id) => animateExit(id, "minimize", () => set((state) => {
+  }),
+  minimize: (id) => set((state) => {
     const windows = state.windows.map((item) => item.id === id ? { ...item, minimized: true } : item);
     return { windows, active: topWindow(windows) };
-  })),
+  }),
   setRect: (id, rect) => set((state) => ({
     windows: state.windows.map((item) => item.id === id ? { ...item, rect: fitRect(rect, state.viewport), mode: "normal" } : item),
   })),
