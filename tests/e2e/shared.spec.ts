@@ -29,6 +29,7 @@ test("public pages link to shareable project and article pages", async ({ page }
 test("protected admin redirects to login and invalid contact is rejected", async ({ page, request }) => {
   await page.goto("/admin/monitoring");
   await expect(page).toHaveURL(/\/admin\/login/);
+  await expect(page.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
   const response = await request.post("/api/contact", {
     headers: { Origin: "http://127.0.0.1:3113" },
     data: { name: "", email: "invalid", message: "x" },
@@ -86,4 +87,15 @@ test("theme changes synchronize across tabs", async ({ page, context }) => {
   await page.getByRole("button", { name: "Quick settings" }).click();
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
   await admin.close();
+});
+
+test("RGB edges respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const panel = page.locator(".system-panel");
+  await expect(panel).toHaveCSS("background-color", "rgb(25, 25, 25)");
+  const animation = await panel.evaluate(el => getComputedStyle(el, "::after").animationName);
+  expect(animation).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(() => panel.evaluate(el => getComputedStyle(el, "::after").animationName)).toBe("rgb-edge-flow");
 });

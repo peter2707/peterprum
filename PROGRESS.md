@@ -173,3 +173,9 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Prepared professional case studies using the supplied portfolio and available repository documentation.
 - Added optimized application screenshots and clearly labelled conceptual cover illustrations.
 - Connected the About page sections and project galleries to published CMS records.
+
+## Admin navigation and neutral themes
+
+- Changed the login heading and submit label to Log in.
+- Kept section loading inside the shared admin layout and limited sidebar prefetching to navigation intent.
+- Added charcoal dark surfaces, subtle animated RGB edges and a softer light palette.

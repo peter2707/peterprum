@@ -14,8 +14,8 @@ import { useWindowStore } from "../desktop/window-store";
 
 function terminalTheme() {
   return document.documentElement.dataset.theme === "light"
-    ? { background: "#f5f6f8", foreground: "#253145", cursor: "#2468bb", selectionBackground: "#c2d9f3" }
-    : { background: "#061820", foreground: "#e2e3f1", cursor: "#89dce5", selectionBackground: "#44445d" };
+    ? { background: "#e1e6eb", foreground: "#28333e", cursor: "#32648c", selectionBackground: "#bdcddd" }
+    : { background: "#171717", foreground: "#e4e4e4", cursor: "#d4d4d4", selectionBackground: "#454545" };
 }
 
 export function VirtualTerminal() {

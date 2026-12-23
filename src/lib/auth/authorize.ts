@@ -1,9 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { auth } from "@/auth";
 import { getDatabase } from "@/lib/database";
 import { redirect } from "next/navigation";
 
-export async function getAdministrator() {
+export const getAdministrator = cache(async () => {
   try {
     const session = await auth();
     if (!session?.user?.id) return null;
@@ -11,7 +12,7 @@ export async function getAdministrator() {
       where: { id: session.user.id }, select: { id: true, email: true, role: true },
     });
   } catch { return null; }
-}
+});
 
 export async function requireAdministrator() {
   const administrator = await getAdministrator();

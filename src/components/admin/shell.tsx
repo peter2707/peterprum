@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import { AdminThemeToggle } from "./theme-toggle";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { LayoutDashboard, LogOut, ExternalLink, Images, Inbox, Activity } from "lucide-react";
 import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resources";
 import { logout } from "@/app/admin/actions";
+
+function SectionLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
+  const router = useRouter();
+  const prefetch = () => router.prefetch(href);
+  return <Link href={href} prefetch={false} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch}
+    aria-current={current ? "page" : undefined}>{children}</Link>;
+}
 
 export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,12 +23,12 @@ export function AdminShell({ email, children }: { email: string; children: React
     <aside className="cms-sidebar">
       <Link href="/admin" className="cms-brand"><Image src="/brand-mark.svg" alt="" width={28} height={28} unoptimized /> peterprum <span>Admin</span></Link>
       <nav aria-label="Administration">
-        <Link href="/admin" aria-current={!active && !section ? "page" : undefined}><LayoutDashboard size={16} /> Overview</Link>
-        <Link href="/admin/media" aria-current={section === "media" ? "page" : undefined}><Images size={16} /> Media library</Link>
-        <Link href="/admin/inbox" aria-current={section === "inbox" ? "page" : undefined}><Inbox size={16} /> Contact inbox</Link>
-        <Link href="/admin/monitoring" aria-current={section === "monitoring" ? "page" : undefined}><Activity size={16} /> Monitoring</Link>
+        <SectionLink href="/admin" current={!active && !section}><LayoutDashboard size={16} /> Overview</SectionLink>
+        <SectionLink href="/admin/media" current={section === "media"}><Images size={16} /> Media library</SectionLink>
+        <SectionLink href="/admin/inbox" current={section === "inbox"}><Inbox size={16} /> Contact inbox</SectionLink>
+        <SectionLink href="/admin/monitoring" current={section === "monitoring"}><Activity size={16} /> Monitoring</SectionLink>
         <p>Content</p>
-        {resourceKeys.map((key) => <Link key={key} href={"/admin/content/" + key} aria-current={active === key ? "page" : undefined}>{resourceConfig(key).label}</Link>)}
+        {resourceKeys.map((key) => <SectionLink key={key} href={"/admin/content/" + key} current={active === key}>{resourceConfig(key).label}</SectionLink>)}
       </nav>
       <Link href="/" className="cms-exit"><ExternalLink size={15} /> View desktop</Link>
     </aside>

@@ -52,7 +52,7 @@ test("terminal controls and light theme update together", async ({ page }) => {
   await page.getByRole("button", { name: "Quick settings" }).click();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator(".terminal-container")).toHaveCSS("background-color", "rgb(245, 246, 248)");
+  await expect(page.locator(".terminal-container")).toHaveCSS("background-color", "rgb(225, 230, 235)");
 });
 
 test("light mode uses gray icons and right-aligned window controls", async ({ page }) => {
@@ -93,10 +93,10 @@ test("terminal shares other window title bar colors in both themes", async ({ pa
   await dock.getByRole("button", { name: "Terminal" }).click();
   const projects = page.getByRole("group", { name: "Projects window controls" });
   const terminal = page.getByRole("group", { name: "Terminal window controls" });
-  await expect(terminal).toHaveCSS("background-color", "rgb(25, 38, 59)");
-  await expect(projects).toHaveCSS("background-color", "rgb(25, 38, 59)");
+  await expect(terminal).toHaveCSS("background-color", "rgb(48, 48, 48)");
+  await expect(projects).toHaveCSS("background-color", "rgb(48, 48, 48)");
   await page.getByRole("button", { name: "Quick settings" }).click();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await expect(terminal).toHaveCSS("background-color", "rgb(228, 230, 234)");
-  await expect(projects).toHaveCSS("background-color", "rgb(228, 230, 234)");
+  await expect(terminal).toHaveCSS("background-color", "rgb(203, 212, 221)");
+  await expect(projects).toHaveCSS("background-color", "rgb(203, 212, 221)");
 });

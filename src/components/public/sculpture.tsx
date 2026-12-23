@@ -55,7 +55,7 @@ export function Sculpture() {
   }, [paused]);
   return <div className={`about-sculpture ${paused ? "paused" : ""}`}>
     <svg ref={svg} viewBox="0 0 400 400" aria-hidden="true">
-      <defs><linearGradient id="torus-ink" x2="1" y2="1"><stop stopColor="#65e1e8" /><stop offset=".5" stopColor="#689eff" /><stop offset="1" stopColor="#ae91ff" /></linearGradient></defs>
+      <defs><linearGradient id="torus-ink" x2="1" y2="1"><stop stopColor="#e0e0e0" /><stop offset=".5" stopColor="#929292" /><stop offset="1" stopColor="#c2c2c2" /></linearGradient></defs>
       <circle cx="200" cy="200" r="177" className="sculpture-guide" />
       <circle cx="200" cy="200" r="161" className="sculpture-guide" strokeDasharray="2 7" />
       <g fill="none" stroke="url(#torus-ink)" strokeWidth="1.05">
