@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
@@ -9,7 +10,7 @@ async function ProtectedWorkspace({ children }: { children: React.ReactNode }) {
   return <AdminShell email={admin.email}>{children}</AdminShell>;
 }
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<main className="admin-screen" aria-label="Loading administration" />}>
+  return <Suspense fallback={<LoadingScreen />}>
     <ProtectedWorkspace>{children}</ProtectedWorkspace>
   </Suspense>;
 }

@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import Image from "next/image";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { Suspense } from "react";
@@ -29,5 +30,5 @@ async function Project({ params }: Props) {
     </article></PublicPage>;
 }
 export default function ProjectPage(props: Props) {
-  return <Suspense fallback={<main id="main-content">Loading project…</main>}><Project {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><Project {...props} /></Suspense>;
 }

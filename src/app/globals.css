@@ -1051,3 +1051,35 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 /* Use the same title bar surfaces for every application. */
 .window-frame .window-bar { background: #19263b; color: #b9c9df; }
 [data-theme="light"] .window-frame .window-bar { background: #e4e6ea; color: #405873; }
+
+/* Shared loading screen for portfolio and administration routes. */
+.loading-screen {
+  position: fixed; inset: 0; z-index: 100000;
+  display: grid; place-items: center;
+  background: #0b1423; color: #ffc526;
+}
+[data-theme="light"] .loading-screen { background: #f5f6f8; color: #e6a800; }
+.loading-pacman { display: flex; align-items: center; gap: 7px; height: 28px; }
+.loading-pacman-character { width: 27px; height: 27px; fill: currentColor; overflow: visible; }
+.pacman-upper, .pacman-lower { transform-origin: 16px 16px; }
+.pacman-upper { animation: pacman-upper .42s ease-in-out infinite; }
+.pacman-lower { animation: pacman-lower .42s ease-in-out infinite; }
+.pacman-pellets { display: flex; align-items: center; gap: 8px; }
+.pacman-pellets i {
+  width: 4px; height: 4px; border-radius: 50%; background: currentColor;
+  animation: pacman-pellet 1.05s linear infinite;
+}
+.pacman-pellets i:nth-child(2) { animation-delay: .35s; }
+.pacman-pellets i:nth-child(3) { animation-delay: .7s; }
+@keyframes pacman-upper { 0%, 100% { transform: rotate(-36deg); } 50% { transform: rotate(0); } }
+@keyframes pacman-lower { 0%, 100% { transform: rotate(36deg); } 50% { transform: rotate(0); } }
+@keyframes pacman-pellet {
+  0% { transform: translateX(7px); opacity: 0; }
+  20%, 70% { opacity: 1; }
+  100% { transform: translateX(-13px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pacman-upper, .pacman-lower, .pacman-pellets i { animation: none !important; }
+  .pacman-upper { transform: rotate(-36deg); }
+  .pacman-lower { transform: rotate(36deg); }
+}

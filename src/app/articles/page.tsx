@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { PublicPage } from "@/components/public/site";
 import { pageMetadata } from "@/lib/seo";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
@@ -32,5 +33,5 @@ async function ArticleList({ searchParams }: { searchParams: Promise<Record<stri
   </PublicPage>;
 }
 export default function ArticlesPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <Suspense fallback={<main className="reading-page">Loading articles…</main>}><ArticleList {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><ArticleList {...props} /></Suspense>;
 }

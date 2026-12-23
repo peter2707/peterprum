@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -62,7 +63,7 @@ async function AdminWorkspace({ searchParams }: { searchParams: Promise<Record<s
   </>;
 }
 export default function AdminPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <Suspense fallback={<main className="admin-screen" aria-label="Loading administration" />}>
+  return <Suspense fallback={<LoadingScreen />}>
     <AdminWorkspace searchParams={props.searchParams} />
   </Suspense>;
 }

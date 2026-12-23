@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { PublicPage, StructuredData } from "@/components/public/site";
 import { pageMetadata, siteOrigin } from "@/lib/seo";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
@@ -34,5 +35,5 @@ async function Article({ params }: Props) {
     <p key={a.slug}><Link href={"/articles/" + a.slug}>{a.title}</Link></p>)}</section>}</PublicPage>;
 }
 export default function ArticlePage(props: Props) {
-  return <Suspense fallback={<main className="reading-page">Loading article…</main>}><Article {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><Article {...props} /></Suspense>;
 }

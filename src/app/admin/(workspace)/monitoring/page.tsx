@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdministrator } from "@/lib/auth/authorize";
@@ -32,5 +33,5 @@ async function Monitoring({ searchParams }: { searchParams: Promise<Record<strin
   </>;
 }
 export default function MonitoringPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <Suspense fallback={<main>Loading monitoring…</main>}><Monitoring {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><Monitoring {...props} /></Suspense>;
 }

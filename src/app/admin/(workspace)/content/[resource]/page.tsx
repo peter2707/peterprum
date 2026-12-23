@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -81,5 +82,5 @@ async function ContentWorkspace({ params, searchParams }: Props) {
   </>;
 }
 export default function ContentPage(props: Props) {
-  return <Suspense fallback={<main className="admin-screen" aria-label="Loading content" />}><ContentWorkspace {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><ContentWorkspace {...props} /></Suspense>;
 }

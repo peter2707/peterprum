@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PublicSectionPage, sectionInfo } from "@/components/public/sections";
@@ -8,5 +9,5 @@ export async function generateMetadata() {
   return pageMetadata(sectionInfo.education[0] + " | Peter Prum", sectionInfo.education[1], "/education");
 }
 export default function Page() {
-  return <Suspense fallback={<main id="main-content">Loading…</main>}><PublicSectionPage section="education" /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><PublicSectionPage section="education" /></Suspense>;
 }

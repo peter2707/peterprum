@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { StructuredData } from "@/components/public/site";
 import { siteOrigin } from "@/lib/seo";
 import { Suspense } from "react";
@@ -34,7 +35,7 @@ async function DesktopWorkspace() {
 }
 
 export default function Home() {
-  return <Suspense fallback={<main className="desktop" aria-label="Loading portfolio workspace" />}>
+  return <Suspense fallback={<LoadingScreen />}>
     <DesktopWorkspace />
   </Suspense>;
 }

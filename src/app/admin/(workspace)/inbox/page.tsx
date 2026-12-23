@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -35,5 +36,5 @@ async function Inbox({ searchParams }: { searchParams: Promise<Record<string, st
   </>;
 }
 export default function InboxPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <Suspense fallback={<main>Loading inbox…</main>}><Inbox {...props} /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><Inbox {...props} /></Suspense>;
 }

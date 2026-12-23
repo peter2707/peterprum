@@ -1,3 +1,4 @@
+import { LoadingScreen } from "@/components/loading-screen";
 import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -29,5 +30,5 @@ async function MediaLibrary() {
   </>;
 }
 export default function MediaPage() {
-  return <Suspense fallback={<main>Loading media…</main>}><MediaLibrary /></Suspense>;
+  return <Suspense fallback={<LoadingScreen />}><MediaLibrary /></Suspense>;
 }
