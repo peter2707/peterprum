@@ -204,3 +204,10 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 
 - Enlarged and centered the Appearance window.
 - Added selectable procedural terrain, aurora and orbital RGB designs with previews and motion controls.
+
+## Expanded RGB wallpapers
+
+- Added Spectral knot, Gravity well and Electric bloom with procedural previews.
+- Increased line density in terrain, ribbons and orbital designs.
+- Added descriptions, meanings and rendering techniques for all six designs.
+- Verified lint, TypeScript, unit tests, 33 browser tests and production build.

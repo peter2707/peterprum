@@ -29,3 +29,7 @@
 - [x] Developer stats from published content
 - [x] Wallpaper and RGB controls
 - [x] Hidden virtual terminal commands
+
+## RGB wallpaper designs
+
+- [x] Add six selectable designs with descriptions and richer line detail.

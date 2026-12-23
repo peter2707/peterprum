@@ -188,3 +188,26 @@ test("RGB wallpaper designs can be previewed and saved", async ({ page }) => {
   await page.getByRole("button", { name: "Customize appearance" }).click();
   await expect(page.getByRole("button", { name: /Aurora ribbons/ })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("cinematic RGB designs render and persist", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await page.getByRole("button", { name: "RGB", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Spectral knot/ })).toBeVisible();
+  await page.getByRole("button", { name: /Gravity well/ }).click();
+  await expect(page.getByRole("button", { name: /Gravity well/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await expect(page.getByRole("button", { name: /Gravity well/ })).toHaveAttribute("aria-pressed", "true");
+  if (process.env.CAPTURE_RGB_ARTWORK) {
+    await page.addStyleTag({ content: ".rgb-design .rgb-canvas { width: 1000px !important; height: 600px !important; aspect-ratio: auto !important; }" });
+    const canvases = page.locator(".rgb-design .rgb-canvas");
+    await expect.poll(() => canvases.first().evaluate((c: HTMLCanvasElement) => c.width)).toBeGreaterThanOrEqual(1000);
+    const { writeFile } = await import("node:fs/promises");
+    for (const [index, name] of ["spectral-knot", "gravity-well", "electric-bloom"].entries()) {
+      const data = await canvases.nth(index).evaluate((c: HTMLCanvasElement) => c.toDataURL("image/png").split(",")[1]);
+      await writeFile("docs/" + name + ".png", Buffer.from(data, "base64"));
+    }
+  }
+});

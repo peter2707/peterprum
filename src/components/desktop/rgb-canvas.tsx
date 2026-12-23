@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { paintArtwork } from "./rgb-artwork";
 import type { RgbStyle } from "@/lib/appearance";
 
 function paint(ctx: CanvasRenderingContext2D, style: RgbStyle, phase: number, brightness: number) {
+  if (style === "knot" || style === "gravity" || style === "bloom") {
+    paintArtwork(ctx, style, phase, brightness);
+    return;
+  }
   const w = 1000, h = 600;
   const bg = ctx.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0, "#191919"); bg.addColorStop(.55, "#242424"); bg.addColorStop(1, "#151515");
@@ -37,25 +42,25 @@ function paint(ctx: CanvasRenderingContext2D, style: RgbStyle, phase: number, br
         + Math.cos(u * 17 - z * 8) * .3 + Math.sin(u * 5 + z * 11) * .25;
       return [500 + (u - .5) * (440 + z * 1120), 285 + z * 350 - wave * (22 + z * 90)];
     }
-    for (let i = 0; i < 34; i++) {
-      const z = i / 33;
+    for (let i = 0; i < 58; i++) {
+      const z = i / 57;
       line(i, t => project(-.55 + t * 2.1, z), .35 + z * .5);
     }
-    for (let i = 0; i < 52; i++) {
-      const u = -.55 + i / 51 * 2.1;
+    for (let i = 0; i < 88; i++) {
+      const u = -.55 + i / 87 * 2.1;
       line(i + 4, t => project(u, t), .48, 64);
     }
   } else if (style === "ribbons") {
-    for (let i = 0; i < 80; i++) {
-      const band = Math.floor(i / 20), offset = i % 20;
+    for (let i = 0; i < 144; i++) {
+      const band = Math.floor(i / 36), offset = i % 36;
       line(i, t => {
         const x = -100 + t * 1200;
         const envelope = Math.sin(t * Math.PI);
-        const y = 190 + band * 100 + offset * 3.2
+        const y = 190 + band * 100 + offset * 1.8
           + Math.sin(t * 7 + band * 1.2 + Math.sin(phase * Math.PI / 180) * .5) * (32 + 34 * envelope)
           + Math.cos(t * 13 + band) * 12;
         return [x, y];
-      }, .35 + (offset / 20) * .45);
+      }, .35 + (offset / 36) * .45);
     }
   } else {
     const rotation = .5 + Math.sin(phase * Math.PI / 180) * .22;
@@ -67,12 +72,12 @@ function paint(ctx: CanvasRenderingContext2D, style: RgbStyle, phase: number, br
       const perspective = 650 / (650 + rz);
       return [500 + x * perspective * 1.35, 320 + ry * perspective * 1.1];
     }
-    for (let i = 0; i < 64; i++) {
-      const u = i / 64 * Math.PI * 2;
+    for (let i = 0; i < 112; i++) {
+      const u = i / 112 * Math.PI * 2;
       line(i, t => orbit(u + Math.sin(t * Math.PI * 2) * .08, t * Math.PI * 2), .68, 64);
     }
-    for (let i = 0; i < 18; i++) {
-      const v = i / 18 * Math.PI * 2;
+    for (let i = 0; i < 36; i++) {
+      const v = i / 36 * Math.PI * 2;
       line(i + 3, t => orbit(t * Math.PI * 2, v), .55, 100);
     }
   }
@@ -92,7 +97,7 @@ export function RgbCanvas({ style, animated, speed = 14, brightness = .65 }: {
     const start = performance.now();
     function draw(now: number) {
       if (!canvas || !ctx) return;
-      if (now - last >= 1000 / 24) {
+      if (now - last >= 1000 / (style === "knot" ? 12 : style === "bloom" ? 16 : 24)) {
         ctx.setTransform(width / 1000, 0, 0, height / 600, 0, 0);
         const phase = animated && !motion.matches ? ((now - start) / (speed * 1000) * 360) % 360 : 0;
         paint(ctx, style, phase, brightness);

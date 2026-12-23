@@ -5,10 +5,25 @@ import { useEffect, useState } from "react";
 import { appearanceDefaults as defaults, appearanceKey as key, appearanceEvent as eventName, readAppearance, applyAppearance as apply, saveAppearance as save, type Appearance, type RgbStyle } from "@/lib/appearance";
 import { RgbCanvas } from "./rgb-canvas";
 
-const styles: { id: RgbStyle; label: string; description: string }[] = [
-  { id: "terrain", label: "Prism terrain", description: "A wireframe landscape with travelling colours." },
-  { id: "ribbons", label: "Aurora ribbons", description: "Layered, flowing waves across charcoal." },
-  { id: "orbit", label: "Orbital lattice", description: "A rotating, rainbow-lit geometric form." },
+const styles: { id: RgbStyle; label: string; description: string; meaning: string; technique: string }[] = [
+  { id: "knot", label: "Spectral knot", description: "A continuous, rainbow-lit 3D knot.",
+    meaning: "Interconnected systems and continuous learning.",
+    technique: "A parametric 3D tube with depth sorting and directional lighting." },
+  { id: "gravity", label: "Gravity well", description: "A black hole surrounded by a glowing disk.",
+    meaning: "Curiosity and exploration of the unknown.",
+    technique: "Projected orbital paths, animated particles and layered colour gradients." },
+  { id: "bloom", label: "Electric bloom", description: "A flower formed from luminous petals.",
+    meaning: "Creative growth and the emergence of complex patterns.",
+    technique: "Layered parametric petals projected from 3D coordinates." },
+  { id: "terrain", label: "Prism terrain", description: "A rainbow wireframe landscape.",
+    meaning: "Progress across a changing technical landscape.",
+    technique: "A perspective grid shaped by overlapping sine waves." },
+  { id: "ribbons", label: "Aurora ribbons", description: "Flowing bands of coloured light.",
+    meaning: "Adaptability and the flow of ideas.",
+    technique: "Layered wave equations with moving colour gradients." },
+  { id: "orbit", label: "Orbital lattice", description: "A geometric ring of intersecting lines.",
+    meaning: "Structure, balance and connected components.",
+    technique: "A projected torus drawn from intersecting circular paths." },
 ];
 
 export function AppearanceSync() {
@@ -46,7 +61,10 @@ export function AppearanceApp() {
         {styles.map(style => <button key={style.id} className="rgb-design" aria-pressed={value.rgbStyle === style.id}
           onClick={() => update({ ...value, rgbStyle: style.id })}>
           <RgbCanvas style={style.id} animated={false} />
-          <strong>{style.label}</strong><span>{style.description}</span>
+          <strong>{style.label}</strong>
+          <span>{style.description}</span>
+          <span><b>Meaning</b> {style.meaning}</span>
+          <span><b>Technique</b> {style.technique}</span>
         </button>)}
       </div>
     </>}
