@@ -21,3 +21,11 @@
 
 - [x] Refine desktop controls, window sizing and button colors.
 - [x] Add owner-managed administrator creation and formatted content editing with live previews.
+
+## Desktop integrations
+
+- [x] Music window and optional Spotify player
+- [x] GitHub activity and contribution calendar
+- [x] Developer stats from published content
+- [x] Wallpaper and RGB controls
+- [x] Hidden virtual terminal commands

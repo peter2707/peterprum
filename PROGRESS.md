@@ -186,3 +186,10 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added owner-only administrator creation with password hashing and audit logging.
 - Added Markdown formatting controls, live field previews and formatted public content.
 - Added an isolated browser test for editor formatting and preview updates.
+
+## Desktop integrations
+
+- Added Music, GitHub activity and developer stats windows.
+- Added browser-local appearance preferences and hidden virtual terminal commands.
+- Added owner-only Spotify authorization and playlist settings, encrypted token storage, and a database migration.
+- Added integration tests and documented setup in docs/desktop-integrations.md.

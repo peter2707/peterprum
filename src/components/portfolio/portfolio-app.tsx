@@ -1,5 +1,6 @@
 "use client";
 
+import { IntegrationView } from "./integration-view";
 import { track } from "@/lib/analytics/client";
 
 
@@ -164,6 +165,7 @@ function TimelineView() {
 
 export function PortfolioApp({ id }: { id: AppId }) {
   const { content } = usePublicContent();
+  if (id === "music" || id === "github" || id === "stats") return <div className="portfolio-view"><IntegrationView kind={id} /></div>;
   if (id === "terminal") return <VirtualTerminal />;
   if (id === "files") return <VirtualFiles />;
   if (id === "about") return <div className="portfolio-view"><AboutView /></div>;

@@ -74,6 +74,13 @@ export function runCommand(input: string, cwd: string, history: string[], filesy
   const path = args[0] || ".";
   const error = (message: string): TerminalResult => ({ lines: [message], tone: "error" });
   if (!command) return { lines: [] };
+  const surprises: Record<string, string[]> = {
+    coffee: ["   ( (", "    ) )", "  .______.", "  |      |]", "  \\______/", "Coffee break complete."],
+    fortune: ["A small, well-tested change goes a long way."],
+    matrix: ["01 10 01 11", "10 01 11 00", "11 00 10 01"],
+  };
+  if (Object.hasOwn(surprises, command)) return { lines: surprises[command], tone: "success" };
+  if (command === "sudo") return { lines: ["This virtual workspace has no elevated shell."] };
   if (!Object.hasOwn(commandHelp, command)) return error(`Command not found: ${command}. Type help for commands.`);
   if (command === "help") return { lines: ["Available commands", ...Object.keys(commandHelp).join("  ").match(/.{1,65}(?:\s|$)/g) ?? []] };
   if (command === "clear" || command === "exit") return { lines: [], action: { type: command } };
@@ -119,7 +126,7 @@ export function runCommand(input: string, cwd: string, history: string[], filesy
   }
   if (command === "open") {
     if (!args[0]) return error("Usage: open <application or path>");
-    const appIds: WindowId[] = ["home", "about", "projects", "education", "experience", "skills", "articles", "certifications", "resume", "contact", "timeline", "terminal", "files", "system"];
+    const appIds: WindowId[] = ["home", "about", "projects", "education", "experience", "skills", "articles", "certifications", "resume", "contact", "timeline", "terminal", "files", "system", "music", "github", "stats", "appearance"];
     const id = appIds.find((item) => item === args[0].toLowerCase()) ?? getNode(args[0], cwd)?.app;
     return id ? { lines: [`Opening ${id}.`], action: { type: "open", id } } : error(`open: ${args[0]}: Application or file not found`);
   }

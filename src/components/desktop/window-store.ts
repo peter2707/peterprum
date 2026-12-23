@@ -2,7 +2,7 @@ import { track } from "@/lib/analytics/client";
 import { create } from "zustand";
 import { desktopApps, type DesktopApp } from "./apps";
 
-export type WindowId = "home" | DesktopApp["id"];
+export type WindowId = "home" | "appearance" | DesktopApp["id"];
 export type Rect = { x: number; y: number; width: number; height: number };
 type Mode = "normal" | "maximized" | "left" | "right";
 export type DesktopWindow = {
@@ -64,9 +64,9 @@ export const useWindowStore = create<WindowState>((set, get) => ({
   viewport: { width: 1200, height: 800 },
   counter: 1,
   initialized: false,
-  allowed: ["home", ...desktopApps.map((app) => app.id)],
+  allowed: ["home", "appearance", ...desktopApps.map((app) => app.id)],
   setAllowed: (ids) => set((state) => {
-    const allowed = ["home" as const, ...ids];
+    const allowed = ["home" as const, "appearance" as const, ...ids];
     const windows = state.windows.filter((item) => allowed.includes(item.id));
     return { allowed, windows, active: topWindow(windows) };
   }),
@@ -124,5 +124,5 @@ export const useWindowStore = create<WindowState>((set, get) => ({
 }));
 
 export function getWindowLabel(id: WindowId) {
-  return id === "home" ? "Workspace home" : desktopApps.find((app) => app.id === id)?.label ?? id;
+  return id === "appearance" ? "Appearance" : id === "home" ? "Workspace home" : desktopApps.find((app) => app.id === id)?.label ?? id;
 }

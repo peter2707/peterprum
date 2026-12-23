@@ -338,3 +338,10 @@ model ServiceMetric {
   @@index([kind, createdAt])
   @@index([route, createdAt])
 }
+
+model SpotifyConnection {
+  key          String   @id
+  refreshToken String?
+  playlistId   String?
+  updatedAt    DateTime @updatedAt
+}

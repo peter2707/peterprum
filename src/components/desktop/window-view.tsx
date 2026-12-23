@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, type KeyboardEvent } from "react";
 import { Rnd } from "react-rnd";
-import { Minus, Square, Copy, X, Terminal } from "lucide-react";
+import { Minus, Square, Copy, X, Terminal, Pencil } from "lucide-react";
 import { desktopApps } from "./apps";
 import dynamic from "next/dynamic";
 import { useShallow } from "zustand/react/shallow";
@@ -30,8 +30,10 @@ function HomeContent() {
   );
 }
 
+const AppearanceApp = dynamic(() => import("./appearance-app").then(module => module.AppearanceApp));
+
 function WindowContent({ window }: { window: DesktopWindow }) {
-  return window.id === "home" ? <HomeContent /> : <PortfolioApp id={window.id} />;
+  return window.id === "appearance" ? <AppearanceApp /> : window.id === "home" ? <HomeContent /> : <PortfolioApp id={window.id} />;
 }
 
 export const DesktopWindowView = memo(function DesktopWindowView({ window: item }: { window: DesktopWindow }) {
@@ -48,7 +50,7 @@ export const DesktopWindowView = memo(function DesktopWindowView({ window: item 
     ? { x: 0, y: 0, width: viewport.width, height: Math.max(1, viewport.height - 70) }
     : displayedRect(item, viewport);
   const app = desktopApps.find((entry) => entry.id === item.id);
-  const Icon = app?.icon ?? Terminal;
+  const Icon = item.id === "appearance" ? Pencil : app?.icon ?? Terminal;
   function handleTitleKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || mobile || item.mode !== "normal" || event.altKey || event.ctrlKey || event.metaKey) return;
     const delta: Record<string, [number, number]> = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };

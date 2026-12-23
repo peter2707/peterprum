@@ -1,4 +1,4 @@
-export const appIds = ["about", "projects", "experience", "education", "articles", "contact", "terminal", "files", "skills", "certifications", "resume", "system", "timeline"] as const;
+export const appIds = ["about", "projects", "experience", "education", "articles", "contact", "terminal", "files", "skills", "certifications", "resume", "system", "timeline", "music", "github", "stats"] as const;
 export type Field = {
   key: string; label: string;
   kind: "text" | "long" | "list" | "date" | "url" | "email" | "number" | "boolean" | "status" | "relation" | "multi" | "select";

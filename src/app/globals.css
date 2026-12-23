@@ -1354,3 +1354,51 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .cms-preview-details { display: grid; gap: 10px; margin-top: 16px; }
 .cms-preview-details dt { color: var(--muted); font-size: 12px; }
 .cms-preview-details dd { overflow-wrap: anywhere; }
+
+/* Desktop appearance preferences */
+.appearance-trigger { position: absolute; top: 14px; right: 16px; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); color: var(--muted); cursor: pointer; }
+.appearance-trigger:hover { color: var(--ink); }
+.appearance-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.appearance-option { text-align: left; padding: 8px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); background: transparent; cursor: pointer; }
+.appearance-option[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.wallpaper-swatch { display: block; height: 58px; border-radius: 6px; margin-bottom: 6px; }
+.swatch-default { background: #666 url("/wallpapers/terrain-mono.svg") center / cover; }
+.swatch-charcoal { background: #252525 url("/wallpapers/terrain-mono.svg") center / cover; }
+.swatch-mist { background: #d7dee5 url("/wallpapers/terrain-light.svg") center / cover; }
+.swatch-rgb { background: linear-gradient(120deg,#b65069,#b88b42,#459b84,#606fb4); }
+.appearance-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0; }
+:root[data-wallpaper-style="charcoal"] .managed-surface { background: #252525 url("/wallpapers/terrain-mono.svg") center / cover no-repeat; }
+:root[data-wallpaper-style="mist"] .managed-surface { background: #d7dee5 url("/wallpapers/terrain-light.svg") center / cover no-repeat; }
+:root[data-wallpaper-style="rgb"] .managed-surface { background: linear-gradient(120deg,#77445288,#8d754466,#367f7788,#555e9388), url("/wallpapers/terrain-mono.svg") center / cover, #252525; }
+.system-panel::after, .cms-top::after, .about-nav::after { animation-duration: var(--rgb-duration,14s); opacity: var(--rgb-opacity,.65); }
+:root[data-rgb-enabled="false"] .system-panel::after, :root[data-rgb-enabled="false"] .cms-top::after, :root[data-rgb-enabled="false"] .about-nav::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .system-panel::after, .cms-top::after, .about-nav::after { animation: none; } }
+
+.music-now { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; color: var(--muted); }
+.music-now img { border-radius: 8px; object-fit: cover; }
+.music-now strong, .music-now a { color: var(--ink); }
+.music-now a { display: inline-flex; gap: 5px; align-items: center; font-size: .85rem; }
+.equalizer { display: flex; gap: 3px; align-items: center; height: 26px; margin-left: auto; }
+.equalizer i { width: 4px; height: 20px; background: currentColor; border-radius: 3px; animation: equalize .8s ease-in-out infinite alternate; }
+.equalizer i:nth-child(2) { animation-delay: -.5s; }
+.equalizer i:nth-child(3) { animation-delay: -.25s; }
+.equalizer i:nth-child(4) { animation-delay: -.65s; }
+@keyframes equalize { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.spotify-player { display: block; width: 100%; height: 160px; border: 0; border-radius: 12px; margin-top: 12px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.stat-number { font-size: 2rem; }
+@media (prefers-reduced-motion: reduce) { .equalizer i { animation: none; } }
+
+.contribution-grid { display: flex; gap: 3px; overflow-x: auto; padding: 4px 0; }
+.contribution-grid > div { display: flex; flex-direction: column; gap: 3px; }
+.contribution-grid span { width: 11px; height: 11px; border-radius: 2px; background: var(--border); }
+.contribution-grid [data-level="1"] { background: #789181; }
+.contribution-grid [data-level="2"] { background: #60836d; }
+.contribution-grid [data-level="3"] { background: #436b51; }
+.contribution-grid [data-level="4"] { background: #31543d; }
+.desktop-dock { max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+.desktop-dock::-webkit-scrollbar { display: none; }
+.desktop-dock > button { flex-shrink: 0; }
+:root[data-wallpaper-style="rgb"] .managed-surface { background-size: 250% 100%, cover; animation: wallpaper-rgb 24s ease-in-out infinite alternate; }
+@keyframes wallpaper-rgb { from { background-position: 0% 50%, center; } to { background-position: 100% 50%, center; } }
+@media (prefers-reduced-motion: reduce) { :root[data-wallpaper-style="rgb"] .managed-surface { animation: none; } }

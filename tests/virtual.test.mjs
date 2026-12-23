@@ -49,3 +49,10 @@ test("actions are structured and completion is bounded to virtual content", () =
   assert.equal(complete("cd proj", visitorHome), "cd projects/");
   assert.equal(complete("neof", visitorHome), "neofetch ");
 });
+
+test("hidden terminal commands remain virtual and absent from completion", () => {
+  assert.equal(execute("coffee", visitorHome, []).tone, "success");
+  assert.equal(execute("sudo anything", visitorHome, []).tone, undefined);
+  assert.equal(complete("coff", visitorHome), "coff");
+  assert.deepEqual(execute("open music", visitorHome, []).action, { type: "open", id: "music" });
+});

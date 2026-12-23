@@ -113,3 +113,46 @@ test("window and settings controls retain their colors and visible icons", async
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.getByRole("button", { name: "Close settings" })).toHaveCSS("background-color", "rgb(189, 48, 56)");
 });
+
+test("appearance preferences persist and lighting can be disabled", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await page.getByRole("button", { name: "Light gray" }).click();
+  await page.getByRole("checkbox", { name: "Animated lighting" }).uncheck();
+  await expect(page.locator("html")).toHaveAttribute("data-wallpaper-style", "mist");
+  await expect(page.locator("html")).toHaveAttribute("data-rgb-enabled", "false");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-wallpaper-style", "mist");
+  await page.getByRole("button", { name: "Customize appearance" }).click();
+  await page.getByRole("button", { name: "Restore defaults" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-rgb-enabled", "true");
+});
+
+test("music displays playback and loads the playlist player on request", async ({ page }) => {
+  await page.route("**/api/music", route => route.fulfill({ json: {
+    state: "playing", playlistId: "0123456789ABCDEFGHIJKL",
+    track: { title: "Test track", artist: "Test artist", artwork: null, url: "https://open.spotify.com/track/0123456789ABCDEFGHIJKL" }
+  } }));
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "Music", exact: true }).click();
+  await expect(page.getByText("Test track")).toBeVisible();
+  await expect(page.getByText("Test artist")).toBeVisible();
+  await expect(page.locator(".equalizer")).toBeVisible();
+  await expect(page.locator(".spotify-player")).toHaveCount(0);
+  await page.route("https://open.spotify.com/**", route => route.fulfill({ body: "Player" }));
+  await page.getByRole("button", { name: "Show Spotify player" }).click();
+  await expect(page.locator(".spotify-player")).toBeVisible();
+});
+
+test("GitHub and developer stats open from the dock", async ({ page }) => {
+  await page.route("**/api/github", route => route.fulfill({ json: {
+    state: "ready", username: "example", repos: [], events: [],
+    calendar: { total: 1, weeks: [[{ date: "2026-01-01", contributionCount: 1 }]] }
+  } }));
+  await page.goto("/");
+  const dock = page.getByRole("navigation", { name: "Application dock" });
+  await dock.getByRole("button", { name: "GitHub activity" }).click();
+  await expect(page.getByText("1 contributions in the past year")).toBeVisible();
+  await dock.getByRole("button", { name: "Developer stats" }).click();
+  await expect(page.getByRole("group", { name: "Developer stats window controls" })).toBeVisible();
+});

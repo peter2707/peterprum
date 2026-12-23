@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useShallow } from "zustand/react/shallow";
-import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, X, Grid2X2 } from "lucide-react";
+import { Maximize, Minimize, Moon, Sun, SlidersHorizontal, Monitor, X, Grid2X2, Pencil } from "lucide-react";
 import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
 import { DesktopWindowView } from "./window-view";
@@ -197,7 +197,7 @@ export function Desktop() {
         </aside>
 
         {initialized && windows.map((item) => <DesktopWindowView key={item.id} window={item} />)}
-        <div className="wallpaper-caption" aria-hidden="true"><span className="caption-line" /><span>Terrain / 01</span></div>
+        <button className="appearance-trigger" title="Customize appearance" aria-label="Customize appearance" onClick={() => open("appearance")}><Pencil size={16} /></button>
         <nav className="desktop-dock" aria-label="Application dock">
           <button className="dock-button launcher-button" onClick={() => setLauncherOpen(true)}
             aria-label="Open application launcher" title="Applications (Ctrl / ⌘ K)"><Grid2X2 size={21} /></button>
