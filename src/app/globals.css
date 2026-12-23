@@ -844,7 +844,6 @@ button.portfolio-card:hover { border-color: var(--accent); background: #91b5e512
 [data-theme="light"] .desktop-dock { background: #ffffffed; border-color: #c7d1dd; box-shadow: 0 8px 30px #54687e33; }
 [data-theme="light"] .window-frame { background: #f1f2f4; border-color: #b8c2ce; }
 [data-theme="light"] .window-bar { background: #e4e6ea; }
-[data-theme="light"] .window-frame:has(.terminal-container) .window-bar { background: #e5e7eb; }
 .terminal-container { background: #1b1b27; padding: 15px 18px; }
 [data-theme="light"] .terminal-container { background: #f5f6f8; }
 [data-theme="light"] .shortcut, [data-theme="light"] .section-label,
@@ -943,9 +942,7 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 }
 .sculpture-toggle:hover { color: var(--about-accent); }
 .window-frame:has(.terminal-container) { background: #1b1b27; border-color: #383846; }
-.window-frame:has(.terminal-container) .window-bar { background: #1b1b27; color: #e2e3f1; }
 [data-theme="light"] .window-frame:has(.terminal-container) { background: #f1f2f4; border-color: #b8c2ce; }
-[data-theme="light"] .window-frame:has(.terminal-container) .window-bar { background: #e5e7eb; color: #405873; }
 
 /* Right-aligned window controls */
 .window-frame .window-controls { order: 0; margin-left: auto; margin-right: 0; flex-direction: row; }
@@ -979,10 +976,9 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .managed-window.focused .window-frame { box-shadow: 0 16px 36px #050b1b70; }
 .desktop-dock { backdrop-filter: none; background: #101c30; }
 [data-theme="light"] .desktop-dock { background: #ffffff; }
-.window-frame:has(.terminal-container), .window-frame:has(.terminal-container) .window-bar,
+.window-frame:has(.terminal-container),
 .terminal-container { background: #061820; }
 [data-theme="light"] .window-frame:has(.terminal-container),
-[data-theme="light"] .window-frame:has(.terminal-container) .window-bar,
 [data-theme="light"] .terminal-container { background: #f5f6f8; }
 [data-theme="light"] .shortcut:hover .app-icon,
 [data-theme="light"] .shortcut:focus-visible .app-icon,
@@ -1051,3 +1047,7 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   background-image: linear-gradient(rgb(0, 169, 220), rgb(0, 169, 220));
   background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
 }
+
+/* Use the same title bar surfaces for every application. */
+.window-frame .window-bar { background: #19263b; color: #b9c9df; }
+[data-theme="light"] .window-frame .window-bar { background: #e4e6ea; color: #405873; }

@@ -85,3 +85,18 @@ test("terminal keeps its input when minimized", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator(".xterm-rows")).toContainText(/commands|Available/i);
 });
+
+test("terminal shares other window title bar colors in both themes", async ({ page }) => {
+  await page.goto("/");
+  const dock = page.getByRole("navigation", { name: "Application dock" });
+  await dock.getByRole("button", { name: "Projects" }).click();
+  await dock.getByRole("button", { name: "Terminal" }).click();
+  const projects = page.getByRole("group", { name: "Projects window controls" });
+  const terminal = page.getByRole("group", { name: "Terminal window controls" });
+  await expect(terminal).toHaveCSS("background-color", "rgb(25, 38, 59)");
+  await expect(projects).toHaveCSS("background-color", "rgb(25, 38, 59)");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(terminal).toHaveCSS("background-color", "rgb(228, 230, 234)");
+  await expect(projects).toHaveCSS("background-color", "rgb(228, 230, 234)");
+});
