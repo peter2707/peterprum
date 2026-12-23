@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { publishedArticles } from "@/lib/content/articles";
+import { markdownText } from "@/lib/content/markdown-text";
 import { readingMinutes } from "@/components/portfolio/markdown";
 
 export async function generateMetadata() {
@@ -28,7 +29,7 @@ async function ArticleList({ searchParams }: { searchParams: Promise<Record<stri
       <select name="category" aria-label="Category" defaultValue={category}><option value="">All categories</option>
         {[...new Set(all.map(a => a.category))].map(c => <option key={c}>{c}</option>)}</select><button>Search</button></form>
     <div className="portfolio-list">{results.map(a => <Link className="portfolio-card" key={a.slug} href={"/articles/" + a.slug}>
-      <span className="card-kicker">{a.category} · {readingMinutes(a.body)} min read</span><strong>{a.title}</strong><span>{a.summary}</span>
+      <span className="card-kicker">{a.category} · {readingMinutes(a.body)} min read</span><strong>{a.title}</strong><span>{markdownText(a.summary)}</span>
     </Link>)}</div>{!results.length && <p>No articles found.</p>}
   </PublicPage>;
 }

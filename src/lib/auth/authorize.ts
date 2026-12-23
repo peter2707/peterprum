@@ -19,3 +19,9 @@ export async function requireAdministrator() {
   if (!administrator) redirect("/admin/login");
   return administrator;
 }
+
+export async function requireOwner() {
+  const administrator = await requireAdministrator();
+  if (administrator.role !== "OWNER") redirect("/admin");
+  return administrator;
+}

@@ -31,7 +31,7 @@ type WindowState = {
   toggleMaximize: (id: WindowId) => void;
 };
 
-const initialRect = { x: 0, y: 0, width: 560, height: 350 };
+const initialRect = { x: 0, y: 0, width: 560, height: 525 };
 export const dockReserve = 82;
 export function fitRect(rect: Rect, viewport: Viewport): Rect {
   const maxWidth = Math.max(1, viewport.width);
@@ -90,7 +90,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     track("APP_OPEN", id);
     set((state) => {
       const offset = (state.windows.length % 5) * 22;
-      const rect = fitRect({ width: 620, height: 400,
+      const rect = fitRect({ width: 620, height: 600,
         x: state.viewport.width * .19 + offset,
         y: 44 + offset }, state.viewport);
       return { windows: [...state.windows, { id, rect, mode: "normal", minimized: false, z: state.counter + 1 }],

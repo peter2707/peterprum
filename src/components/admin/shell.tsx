@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AdminThemeToggle } from "./theme-toggle";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { LayoutDashboard, LogOut, ExternalLink, Images, Inbox, Activity } from "lucide-react";
+import { LayoutDashboard, LogOut, ExternalLink, Images, Inbox, Activity, Users } from "lucide-react";
 import { resourceKeys, resourceConfig, type ResourceKey } from "@/lib/cms/resources";
 import { logout } from "@/app/admin/actions";
 
@@ -15,10 +15,10 @@ function SectionLink({ href, current, children }: { href: string; current: boole
     aria-current={current ? "page" : undefined}>{children}</Link>;
 }
 
-export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+export function AdminShell({ email, role, children }: { email: string; role: string; children: React.ReactNode }) {
   const pathname = usePathname();
   const active = pathname.startsWith("/admin/content/") ? pathname.slice("/admin/content/".length) as ResourceKey : undefined;
-  const section = ["/admin/media", "/admin/inbox", "/admin/monitoring"].find(path => path === pathname)?.split("/").at(-1);
+  const section = ["/admin/media", "/admin/inbox", "/admin/monitoring", "/admin/accounts"].find(path => path === pathname)?.split("/").at(-1);
   return <main id="main-content" tabIndex={-1} className="cms-shell">
     <aside className="cms-sidebar">
       <Link href="/admin" className="cms-brand"><Image src="/brand-mark.svg" alt="" width={28} height={28} unoptimized /> peterprum <span>Admin</span></Link>
@@ -27,6 +27,7 @@ export function AdminShell({ email, children }: { email: string; children: React
         <SectionLink href="/admin/media" current={section === "media"}><Images size={16} /> Media library</SectionLink>
         <SectionLink href="/admin/inbox" current={section === "inbox"}><Inbox size={16} /> Contact inbox</SectionLink>
         <SectionLink href="/admin/monitoring" current={section === "monitoring"}><Activity size={16} /> Monitoring</SectionLink>
+        {role === "OWNER" && <SectionLink href="/admin/accounts" current={section === "accounts"}><Users size={16} /> Admin accounts</SectionLink>}
         <p>Content</p>
         {resourceKeys.map((key) => <SectionLink key={key} href={"/admin/content/" + key} current={active === key}>{resourceConfig(key).label}</SectionLink>)}
       </nav>

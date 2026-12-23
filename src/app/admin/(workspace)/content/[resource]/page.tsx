@@ -7,6 +7,7 @@ import { requireAdministrator } from "@/lib/auth/authorize";
 import { isResource, resourceConfig, defaultSettings } from "@/lib/cms/resources";
 import { contentOptions, getContent, listContent } from "@/lib/cms/repository";
 import { ContentEditor } from "@/components/admin/content-editor";
+import { Markdown } from "@/components/portfolio/markdown";
 import { RowActions } from "@/components/admin/row-actions";
 
 type Props = { params: Promise<{ resource: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -48,11 +49,13 @@ async function ContentWorkspace({ params, searchParams }: Props) {
     </div>
     {scalar("saved") && <p role="status" className="cms-notice">Entry saved.</p>}
     {scalar("deleted") && <p role="status" className="cms-notice">Entry deleted.</p>}
-    {edit && options ? <ContentEditor key={edit} resource={resource} record={initial} options={options} /> : <>
+    {edit && options ? <ContentEditor key={resource + ":" + edit} resource={resource} record={initial} options={options} /> : <>
       {previewRecord && <section className="cms-panel"><p className="eyebrow">Entry preview</p>
         <h2>{String(previewRecord[config.search] || "Entry")}</h2>
         {config.fields.map((field) => <div className="cms-preview-field" key={field.key}><strong>{field.label}</strong>
-          <p className="cms-prewrap">{Array.isArray(previewRecord[field.key]) ? (previewRecord[field.key] as unknown[]).join(", ") : String(previewRecord[field.key] ?? "—")}</p></div>)}
+          {field.kind === "long" ? <Markdown body={String(previewRecord[field.key] ?? "")} />
+            : Array.isArray(previewRecord[field.key]) ? <ul>{(previewRecord[field.key] as unknown[]).map((item, index) => <li key={index}>{String(item)}</li>)}</ul>
+            : <p className="cms-prewrap">{String(previewRecord[field.key] ?? "—")}</p>}</div>)}
         <Link href={base}>Close preview</Link></section>}
       <form className="cms-filters" action={base}>
         <input name="q" placeholder="Search entries" aria-label="Search entries" defaultValue={q} maxLength={200} />

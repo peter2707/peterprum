@@ -5,6 +5,7 @@ import { track } from "@/lib/analytics/client";
 
 import { useMemo, useState } from "react";
 import { Markdown, readingMinutes } from "./markdown";
+import { markdownText } from "@/lib/content/markdown-text";
 import { ContactForm } from "./contact-form";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search, Terminal } from "lucide-react";
@@ -21,7 +22,7 @@ function AppHeading({ eyebrow, title, description }: { eyebrow: string; title: s
   return <header className="portfolio-heading">
     <p className="eyebrow"><span className="eyebrow-line" /> {eyebrow}</p>
     <h1>{title}</h1>
-    {description && <p>{description}</p>}
+    {description && <div className="portfolio-description"><Markdown body={description} /></div>}
   </header>;
 }
 function EmptyState({ children }: { children: React.ReactNode }) {
@@ -39,7 +40,7 @@ function AboutView() {
   return <>
     {content.profile.image ? <Image src={content.profile.image} alt={content.profile.name} width={72} height={72} unoptimized className="profile-picture" /> : null}
     <AppHeading eyebrow="Personal profile" title={content.profile.name} description={content.profile.introduction} />
-    {content.profile.background && <p>{content.profile.background}</p>}
+    {content.profile.background && <Markdown body={content.profile.background} />}
     <h2>Career interests</h2>
     {content.profile.interests.length ? <Tags values={content.profile.interests} /> : <EmptyState>Career interests have not been added yet.</EmptyState>}
     <a className="portfolio-link" href="/about" target="_blank" rel="noreferrer">Open full portfolio <ExternalLink size={14} /></a>
@@ -64,10 +65,10 @@ function ProjectsView() {
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All projects</button>
     <AppHeading eyebrow={project.status} title={project.title} description={project.description} />
     <Tags values={project.technologies} />
-    <h2>Architecture</h2><p>{project.architecture}</p>
+    <h2>Architecture</h2><Markdown body={project.architecture} />
     <div className="architecture-flow"><span><Code2 size={16} /> Interface</span><ArrowRight size={16} /><span>Shared layer</span></div>
-    <h2>Challenge</h2><p>{project.challenge}</p>
-    <h2>Solution</h2><p>{project.solution}</p>
+    <h2>Challenge</h2><Markdown body={project.challenge} />
+    <h2>Solution</h2><Markdown body={project.solution} />
     {project.github && <a className="portfolio-link" href={project.github} target="_blank" rel="noreferrer">GitHub <ExternalLink size={14} /></a>}
     {project.live && <a className="portfolio-link" href={project.live} target="_blank" rel="noreferrer">Live demo <ExternalLink size={14} /></a>}
     {(project.images?.length ? project.images : project.screenshot ? [{ src: project.screenshot, alt: "Project preview for " + project.title }] : []).map(image =>
@@ -87,7 +88,7 @@ function ProjectsView() {
       <button className="portfolio-card" key={entry.slug} onClick={() => { track("PROJECT_VIEW", entry.slug); setSelected(entry.slug); }}>
         <span className="card-kicker">{entry.status}{entry.featured ? " · Featured" : ""}</span>
         <strong>{entry.title} <ArrowRight size={16} /></strong>
-        <span>{entry.description}</span><Tags values={entry.technologies} />
+        <span>{markdownText(entry.description)}</span><Tags values={entry.technologies} />
       </button>)}</div>
     {!results.length && <EmptyState>No projects match your filters.</EmptyState>}
   </>;
@@ -156,7 +157,7 @@ function TimelineView() {
     <div className="portfolio-filters">{["All", ...categories].map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
     {!filtered.length && <EmptyState>No timeline events have been added yet.</EmptyState>}
     {filtered.map((event) => <article className="timeline-entry" key={event.title}>
-      <span className="card-kicker">{event.period} · {event.category}</span><h2>{event.title}</h2><p>{event.description}</p>
+      <span className="card-kicker">{event.period} · {event.category}</span><h2>{event.title}</h2><Markdown body={event.description} />
     </article>)}
   </>;
 }

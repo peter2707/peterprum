@@ -179,3 +179,10 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Changed the login heading and submit label to Log in.
 - Kept section loading inside the shared admin layout and limited sidebar prefetching to navigation intent.
 - Added charcoal dark surfaces, subtle animated RGB edges and a softer light palette.
+
+## Desktop controls and content editing
+
+- Removed shortcut and wallpaper overlays, added inverted button states and enlarged default window heights.
+- Added owner-only administrator creation with password hashing and audit logging.
+- Added Markdown formatting controls, live field previews and formatted public content.
+- Added an isolated browser test for editor formatting and preview updates.

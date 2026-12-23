@@ -188,7 +188,7 @@ export function Desktop() {
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
           {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
-            <button key={id} className={`shortcut ${active === id ? "selected" : ""}`}
+            <button key={id} className={`shortcut ${active === id ? "selected" : ""}`} aria-pressed={active === id}
               onClick={() => open(id)}>
               <span className={`app-icon ${color}`}><Icon size={24} strokeWidth={1.7} /></span>
               <span>{label}</span>

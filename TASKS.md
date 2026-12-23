@@ -16,3 +16,8 @@
 - [x] 14. Docker, CI and documentation
 
 - [x] 15. Deploy to production after security and release verification, with owner approval for hosting costs and credentials.
+
+## Follow-up improvements
+
+- [x] Refine desktop controls, window sizing and button colors.
+- [x] Add owner-managed administrator creation and formatted content editing with live previews.

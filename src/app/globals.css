@@ -1269,3 +1269,88 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 :root:not([data-theme="light"]) .sculpture-guide { stroke: #929292; }
 [data-theme="light"] .sculpture-guide { stroke: #687581; }
 [data-theme="light"] .about-sculpture svg { filter: brightness(.72); }
+
+/* Desktop shortcuts and shared controls */
+:root {
+  --control-surface: #303030; --control-ink: #e4e4e4;
+  --control-inverse: #dedede; --control-inverse-ink: #222;
+}
+:root[data-theme="light"] {
+  --control-surface: #d4dce3; --control-ink: #343c44;
+  --control-inverse: #41474e; --control-inverse-ink: #fff;
+}
+:root .shortcut, :root .shortcut:hover, :root .shortcut.selected,
+:root .shortcut:focus-visible { background: transparent; }
+:root .shortcut .app-icon, :root .shortcut:hover .app-icon,
+:root .shortcut:focus-visible .app-icon, :root .shortcut.selected .app-icon {
+  background: transparent; border-color: transparent; box-shadow: none; color: var(--control-ink);
+}
+:root .shortcut.selected .app-icon, :root .shortcut:hover .app-icon,
+:root .shortcut:focus-visible .app-icon {
+  background: var(--control-inverse); color: var(--control-inverse-ink); border-color: transparent;
+}
+:root .shortcut > span:last-child, :root .shortcut:hover > span:last-child,
+:root .shortcut:focus-visible > span:last-child {
+  background: transparent; padding: 0; border-radius: 0; color: var(--control-ink);
+}
+:root .settings-popover .icon-button {
+  background: #bd3038; color: #fff; border: 0; border-radius: 50%;
+}
+:root .settings-popover .icon-button:hover { background: #9f252e; color: #fff; }
+:root .window-controls button svg { opacity: 1; }
+:root .window-controls .traffic-close:hover { background: #ff605c; color: #20202b; }
+:root .window-controls .traffic-minimize:hover { background: #ffbd44; color: #20202b; }
+:root .window-controls .traffic-maximize:hover { background: #28c840; color: #20202b; }
+:root .window-controls button:hover { filter: brightness(1.08); }
+
+:root .return-button, :root .about-cta, :root .about-desktop-link {
+  background: var(--control-surface); color: var(--control-ink); border: 1px solid var(--border);
+  transition: background .18s, color .18s, border-color .18s;
+}
+:root .return-button:hover, :root .about-cta:hover, :root .about-desktop-link:hover {
+  background: var(--control-inverse); color: var(--control-inverse-ink);
+  border-color: var(--control-inverse); transform: none;
+}
+:root .return-button:focus-visible, :root .about-cta:focus-visible,
+:root .about-desktop-link:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 3px; }
+.portfolio-view > .portfolio-card + .portfolio-card,
+.portfolio-view > .timeline-entry + .timeline-entry { margin-top: 14px; }
+.about-record + .about-record { margin-top: 20px; }
+.about-record p + p { margin-top: 8px; }
+:root[data-theme="light"] .admin-card .portfolio-back,
+:root[data-theme="light"] .cms-shell a:not([aria-current="page"]) { color: #41474e; }
+:root[data-theme="light"] .admin-form button,
+:root[data-theme="light"] .cms-primary { background: #555b62; color: #fff; }
+:root[data-theme="light"] .cms-sidebar nav a:hover,
+:root[data-theme="light"] .cms-sidebar nav a[aria-current="page"] {
+  background: #555b62; color: #fff;
+}
+:root[data-theme="light"] .admin-form button:hover,
+:root[data-theme="light"] .cms-primary:hover { background: #363b40; color: #fff; }
+.cms-rich-editor { display: grid; gap: 7px; min-width: 0; }
+.cms-rich-toolbar { display: flex; flex-wrap: wrap; gap: 4px; }
+.cms-rich-editor .cms-rich-toolbar button { display: grid; place-items: center; padding: 7px; }
+.cms-rich-editor small { color: var(--muted); font-size: 11px; }
+.cms-preview { max-height: calc(100dvh - 24px); overflow: auto; overflow-wrap: anywhere; }
+.cms-preview .markdown-body { margin-top: 14px; }
+.cms-preview ul { list-style: disc; padding-left: 20px; }
+@media (max-width: 760px) { .cms-preview { max-height: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :root .return-button, :root .about-cta, :root .about-desktop-link { transition: none; }
+}
+
+/* Let the wallpaper and shortcut buttons retain their own colors. */
+:root .desktop-surface::before { background: none; }
+.portfolio-description, .portfolio-view > .markdown-body { color: var(--muted); }
+:root .portfolio-back, :root .portfolio-link {
+  background: var(--control-surface); color: var(--control-ink); border: 1px solid var(--border);
+  padding: 7px 11px; border-radius: 9px; text-decoration: none;
+}
+:root .portfolio-back:hover, :root .portfolio-link:hover {
+  background: var(--control-inverse); color: var(--control-inverse-ink); border-color: var(--control-inverse);
+}
+.about-lead .markdown-body p, .about-description .markdown-body p { margin: 0; }
+
+.cms-preview-details { display: grid; gap: 10px; margin-top: 16px; }
+.cms-preview-details dt { color: var(--muted); font-size: 12px; }
+.cms-preview-details dd { overflow-wrap: anywhere; }

@@ -64,7 +64,8 @@ test("light mode uses gray icons and right-aligned window controls", async ({ pa
   const bounds = await bar.boundingBox();
   const close = await bar.getByRole("button", { name: "Close About" }).boundingBox();
   expect(close!.x).toBeGreaterThan(bounds!.x + bounds!.width / 2);
-  await expect(page.locator(".shortcut .app-icon").first()).toHaveCSS("color", "rgb(83, 90, 101)");
+  await expect(page.locator(".shortcut.selected .app-icon")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator(".shortcut:not(.selected) .app-icon").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "Projects" }))
     .toHaveCSS("color", "rgb(83, 90, 101)");
 });
@@ -99,4 +100,16 @@ test("terminal shares other window title bar colors in both themes", async ({ pa
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(terminal).toHaveCSS("background-color", "rgb(203, 212, 221)");
   await expect(projects).toHaveCSS("background-color", "rgb(203, 212, 221)");
+});
+
+test("window and settings controls retain their colors and visible icons", async ({ page }) => {
+  await page.goto("/");
+  const close = page.getByRole("button", { name: "Close About" });
+  await expect(close.locator("svg")).toHaveCSS("opacity", "1");
+  await close.hover();
+  await expect(close).toHaveCSS("background-color", "rgb(255, 96, 92)");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await expect(page.getByRole("button", { name: "Close settings" })).toHaveCSS("background-color", "rgb(189, 48, 56)");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.getByRole("button", { name: "Close settings" })).toHaveCSS("background-color", "rgb(189, 48, 56)");
 });
