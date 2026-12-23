@@ -57,15 +57,16 @@ export function VirtualTerminal() {
         const maxPath = Math.max(3, Math.min(24, terminal.cols - 28));
         const directory = path.length > maxPath ? "…" + path.slice(-(maxPath - 1)) : path;
         const user = "visitor";
-        const name = "peterprum";
+        const name = "terminal";
         const arrow = "\ue0b0", round = "\ue0b6";
         const segment = (fg: string, bg: string) => "\x1b[38;2;" + fg + ";48;2;" + bg + "m";
+        const edge = (fg: string) => "\x1b[38;2;" + fg + ";49m";
         const yellow = "255;191;23", orange = "255;116;23", teal = "0;200;206", blue = "0;169;220", ink = "12;27;35";
         const colored = "\x1b[38;2;" + yellow + ";49m" + round
           + segment(ink, yellow) + " " + user + " "
-          + segment(yellow, orange) + arrow + segment(ink, orange) + " " + name + " "
-          + segment(orange, teal) + arrow + segment(ink, teal) + " " + directory + " "
-          + segment(teal, blue) + arrow + segment(ink, blue) + " ✓ "
+          + edge(yellow) + arrow + segment(ink, orange) + " " + name + " "
+          + edge(orange) + arrow + segment(ink, teal) + " " + directory + " "
+          + edge(teal) + arrow + segment(ink, blue) + " ✓ "
           + "\x1b[38;2;" + blue + ";49m" + arrow + "\x1b[0m ";
         const plain = round + " " + user + " " + arrow + " " + name + " " + arrow + " " + directory + " " + arrow + " ✓ " + arrow + " ";
         return { plain, colored };
@@ -131,7 +132,7 @@ export function VirtualTerminal() {
       const observer = new ResizeObserver(resize);
       observer.observe(element);
       resize();
-      terminal.writeln("Welcome to the peterprum virtual terminal.");
+      terminal.writeln("Welcome to the virtual terminal.");
       terminal.writeln("Type help to list available commands.\r\n");
       draw();
       terminal.focus();

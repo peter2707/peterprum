@@ -1029,3 +1029,25 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   font-display: block;
   unicode-range: U+E0B0, U+E0B6;
 }
+
+/* Keep prompt backgrounds within the separator glyphs. */
+.terminal-container .xterm-rows span[style*="background-color: rgb(255, 191, 23)"] {
+  background-color: transparent !important;
+  background-image: linear-gradient(rgb(255, 191, 23), rgb(255, 191, 23));
+  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+}
+.terminal-container .xterm-rows span[style*="background-color: rgb(255, 116, 23)"] {
+  background-color: transparent !important;
+  background-image: linear-gradient(rgb(255, 116, 23), rgb(255, 116, 23));
+  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+}
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 200, 206)"] {
+  background-color: transparent !important;
+  background-image: linear-gradient(rgb(0, 200, 206), rgb(0, 200, 206));
+  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+}
+.terminal-container .xterm-rows span[style*="background-color: rgb(0, 169, 220)"] {
+  background-color: transparent !important;
+  background-image: linear-gradient(rgb(0, 169, 220), rgb(0, 169, 220));
+  background-size: 100% 88%; background-position: center; background-repeat: no-repeat;
+}

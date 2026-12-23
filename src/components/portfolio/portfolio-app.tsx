@@ -37,7 +37,7 @@ function SearchField({ value, onChange, placeholder }: { value: string; onChange
 function AboutView() {
   const { content } = usePublicContent();
   return <>
-    {content.profile.image ? <Image src={content.profile.image} alt={content.profile.name} width={72} height={72} unoptimized className="profile-picture" /> : <div className="profile-monogram" aria-hidden="true">{content.profile.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div>}
+    {content.profile.image ? <Image src={content.profile.image} alt={content.profile.name} width={72} height={72} unoptimized className="profile-picture" /> : null}
     <AppHeading eyebrow="Personal profile" title={content.profile.name} description={content.profile.introduction} />
     {content.profile.background && <p>{content.profile.background}</p>}
     <h2>Career interests</h2>

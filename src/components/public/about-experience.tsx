@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { publicPageContent } from "@/lib/content/public-page";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
@@ -21,7 +20,7 @@ export async function AboutExperience() {
     <AnalyticsTracker enabled={content.settings.analyticsEnabled} page="about" />
     {origin && <StructuredData value={{ "@context": "https://schema.org", "@type": "Person", name: profile.name, url: origin + "/about" }} />}
     <header className="about-nav">
-      <Link href="/" className="about-brand"><Image src="/brand-mark.svg" alt="" width={32} height={32} unoptimized /> {content.settings.name}</Link>
+      <Link href="/" className="about-brand">{content.settings.name}</Link>
       <nav aria-label="About sections">{sections.map(([label, id]) => <a key={id} href={"#" + id}>{label}</a>)}</nav>
       <Link href="/" className="about-desktop-link">Desktop <ArrowUpRight size={15} /></Link>
     </header>
