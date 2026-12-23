@@ -1402,3 +1402,49 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 :root[data-wallpaper-style="rgb"] .managed-surface { background-size: 250% 100%, cover; animation: wallpaper-rgb 24s ease-in-out infinite alternate; }
 @keyframes wallpaper-rgb { from { background-position: 0% 50%, center; } to { background-position: 100% 50%, center; } }
 @media (prefers-reduced-motion: reduce) { :root[data-wallpaper-style="rgb"] .managed-surface { animation: none; } }
+
+/* Center window control glyphs within their circular buttons. */
+:root .window-frame .window-controls button {
+  display: flex; align-items: center; justify-content: center;
+  width: 19px; height: 19px; padding: 0; line-height: 0; box-sizing: border-box;
+}
+:root .window-frame .window-controls button svg {
+  display: block; flex: none; width: 12px; height: 12px; margin: 0;
+}
+
+/* Keep portfolio navigation readable over scrolling content. */
+.about-experience .about-nav {
+  position: sticky; top: 0; z-index: 5; max-width: none;
+  background: var(--about-bg); border-bottom: 1px solid var(--about-line);
+}
+.project-story { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 5vw, 72px) clamp(20px, 5vw, 64px) 90px; }
+.project-story .project-back { margin-top: 0; }
+.project-story-heading { margin: clamp(32px, 6vw, 80px) 0 32px; }
+.project-story-heading h1 { font-size: clamp(42px, 7vw, 90px); line-height: 1.04; letter-spacing: -.065em; margin: 18px 0; font-weight: 750; }
+.project-story-description { color: var(--about-muted); font-size: clamp(18px, 2vw, 24px); line-height: 1.5; }
+.project-story-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.project-story-gallery { display: grid; gap: 20px; margin: 32px 0; }
+.project-story-gallery figure { margin: 0; }
+.project-story-gallery img { width: 100%; height: auto; border: 1px solid var(--about-line); border-radius: 18px; background: var(--about-surface); }
+.project-story-gallery figcaption { color: var(--about-muted); font-size: 13px; margin-top: 8px; }
+.project-story-sections section { border-top: 1px solid var(--about-line); padding: 24px 0; }
+.project-story-sections h2 { font-size: clamp(24px, 3vw, 40px); font-weight: 700; letter-spacing: -.04em; margin-bottom: 12px; }
+.project-story-sections .markdown-body { color: var(--about-muted); }
+:root[data-theme="light"] .cms-shell .cms-primary:hover,
+:root[data-theme="light"] .cms-shell .cms-primary:focus-visible {
+  background: #d4dce3; color: #343c44; border-color: #555b62;
+}
+
+:root[data-theme="light"] .cms-shell a.cms-primary,
+:root[data-theme="light"] .cms-shell button.cms-primary {
+  background: #555b62; color: #fff;
+}
+:root[data-theme="light"] .cms-shell a.cms-primary:hover,
+:root[data-theme="light"] .cms-shell button.cms-primary:hover,
+:root[data-theme="light"] .cms-shell a.cms-primary:focus-visible,
+:root[data-theme="light"] .cms-shell button.cms-primary:focus-visible {
+  background: #d4dce3; color: #343c44;
+}
+@media (max-width: 700px) {
+  .about-experience .about-section { scroll-margin-top: 140px; }
+}

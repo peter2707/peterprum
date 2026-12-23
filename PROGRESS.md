@@ -193,3 +193,9 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added browser-local appearance preferences and hidden virtual terminal commands.
 - Added owner-only Spotify authorization and playlist settings, encrypted token storage, and a database migration.
 - Added integration tests and documented setup in docs/desktop-integrations.md.
+
+## Portfolio navigation and controls
+
+- Centered window control icons and added a solid themed portfolio navigation background.
+- Updated project case studies to share the portfolio theme and include links back to the projects section.
+- Fixed light-theme primary action hover colors.

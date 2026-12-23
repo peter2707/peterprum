@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortfolioNav } from "./portfolio-nav";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { publicPageContent } from "@/lib/content/public-page";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
@@ -16,16 +17,11 @@ export async function AboutExperience() {
   const content = await publicPageContent();
   const { profile, projects, experience, education, skillCategories, certifications } = content;
   const origin = siteOrigin();
-  const sections = [["Intro", "intro"], ["Work", "work"], ["Journey", "journey"], ["Skills", "skills"], ["Certifications", "certifications"], ["Contact", "contact"]];
   return <main id="main-content" className="about-experience">
     <ScrollReveal />
     <AnalyticsTracker enabled={content.settings.analyticsEnabled} page="about" />
     {origin && <StructuredData value={{ "@context": "https://schema.org", "@type": "Person", name: profile.name, url: origin + "/about" }} />}
-    <header className="about-nav">
-      <Link href="/" className="about-brand">{content.settings.name}</Link>
-      <nav aria-label="About sections">{sections.map(([label, id]) => <a key={id} href={"#" + id}>{label}</a>)}</nav>
-      <Link href="/" className="about-desktop-link">Desktop <ArrowUpRight size={15} /></Link>
-    </header>
+    <PortfolioNav name={content.settings.name} />
     <section id="intro" className="about-hero">
       <div className="about-hero-copy">
         <p className="about-kicker"><span /> Portfolio / About</p>

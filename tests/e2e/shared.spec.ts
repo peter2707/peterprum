@@ -20,8 +20,10 @@ test("public pages link to shareable project and article pages", async ({ page }
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
   await page.getByRole("link", { name: /Workspace Shell/ }).click();
   await expect(page.getByRole("heading", { name: "Workspace Shell" })).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Portfolio pages" });
-  await nav.getByRole("link", { name: "Articles" }).click();
+  await expect(page.locator(".project-experience")).toBeVisible();
+  await page.getByRole("link", { name: "Back to portfolio projects" }).first().click();
+  await expect(page).toHaveURL(/\/about#work/);
+  await page.goto("/articles");
   await page.getByRole("link", { name: /Managing desktop window state/ }).click();
   await expect(page.getByRole("heading", { name: "Managing desktop window state" })).toBeVisible();
 });
@@ -61,7 +63,8 @@ test("About sections reveal when scrolled with motion enabled", async ({ page })
   await expect(work).toHaveClass(/reveal-ready/);
   await page.getByRole("navigation", { name: "About sections" }).getByRole("link", { name: "Work" }).click();
   await expect(work).toHaveClass(/reveal-visible/);
-  await expect(page.locator(".about-nav")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".about-nav")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".about-nav")).toHaveCSS("position", "sticky");
 });
 
 test("admin and portfolio share the selected theme", async ({ page }) => {

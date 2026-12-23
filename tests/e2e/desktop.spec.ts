@@ -156,3 +156,17 @@ test("GitHub and developer stats open from the dock", async ({ page }) => {
   await dock.getByRole("button", { name: "Developer stats" }).click();
   await expect(page.getByRole("group", { name: "Developer stats window controls" })).toBeVisible();
 });
+
+test("window control icons are centered", async ({ page }) => {
+  await page.goto("/");
+  const controls = page.getByRole("group", { name: "About window controls" }).locator(".window-controls button");
+  for (const button of await controls.all()) {
+    const icon = button.locator("svg");
+    const box = await button.boundingBox();
+    const glyph = await icon.boundingBox();
+    expect(box).not.toBeNull();
+    expect(glyph).not.toBeNull();
+    expect(Math.abs((box!.x + box!.width / 2) - (glyph!.x + glyph!.width / 2))).toBeLessThan(1);
+    expect(Math.abs((box!.y + box!.height / 2) - (glyph!.y + glyph!.height / 2))).toBeLessThan(1);
+  }
+});
