@@ -946,3 +946,26 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .window-frame:has(.terminal-container) .window-bar { background: #1b1b27; color: #e2e3f1; }
 [data-theme="light"] .window-frame:has(.terminal-container) { background: #f1f2f4; border-color: #b8c2ce; }
 [data-theme="light"] .window-frame:has(.terminal-container) .window-bar { background: #e5e7eb; color: #405873; }
+
+/* Right-aligned window controls */
+.window-frame .window-controls { order: 0; margin-left: auto; margin-right: 0; flex-direction: row; }
+.window-frame .window-symbol { margin-left: 0; }
+.window-controls .traffic-minimize { order: 0; }
+.window-controls .traffic-maximize { order: 1; }
+.window-controls .traffic-close { order: 2; }
+
+/* Neutral icons in light mode */
+[data-theme="light"] .shortcut .app-icon,
+[data-theme="light"] .launcher-grid .app-icon {
+  background: linear-gradient(145deg, #ffffff, #e1e3e7);
+  color: #535a65; border-color: #c5c9d0;
+}
+[data-theme="light"] .desktop-dock .dock-button,
+[data-theme="light"] .desktop-dock .dock-button.launcher-button {
+  background: #e7e9ed; color: #535a65; border-color: #c5c9d0;
+}
+[data-theme="light"] .desktop-dock .dock-button:hover,
+[data-theme="light"] .desktop-dock .dock-button.active {
+  background: #d5d9df; color: #303842;
+}
+[data-theme="light"] .window-symbol { color: #626a75; }

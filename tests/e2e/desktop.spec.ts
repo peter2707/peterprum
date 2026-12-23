@@ -54,3 +54,17 @@ test("terminal controls and light theme update together", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator(".terminal-container")).toHaveCSS("background-color", "rgb(245, 246, 248)");
 });
+
+test("light mode uses gray icons and right-aligned window controls", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Quick settings" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.getByRole("button", { name: "Close settings" }).click();
+  const bar = page.getByRole("group", { name: "About window controls" });
+  const bounds = await bar.boundingBox();
+  const close = await bar.getByRole("button", { name: "Close About" }).boundingBox();
+  expect(close!.x).toBeGreaterThan(bounds!.x + bounds!.width / 2);
+  await expect(page.locator(".shortcut .app-icon").first()).toHaveCSS("color", "rgb(83, 90, 101)");
+  await expect(page.getByRole("navigation", { name: "Application dock" }).getByRole("button", { name: "Projects" }))
+    .toHaveCSS("color", "rgb(83, 90, 101)");
+});

@@ -153,3 +153,5 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 - Added a dedicated light wallpaper and updated light surfaces.
 - Rebuilt About as a responsive, animated portfolio with scroll sections and a projected 3D sculpture.
 - Moved protected admin pages under a persistent layout and added audience comparisons.
+
+- Moved window controls to the right and made light-mode sidebar and dock icons gray.
