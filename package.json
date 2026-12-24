@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
+    "dev": "node scripts/copy-cesium-assets.mjs && next dev",
+    "build": "node scripts/copy-cesium-assets.mjs && prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "test:virtual": "node --test tests/virtual.test.mjs",
@@ -44,6 +44,7 @@
     "@vercel/blob": "^3.0.1",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "cesium": "^1.148.1",
     "dotenv": "^18.0.10",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.95.0",
@@ -57,6 +58,7 @@
     "recharts": "^3.11.3",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
+    "satellite.js": "^7.2.0",
     "server-only": "^0.0.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"

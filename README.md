@@ -21,6 +21,7 @@ The public site reads published content from PostgreSQL. Development can use cle
 - **Public pages:** about, projects, education, experience, articles and contact pages with shareable detail routes and search metadata.
 - **Virtual terminal and file browser:** a constrained in-browser environment for exploring portfolio content; commands cannot access the host operating system.
 - **Live integrations:** public GitHub activity and a Spotify currently-playing view with a playlist option.
+- **Earth Live:** an interactive 3D globe with optional Cesium World Terrain and OSM buildings, live aircraft positions and propagated station satellite orbits. Open `/earth`.
 - **Content administration:** authenticated editing and publishing for profile, projects, experience, education, skills, certifications, articles, timeline, settings and social links.
 - **Media and messages:** image and document library, public media routes, and an inbox for contact submissions.
 - **Operations:** opt-in analytics, administrator audit history, service metrics, health endpoint, Docker packaging and CI checks.
@@ -98,6 +99,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The local seed refuses production and non-local database hosts, creates labelled development examples, and does not create an administrator account. Without `DATABASE_URL`, development uses sample content in memory.
+
+Earth Live works with a public OpenStreetMap basemap by default. To enable high-resolution terrain and 3D buildings, add a Cesium ion access token as `NEXT_PUBLIC_CESIUM_ION_TOKEN` in `.env`; enable the World Terrain and OSM Buildings assets for that token. Restart the dev server after changing the token. Flight positions come from OpenSky: add `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` for a two-minute refresh, or leave them blank for the rate-limited 15-minute public fallback. Satellite elements come from CelesTrak's station group and are cached for one hour.
 
 Create an administrator locally with `npm run admin:create`. The command prompts for an email and password, then creates an owner account without printing the password. Sign in at `/admin/login`.
 
