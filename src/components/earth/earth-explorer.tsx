@@ -9,7 +9,7 @@ import "./earth.css";
 type Flight = { icao24: string; callsign: string; longitude: number; latitude: number; altitude: number; heading: number; velocity: number };
 type SatelliteData = { name: string; tle1: string; tle2: string };
 
-export default function EarthExplorer({ ionToken }: { ionToken: string }) {
+export default function EarthExplorer() {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<import("cesium").Viewer | null>(null);
   const satellitesFetched = useRef(false);
@@ -30,7 +30,7 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
       if (!container.current) return;
       (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
       const Cesium = await import("cesium");
-      Cesium.Ion.defaultAccessToken = ionToken;
+      Cesium.Ion.defaultAccessToken = "";
       const viewer = new Cesium.Viewer(container.current, {
         animation: false, baseLayerPicker: false, fullscreenButton: false,
         geocoder: false, homeButton: false, infoBox: false, sceneModePicker: false,
@@ -46,19 +46,32 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.depthTestAgainstTerrain = true;
       viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(12, 23, 23500000) });
-      setTerrainReady(Boolean(ionToken));
-      setStatus(ionToken ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
-      try {
-        if (ionToken) {
+      setStatus("GLOBE ONLINE");
+      void (async () => {
+        try {
+          const response = await fetch("/api/earth/config", { cache: "no-store" });
+          if (!response.ok) throw new Error("Earth settings could not be loaded.");
+          const config = await response.json() as { ionToken?: string };
+          const ionToken = config.ionToken ?? "";
+          if (cancelled) return;
+          if (!ionToken) {
+            setStatus("ADD ION TOKEN FOR TERRAIN");
+            return;
+          }
+          Cesium.Ion.defaultAccessToken = ionToken;
           const terrain = Cesium.Terrain.fromWorldTerrain();
           terrain.errorEvent.addEventListener(() => {
             if (!cancelled) setError("World Terrain could not load. Check that this token can access the Cesium World Terrain asset.");
           });
           viewer.scene.setTerrain(terrain);
+          setTerrainReady(true);
+          setStatus("WORLD TERRAIN ACTIVE");
           const buildings = await Cesium.createOsmBuildingsAsync();
           if (!cancelled) viewer.scene.primitives.add(buildings);
+        } catch {
+          if (!cancelled) setError("Terrain or buildings could not load. Check the Cesium token and its asset permissions.");
         }
-      } catch { if (!cancelled) setError("3D buildings did not load. Check the Cesium ion token permissions."); }
+      })();
 
       async function refresh() {
         const [flightResult, satelliteResult] = await Promise.allSettled([
@@ -83,10 +96,12 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
     }
     void init().catch((cause: unknown) => {
       console.error("Earth globe initialization failed", cause);
-      setError("The globe could not initialize. Check browser WebGL support and Cesium asset access, then reload.");
+      const message = cause instanceof Error ? cause.message : "";
+      const safeMessage = message.replace(/(access_token|token)=([^&\s]+)/gi, "$1=REDACTED").slice(0, 100);
+      setError(safeMessage ? `Globe startup error: ${safeMessage}` : "Globe could not initialize. Check browser WebGL support, then reload.");
     });
     return () => { cancelled = true; clearInterval(timer); viewerRef.current?.destroy(); viewerRef.current = null; };
-  }, [ionToken]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
