@@ -130,7 +130,7 @@ export function Desktop() {
   })));
 
   useEffect(() => {
-    setAllowed(desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map((app) => app.id));
+    setAllowed(desktopApps.filter((app) => (app.id === "earth" || settings.visibleApps.includes(app.id)) && (app.id !== "contact" || settings.contactEnabled)).map((app) => app.id));
   }, [settings.visibleApps, settings.contactEnabled, setAllowed]);
 
   useEffect(() => {
@@ -192,7 +192,7 @@ export function Desktop() {
         <DesktopClickEffects surface={surface} />
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
-          {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
+          {desktopApps.filter((app) => (settings.shortcuts.includes(app.id) || app.id === "earth") && (settings.visibleApps.includes(app.id) || app.id === "earth") && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
             <button key={id} className={`shortcut ${active === id ? "selected" : ""}`} aria-pressed={active === id}
               onClick={() => open(id)}>
               <span className={`app-icon ${color}`}><Icon size={24} strokeWidth={1.7} /></span>
@@ -207,7 +207,7 @@ export function Desktop() {
           <button className="dock-button launcher-button" onClick={() => setLauncherOpen(true)}
             aria-label="Open application launcher" title="Applications (Ctrl / ⌘ K)"><Grid2X2 size={21} /></button>
           <span className="dock-divider" />
-          {desktopApps.filter((app) => settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
+          {desktopApps.filter((app) => (settings.visibleApps.includes(app.id) || app.id === "earth") && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (
             <button key={id} className={`dock-button ${color} ${active === id ? "active" : ""} ${windows.some((w) => w.id === id) ? "running" : ""}`}
               onClick={() => handleDock(id)} aria-label={label} title={label}>
               <Icon size={21} strokeWidth={1.8} />

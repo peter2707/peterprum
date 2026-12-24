@@ -1,8 +1,9 @@
-import { Home, FolderCode, BriefcaseBusiness, GraduationCap, Terminal, Files, BookOpenText, Mail, Layers, BadgeCheck, FileText, Activity, History, Music2, GitBranch, ChartNoAxesCombined } from "lucide-react";
+import { Home, FolderCode, BriefcaseBusiness, GraduationCap, Terminal, Files, BookOpenText, Mail, Layers, BadgeCheck, FileText, Activity, History, Music2, GitBranch, ChartNoAxesCombined, Globe2 } from "lucide-react";
 
 export const desktopApps = [
   { id: "about", label: "About", icon: Home, color: "cyan" },
   { id: "projects", label: "Projects", icon: FolderCode, color: "amber" },
+  { id: "earth", label: "Earth Live", icon: Globe2, color: "teal" },
   { id: "experience", label: "Experience", icon: BriefcaseBusiness, color: "violet" },
   { id: "education", label: "Education", icon: GraduationCap, color: "blue" },
   { id: "articles", label: "Articles", icon: BookOpenText, color: "rose" },

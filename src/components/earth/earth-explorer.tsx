@@ -13,14 +13,14 @@ export default function EarthExplorer() {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<import("cesium").Viewer | null>(null);
   const satellitesFetched = useRef(false);
-  const flightRefreshRef = useRef(900);
+  const flightRefreshRef = useRef(180);
   const [status, setStatus] = useState("INITIALIZING GLOBE");
   const [flights, setFlights] = useState<Flight[]>([]);
   const [satellites, setSatellites] = useState<SatelliteData[]>([]);
   const [flightOn, setFlightOn] = useState(true);
   const [orbitOn, setOrbitOn] = useState(true);
   const [terrainReady, setTerrainReady] = useState(false);
-  const [flightRefreshSeconds, setFlightRefreshSeconds] = useState(900);
+  const [flightRefreshSeconds, setFlightRefreshSeconds] = useState(180);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -81,9 +81,10 @@ export default function EarthExplorer() {
         if (cancelled) return;
         if (flightResult.status === "fulfilled") {
           setFlights(flightResult.value.flights ?? []);
-          const seconds = flightResult.value.refreshSeconds ?? 900;
+          const seconds = flightResult.value.refreshSeconds ?? 180;
           flightRefreshRef.current = seconds;
           setFlightRefreshSeconds(seconds);
+          setStatus("FLIGHT DATA LIVE");
         }
         else setStatus("FLIGHT DATA UNAVAILABLE · RETRYING");
         if (satelliteResult.status === "fulfilled" && satelliteResult.value) {

@@ -166,6 +166,11 @@ function TimelineView() {
 
 export function PortfolioApp({ id }: { id: AppId }) {
   const { content } = usePublicContent();
+  if (id === "earth") return <div className="portfolio-view">
+    <AppHeading eyebrow="Live planet explorer" title="Earth Live" description="Explore detailed world terrain, live aircraft and satellite orbits." />
+    <p>Start over Southeast Asia, then zoom out to explore the planet and its live orbital layers.</p>
+    <a className="portfolio-link" href="/earth" target="_blank" rel="noreferrer">Launch Earth Live <ExternalLink size={14} /></a>
+  </div>;
   if (id === "music" || id === "github" || id === "stats") return <div className="portfolio-view"><IntegrationView kind={id} /></div>;
   if (id === "terminal") return <VirtualTerminal />;
   if (id === "files") return <VirtualFiles />;

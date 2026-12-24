@@ -1,4 +1,4 @@
-export const appIds = ["about", "projects", "experience", "education", "articles", "contact", "terminal", "files", "skills", "certifications", "resume", "system", "timeline", "music", "github", "stats"] as const;
+export const appIds = ["about", "projects", "earth", "experience", "education", "articles", "contact", "terminal", "files", "skills", "certifications", "resume", "system", "timeline", "music", "github", "stats"] as const;
 export type Field = {
   key: string; label: string;
   kind: "text" | "long" | "list" | "date" | "url" | "email" | "number" | "boolean" | "status" | "relation" | "multi" | "select";
@@ -72,7 +72,7 @@ export function resourceConfig(key: ResourceKey): Resource { return resources[ke
 
 export const defaultSettings = {
   name: "peterprum", defaultTheme: "dark", wallpaper: "terrain",
-  visibleApps: [...appIds], shortcuts: ["about", "projects", "experience", "education"],
+  visibleApps: [...appIds], shortcuts: ["about", "projects", "earth", "experience", "education"],
   seoTitle: "Peter Prum | peterprum", seoDescription: "An interactive portfolio desktop built with Next.js.",
   contactEnabled: true, analyticsEnabled: false,
 };

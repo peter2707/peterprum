@@ -64,5 +64,10 @@ export const siteSettingsSchema = z.object({
 export function readSiteSettings(value: unknown) {
   const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const parsed = siteSettingsSchema.safeParse({ ...defaultSettings, ...input });
-  return parsed.success ? parsed.data : defaultSettings;
+  if (!parsed.success) return defaultSettings;
+  return {
+    ...parsed.data,
+    visibleApps: [...new Set([...parsed.data.visibleApps, "earth" as const])],
+    shortcuts: [...new Set([...parsed.data.shortcuts, "earth" as const])],
+  };
 }
