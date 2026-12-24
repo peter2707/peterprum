@@ -9,7 +9,7 @@ import "./earth.css";
 type Flight = { icao24: string; callsign: string; longitude: number; latitude: number; altitude: number; heading: number; velocity: number };
 type SatelliteData = { name: string; tle1: string; tle2: string };
 
-export default function EarthExplorer() {
+export default function EarthExplorer({ ionToken }: { ionToken: string }) {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<import("cesium").Viewer | null>(null);
   const satellitesFetched = useRef(false);
@@ -30,13 +30,13 @@ export default function EarthExplorer() {
       if (!container.current) return;
       (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
       const Cesium = await import("cesium");
-      Cesium.Ion.defaultAccessToken = process.env.CESIUM_ION_TOKEN ?? "";
+      Cesium.Ion.defaultAccessToken = ionToken;
       const viewer = new Cesium.Viewer(container.current, {
         animation: false, baseLayerPicker: false, fullscreenButton: false,
         geocoder: false, homeButton: false, infoBox: false, sceneModePicker: false,
         selectionIndicator: false, timeline: false, navigationHelpButton: false,
-        terrain: process.env.CESIUM_ION_TOKEN ? Cesium.Terrain.fromWorldTerrain() : undefined,
-        baseLayer: process.env.CESIUM_ION_TOKEN
+        terrain: ionToken ? Cesium.Terrain.fromWorldTerrain() : undefined,
+        baseLayer: ionToken
           ? Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(2))
           : Cesium.ImageryLayer.fromProviderAsync(Promise.resolve(new Cesium.UrlTemplateImageryProvider({
             url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -49,10 +49,10 @@ export default function EarthExplorer() {
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.depthTestAgainstTerrain = true;
       viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(12, 23, 23500000) });
-      setTerrainReady(Boolean(process.env.CESIUM_ION_TOKEN));
-      setStatus(process.env.CESIUM_ION_TOKEN ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
+      setTerrainReady(Boolean(ionToken));
+      setStatus(ionToken ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
       try {
-        if (process.env.CESIUM_ION_TOKEN) {
+        if (ionToken) {
           const buildings = await Cesium.createOsmBuildingsAsync();
           if (!cancelled) viewer.scene.primitives.add(buildings);
         }
@@ -81,7 +81,7 @@ export default function EarthExplorer() {
     }
     void init().catch(() => setError("The globe failed to start. Refresh the page to try again."));
     return () => { cancelled = true; clearInterval(timer); viewerRef.current?.destroy(); viewerRef.current = null; };
-  }, []);
+  }, [ionToken]);
 
   useEffect(() => {
     let cancelled = false;

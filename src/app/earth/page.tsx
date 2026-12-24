@@ -7,5 +7,6 @@ export const metadata: Metadata = {
 };
 
 export default function EarthPage() {
-  return <EarthExplorer />;
+  const ionToken = process.env.CESIUM_ION_TOKEN ?? process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
+  return <EarthExplorer ionToken={ionToken} />;
 }
