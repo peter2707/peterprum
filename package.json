@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/copy-cesium-assets.mjs && next dev",
-    "build": "node scripts/copy-cesium-assets.mjs && prisma generate && next build",
+    "build": "node scripts/copy-cesium-assets.mjs && prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:virtual": "node --test tests/virtual.test.mjs",
@@ -58,7 +58,7 @@
     "recharts": "^3.11.3",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
-    "satellite.js": "^7.2.0",
+    "satellite.js": "^6.0.2",
     "server-only": "^0.0.1",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"

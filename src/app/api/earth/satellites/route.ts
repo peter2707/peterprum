@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 
-export const revalidate = 3600;
-
 export async function GET() {
   try {
     const response = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle", {
