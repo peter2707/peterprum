@@ -16,6 +16,9 @@ const csp = [
   "frame-ancestors 'self'",
   ...(development ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
+const earthCsp = csp.includes("'unsafe-eval'")
+  ? csp
+  : csp.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' 'unsafe-eval'");
 
 const nextConfig: NextConfig = {
   async headers() {
@@ -29,6 +32,7 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/:path*", headers },
+      { source: "/earth", headers: [{ key: "Content-Security-Policy", value: earthCsp }] },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
