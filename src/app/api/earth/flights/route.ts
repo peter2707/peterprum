@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const REFRESH_SECONDS = 180;
+const REFRESH_SECONDS = 120;
 
 export async function GET() {
   try {

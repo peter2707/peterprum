@@ -13,19 +13,20 @@ export default function EarthExplorer() {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<import("cesium").Viewer | null>(null);
   const satellitesFetched = useRef(false);
-  const flightRefreshRef = useRef(180);
+  const flightRefreshRef = useRef(120);
   const [status, setStatus] = useState("INITIALIZING GLOBE");
   const [flights, setFlights] = useState<Flight[]>([]);
   const [satellites, setSatellites] = useState<SatelliteData[]>([]);
   const [flightOn, setFlightOn] = useState(true);
   const [orbitOn, setOrbitOn] = useState(true);
   const [terrainReady, setTerrainReady] = useState(false);
-  const [flightRefreshSeconds, setFlightRefreshSeconds] = useState(180);
+  const [flightRefreshSeconds, setFlightRefreshSeconds] = useState(120);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setInterval>;
+    let removeVisibilityListener = () => {};
     async function init() {
       if (!container.current) return;
       (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
@@ -74,6 +75,7 @@ export default function EarthExplorer() {
       })();
 
       async function refresh() {
+        if (document.hidden) return;
         const [flightResult, satelliteResult] = await Promise.allSettled([
           fetch("/api/earth/flights", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()),
           satellitesFetched.current ? Promise.resolve(null) : fetch("/api/earth/satellites").then(r => r.ok ? r.json() : Promise.reject()),
@@ -81,7 +83,7 @@ export default function EarthExplorer() {
         if (cancelled) return;
         if (flightResult.status === "fulfilled") {
           setFlights(flightResult.value.flights ?? []);
-          const seconds = flightResult.value.refreshSeconds ?? 180;
+          const seconds = flightResult.value.refreshSeconds ?? 120;
           flightRefreshRef.current = seconds;
           setFlightRefreshSeconds(seconds);
           setStatus("FLIGHT DATA LIVE");
@@ -93,7 +95,16 @@ export default function EarthExplorer() {
         }
       }
       await refresh();
-      timer = setInterval(refresh, flightRefreshRef.current * 1000);
+      function onVisibilityChange() {
+        clearInterval(timer);
+        if (!document.hidden) {
+          void refresh();
+          timer = setInterval(refresh, flightRefreshRef.current * 1000);
+        }
+      }
+      if (!document.hidden) timer = setInterval(refresh, flightRefreshRef.current * 1000);
+      document.addEventListener("visibilitychange", onVisibilityChange);
+      removeVisibilityListener = () => document.removeEventListener("visibilitychange", onVisibilityChange);
     }
     void init().catch((cause: unknown) => {
       console.error("Earth globe initialization failed", cause);
@@ -101,7 +112,13 @@ export default function EarthExplorer() {
       const safeMessage = message.replace(/(access_token|token)=([^&\s]+)/gi, "$1=REDACTED").slice(0, 100);
       setError(safeMessage ? `Globe startup error: ${safeMessage}` : "Globe could not initialize. Check browser WebGL support, then reload.");
     });
-    return () => { cancelled = true; clearInterval(timer); viewerRef.current?.destroy(); viewerRef.current = null; };
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      removeVisibilityListener();
+      viewerRef.current?.destroy();
+      viewerRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
