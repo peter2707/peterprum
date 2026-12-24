@@ -35,13 +35,10 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
         animation: false, baseLayerPicker: false, fullscreenButton: false,
         geocoder: false, homeButton: false, infoBox: false, sceneModePicker: false,
         selectionIndicator: false, timeline: false, navigationHelpButton: false,
-        terrain: ionToken ? Cesium.Terrain.fromWorldTerrain() : undefined,
-        baseLayer: ionToken
-          ? Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(2))
-          : Cesium.ImageryLayer.fromProviderAsync(Promise.resolve(new Cesium.UrlTemplateImageryProvider({
-            url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-            credit: "© OpenStreetMap contributors", maximumLevel: 19,
-          }))),
+        baseLayer: Cesium.ImageryLayer.fromProviderAsync(Promise.resolve(new Cesium.UrlTemplateImageryProvider({
+          url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          credit: "© OpenStreetMap contributors", maximumLevel: 19,
+        }))),
       });
       if (cancelled) { viewer.destroy(); return; }
       viewerRef.current = viewer;
@@ -53,6 +50,11 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
       setStatus(ionToken ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
       try {
         if (ionToken) {
+          const terrain = Cesium.Terrain.fromWorldTerrain();
+          terrain.errorEvent.addEventListener(() => {
+            if (!cancelled) setError("World Terrain could not load. Check that this token can access the Cesium World Terrain asset.");
+          });
+          viewer.scene.setTerrain(terrain);
           const buildings = await Cesium.createOsmBuildingsAsync();
           if (!cancelled) viewer.scene.primitives.add(buildings);
         }
@@ -79,7 +81,10 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
       await refresh();
       timer = setInterval(refresh, flightRefreshRef.current * 1000);
     }
-    void init().catch(() => setError("The globe failed to start. Refresh the page to try again."));
+    void init().catch((cause: unknown) => {
+      console.error("Earth globe initialization failed", cause);
+      setError("The globe could not initialize. Check browser WebGL support and Cesium asset access, then reload.");
+    });
     return () => { cancelled = true; clearInterval(timer); viewerRef.current?.destroy(); viewerRef.current = null; };
   }, [ionToken]);
 
@@ -125,7 +130,7 @@ export default function EarthExplorer({ ionToken }: { ionToken: string }) {
   return <main className="earth-page">
     <div ref={container} className="earth-globe" aria-label="Interactive three-dimensional globe" />
     <header className="earth-topbar">
-      <Link href="/projects" className="earth-back"><ArrowLeft size={15} /> PORTFOLIO</Link>
+      <Link href="/" className="earth-back"><ArrowLeft size={15} /> PORTFOLIO</Link>
       <div className="earth-brand"><span className="earth-brand-icon"><Orbit size={17} /></span><span>EARTH<span className="earth-brand-light"> / LIVE</span></span></div>
       <div className="earth-live"><i /> LIVE DATA <span>·</span> {status}</div>
     </header>
