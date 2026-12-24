@@ -30,13 +30,13 @@ export default function EarthExplorer() {
       if (!container.current) return;
       (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
       const Cesium = await import("cesium");
-      Cesium.Ion.defaultAccessToken = process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
+      Cesium.Ion.defaultAccessToken = process.env.CESIUM_ION_TOKEN ?? "";
       const viewer = new Cesium.Viewer(container.current, {
         animation: false, baseLayerPicker: false, fullscreenButton: false,
         geocoder: false, homeButton: false, infoBox: false, sceneModePicker: false,
         selectionIndicator: false, timeline: false, navigationHelpButton: false,
-        terrain: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ? Cesium.Terrain.fromWorldTerrain() : undefined,
-        baseLayer: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN
+        terrain: process.env.CESIUM_ION_TOKEN ? Cesium.Terrain.fromWorldTerrain() : undefined,
+        baseLayer: process.env.CESIUM_ION_TOKEN
           ? Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(2))
           : Cesium.ImageryLayer.fromProviderAsync(Promise.resolve(new Cesium.UrlTemplateImageryProvider({
             url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -49,10 +49,10 @@ export default function EarthExplorer() {
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.depthTestAgainstTerrain = true;
       viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(12, 23, 23500000) });
-      setTerrainReady(Boolean(process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN));
-      setStatus(process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
+      setTerrainReady(Boolean(process.env.CESIUM_ION_TOKEN));
+      setStatus(process.env.CESIUM_ION_TOKEN ? "WORLD TERRAIN ACTIVE" : "ADD ION TOKEN FOR TERRAIN");
       try {
-        if (process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN) {
+        if (process.env.CESIUM_ION_TOKEN) {
           const buildings = await Cesium.createOsmBuildingsAsync();
           if (!cancelled) viewer.scene.primitives.add(buildings);
         }
@@ -132,7 +132,7 @@ export default function EarthExplorer() {
     <aside className="earth-title"><div className="earth-kicker"><span /> PLANETARY OBSERVATORY</div><h1>The world,<br/><em>in motion.</em></h1><p>From mountain ranges to flight paths<br/>and the orbital layer above.</p></aside>
     <section className="earth-controls" aria-label="Globe layers">
       <div className="earth-panel-head"><span>LAYERS</span><Crosshair size={14} /></div>
-      <button className={terrainReady ? "earth-layer is-on" : "earth-layer"} onClick={() => setError(terrainReady ? "Terrain is enabled." : "Set NEXT_PUBLIC_CESIUM_ION_TOKEN to load high-resolution terrain and 3D buildings.")}><span className="earth-layer-icon"><LocateFixed size={16}/></span><span><b>Terrain + buildings</b><small>{terrainReady ? "CESIUM WORLD TERRAIN" : "TOKEN NEEDED"}</small></span><i className="earth-switch" /></button>
+      <button className={terrainReady ? "earth-layer is-on" : "earth-layer"} onClick={() => setError(terrainReady ? "Terrain is enabled." : "Set CESIUM_ION_TOKEN to load high-resolution terrain and 3D buildings.")}><span className="earth-layer-icon"><LocateFixed size={16}/></span><span><b>Terrain + buildings</b><small>{terrainReady ? "CESIUM WORLD TERRAIN" : "TOKEN NEEDED"}</small></span><i className="earth-switch" /></button>
       <button className={flightOn ? "earth-layer is-on" : "earth-layer"} onClick={() => setFlightOn(!flightOn)}><span className="earth-layer-icon"><Plane size={16}/></span><span><b>Aircraft</b><small>{flights.length ? `${flights.length.toLocaleString()} TRACKED` : "OPEN SKY NETWORK"}</small></span><i className="earth-switch" /></button>
       <button className={orbitOn ? "earth-layer is-on" : "earth-layer"} onClick={() => setOrbitOn(!orbitOn)}><span className="earth-layer-icon"><Satellite size={16}/></span><span><b>Satellites</b><small>{satellites.length ? `${satellites.length} IN ORBIT` : "CELESTRAK · STATIONS"}</small></span><i className="earth-switch" /></button>
       <div className="earth-panel-foot"><Radio size={13} /> FLIGHT REFRESH · {flightRefreshSeconds >= 60 ? `${Math.round(flightRefreshSeconds / 60)} MIN` : `${flightRefreshSeconds} SEC`}</div>
