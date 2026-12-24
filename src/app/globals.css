@@ -1504,10 +1504,11 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
     cursor: url("/cursors/desktop-pointer.svg") 4 2, pointer;
   }
   :root[data-custom-cursor="true"] .desktop :is(input, textarea, [contenteditable="true"], .terminal-container) { cursor: text; }
+  :root[data-custom-cursor="true"] .desktop .managed-window .window-body { cursor: url("/cursors/desktop-pointer.svg") 4 2, default; }
   :root[data-custom-cursor="true"] .desktop .window-drag-handle { cursor: move; }
 }
 .wallpaper-ripple {
-  position: absolute; width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
-  z-index: 1; background: repeating-radial-gradient(circle, transparent 0 15px, #8de9e500 16px, #8de9e59c 17px, transparent 19px 27px);
-  mask-image: radial-gradient(circle, transparent 5%, black 30%, transparent 71%);
+  position: absolute; width: 260px; height: 260px; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none;
+  z-index: 1; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  background: repeating-radial-gradient(circle, transparent 0 22px, color-mix(in srgb, var(--accent) 40%, transparent) 23px 24px, transparent 25px 38px);
 }
