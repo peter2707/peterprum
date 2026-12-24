@@ -45,7 +45,7 @@ export default function EarthExplorer() {
       viewer.scene.globe.enableLighting = true;
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.depthTestAgainstTerrain = true;
-      viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(12, 23, 23500000) });
+      viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(108, 12, 14500000) });
       setStatus("GLOBE ONLINE");
       void (async () => {
         try {
@@ -140,7 +140,7 @@ export default function EarthExplorer() {
     const camera = viewerRef.current?.camera;
     if (camera) camera.zoomIn(camera.positionCartographic.height * (1 - multiplier));
   }
-  function home() { void import("cesium").then(C => viewerRef.current?.camera.flyTo({ destination: C.Cartesian3.fromDegrees(12, 23, 23500000), duration: 1.4 })); }
+  function home() { void import("cesium").then(C => viewerRef.current?.camera.flyTo({ destination: C.Cartesian3.fromDegrees(108, 12, 14500000), duration: 1.4 })); }
 
   return <main className="earth-page">
     <div ref={container} className="earth-globe" aria-label="Interactive three-dimensional globe" />
