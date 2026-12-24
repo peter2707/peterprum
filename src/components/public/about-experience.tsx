@@ -37,7 +37,7 @@ export async function AboutExperience() {
       {projects.length ? <div className="about-grid">{projects.map(p =>
         <Link key={p.slug} className="about-card" href={"/projects/" + p.slug}>
           {(p.images?.[0]?.src || p.screenshot) && <Image className="about-project-cover" src={p.images?.[0]?.src || p.screenshot} alt="" width={960} height={640} unoptimized />}
-          <small>{p.status}{p.images?.[0]?.alt.startsWith("Application screenshot") ? " · Application screenshot" : ""}</small><h3>{p.title} <ArrowUpRight size={19} /></h3><p>{markdownText(p.description)}</p>
+          <h3>{p.title} <ArrowUpRight size={19} /></h3><p>{markdownText(p.description)}</p>
           <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div>
         </Link>)}</div> : <p>No projects have been published yet.</p>}
     </section>

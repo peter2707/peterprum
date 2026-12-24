@@ -39,3 +39,8 @@
 - [x] Remove custom cursor, window animations and reactive wallpaper at the owner’s request.
 - [x] Add System Monitor and hidden Easter eggs.
 - [x] Add four procedural RGB wallpapers and previews.
+
+## Portfolio presentation cleanup
+
+- [x] Keep the custom arrow cursor and desktop click ripple without the hover glow.
+- [x] Remove completion and screenshot captions from project cards.

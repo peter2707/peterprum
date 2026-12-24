@@ -23,6 +23,7 @@ Apply the migration before running the new version against a database. Configure
 
 ## Desktop enhancements
 
+The desktop uses a custom arrow pointer on desktop screens. Clicking an empty area creates a ripple. The ripple respects the browser reduced-motion preference.
 
 Choose RGB in Appearance to preview Quantum field, Chromatic ocean, Neon city and Fractal universe alongside the earlier designs. Lighting speed and brightness are adjustable. Preview images are in the docs directory.
 

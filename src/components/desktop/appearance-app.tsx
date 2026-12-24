@@ -80,6 +80,9 @@ export function AppearanceApp() {
     <label className="appearance-row"><span>Animated lighting</span><input type="checkbox" checked={value.lighting} onChange={e => update({ ...value, lighting: e.target.checked })} /></label>
     <label className="appearance-row"><span>Cycle duration · {value.speed}s</span><input type="range" min="6" max="30" value={value.speed} onChange={e => update({ ...value, speed: Number(e.target.value) })} /></label>
     <label className="appearance-row"><span>Brightness · {value.brightness}%</span><input type="range" min="20" max="100" value={value.brightness} onChange={e => update({ ...value, brightness: Number(e.target.value) })} /></label>
+    <h2>Pointer</h2>
+    <label className="appearance-row"><span>Custom arrow pointer</span><input type="checkbox" checked={value.cursor}
+      onChange={e => update({ ...value, cursor: e.target.checked })} /></label>
     <button className="portfolio-back" onClick={() => update(defaults)}>Restore defaults</button>
   </div>;
 }

@@ -13,6 +13,7 @@ import { desktopApps } from "./apps";
 import { useWindowStore, type WindowId } from "./window-store";
 import { RgbWallpaper } from "./rgb-wallpaper";
 import { EasterEggs, SurpriseNotice } from "./easter-eggs";
+import { DesktopClickEffects } from "./desktop-click-effects";
 import { DesktopWindowView } from "./window-view";
 import { ApplicationLauncher } from "./launcher";
 import { usePublicContent } from "../virtual/content-context";
@@ -188,6 +189,7 @@ export function Desktop() {
             y: Math.max(0, Math.min(event.clientY - bounds.top, bounds.height - 110)) });
         }}>
         <RgbWallpaper />
+        <DesktopClickEffects surface={surface} />
         <aside className="shortcut-column" aria-label="Desktop shortcuts">
           <span className="section-label">Applications</span>
           {desktopApps.filter((app) => settings.shortcuts.includes(app.id) && settings.visibleApps.includes(app.id) && (app.id !== "contact" || settings.contactEnabled)).map(({ id, label, icon: Icon, color }) => (

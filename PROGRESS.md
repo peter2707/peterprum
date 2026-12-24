@@ -223,3 +223,8 @@ Assigned https://peterprum.vercel.app and set it as the canonical production URL
 
 - Removed the custom cursor, window animations and reactive wallpaper controls and implementation.
 - Retained System Monitor, Easter eggs and all RGB wallpapers.
+
+## Pointer and project cards
+
+- Restored a custom arrow pointer and click ripple without the pointer glow or hand cursor.
+- Removed the status and screenshot caption line from project cards while keeping the thumbnail images.

@@ -1496,3 +1496,18 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .monitor-chart-heading, .monitor-chart-heading strong { display: flex; align-items: center; gap: 8px; }
 .monitor-chart-heading { justify-content: space-between; }
 .monitor-chart svg { width: 100%; max-height: 160px; color: #79b9ad; }
+
+/* Custom desktop arrow and click ripple */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-custom-cursor="true"] .desktop { cursor: url("/cursors/desktop-pointer.svg") 4 2, default; }
+  :root[data-custom-cursor="true"] .desktop :is(button, a, select, [role="button"]) {
+    cursor: url("/cursors/desktop-pointer.svg") 4 2, pointer;
+  }
+  :root[data-custom-cursor="true"] .desktop :is(input, textarea, [contenteditable="true"], .terminal-container) { cursor: text; }
+  :root[data-custom-cursor="true"] .desktop .window-drag-handle { cursor: move; }
+}
+.wallpaper-ripple {
+  position: absolute; width: 340px; height: 340px; border-radius: 50%; pointer-events: none;
+  z-index: 1; background: repeating-radial-gradient(circle, transparent 0 15px, #8de9e500 16px, #8de9e59c 17px, transparent 19px 27px);
+  mask-image: radial-gradient(circle, transparent 5%, black 30%, transparent 71%);
+}
