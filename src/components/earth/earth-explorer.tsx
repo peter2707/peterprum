@@ -235,7 +235,7 @@ export default function EarthExplorer() {
       if (cancelled) return;
       const group = viewer.entities;
       for (const entity of [...group.values]) {
-        if (typeof entity.id === "string" && (entity.id.startsWith("flight:") || entity.id.startsWith("actual-track:") || entity.id.startsWith("route:") || entity.id === "flight-planned-route")) group.remove(entity);
+        if (typeof entity.id === "string" && (entity.id.startsWith("flight:") || entity.id.startsWith("actual-track:") || entity.id.startsWith("route:") || entity.id === "flight-planned-route" || entity.id === "estimated-origin-connector")) group.remove(entity);
       }
       if (flightOn) for (const flight of flights) {
         const track = flight.icao24 === selectedFlight?.icao24 ? selectedTrack : [];
@@ -247,6 +247,18 @@ export default function EarthExplorer() {
       }
       const origin = selectedRoute?.origin;
       const destination = selectedRoute?.destination;
+      if (selectedFlight && origin && selectedTrack.length > 1 && typeof origin.latitude === "number" && typeof origin.longitude === "number") {
+        const firstObserved = selectedTrack[0];
+        const geodesic = new Cesium.EllipsoidGeodesic(Cesium.Cartographic.fromDegrees(origin.longitude, origin.latitude), Cesium.Cartographic.fromDegrees(firstObserved.longitude, firstObserved.latitude));
+        if (geodesic.surfaceDistance > 1000) {
+          const connector: import("cesium").Cartesian3[] = [];
+          for (let step = 0; step <= 32; step++) {
+            const point = geodesic.interpolateUsingFraction(step / 32);
+            connector.push(Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, 18000));
+          }
+          group.add({ id: "estimated-origin-connector", polyline: { positions: connector, width: 3, material: Cesium.Color.fromCssColorString("#f5c776").withAlpha(.95), arcType: Cesium.ArcType.GEODESIC } });
+        }
+      }
       if (selectedFlight && origin && destination && typeof origin.latitude === "number" && typeof origin.longitude === "number" && typeof destination.latitude === "number" && typeof destination.longitude === "number") {
         const routeAirports = selectedRoute.airports.length ? selectedRoute.airports : [origin, destination];
         const routeIndex = routeAirports.reduce((closestIndex, airport, index) => {
@@ -356,8 +368,8 @@ export default function EarthExplorer() {
         <div><dt>HEADING</dt><dd>{Math.round(selectedFlight.heading)}°</dd></div>
       </dl>
       {selectedRoute?.origin && selectedRoute.destination && <div className="earth-flight-route-labels"><div><small>FROM</small><span title={airportLabel(selectedRoute.origin)}>{airportLabel(selectedRoute.origin)}</span></div><i /><div><small>TO</small><span title={airportLabel(selectedRoute.destination)}>{airportLabel(selectedRoute.destination)}</span></div></div>}
-      <div className="earth-track-legend"><span><i className="earth-track-solid" /> ACTUAL TRACK</span><span><i className="earth-track-dashed" /> PLANNED ROUTE · CALLSIGN ESTIMATE</span></div>
-      <p>{trackLoading ? "Loading observed flight history… " : selectedTrack.length > 1 ? `${selectedTrack.length.toLocaleString()} observed positions · ` : "Waiting for observed positions · "}Gold follows the ADS-B trace from the earliest available point today through the live position. If the flight began before today, the feed may not include its origin. The dotted line follows its callsign route estimate.</p>
+      <div className="earth-track-legend"><span><i className="earth-track-solid" /> GOLD · OBSERVED + ORIGIN CONNECTOR</span><span><i className="earth-track-dashed" /> TEAL · CALLSIGN ROUTE ESTIMATE</span></div>
+      <p>{trackLoading ? "Loading observed flight history… " : selectedTrack.length > 1 ? `${selectedTrack.length.toLocaleString()} observed positions · ` : "Waiting for observed positions · "}Gold follows recorded ADS-B positions; if the trace starts after departure, a same-style estimated connector links the reported origin to the first observed point. The teal line is the callsign route estimate.</p>
     </aside>}
     <div className="earth-zoom"><button aria-label="Zoom in" onClick={() => zoom(0.25)}><ZoomIn size={17}/></button><button aria-label="Zoom out" onClick={() => zoom(-0.25)}><ZoomOut size={17}/></button><span/><button aria-label="Reset view" onClick={home}><LocateFixed size={16}/></button></div>
     <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: ADSB.LOL · VRS · ADSBDB · CELESTRAK</span></footer>
