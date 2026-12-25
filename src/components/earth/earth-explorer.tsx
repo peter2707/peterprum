@@ -6,16 +6,29 @@ import Link from "next/link";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./earth.css";
 
-type Flight = { icao24: string; callsign: string; longitude: number; latitude: number; altitude: number; heading: number; velocity: number };
+type Flight = { icao24: string; callsign: string; registration: string; aircraftType: string; category: string; longitude: number; latitude: number; altitude: number; heading: number; velocity: number };
 type SatelliteData = { name: string; tle1: string; tle2: string };
+const aircraftSize = (category: string) => ({ A1: "Light", A2: "Small", A3: "Large", A4: "Large · high vortex", A5: "Heavy", A6: "High performance", A7: "Rotorcraft" } as Record<string, string>)[category] ?? (category || "Unavailable");
+const svgIcon = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+const planeIcon = (category: string) => {
+  const body = category === "A7"
+    ? '<path d="M12 8v8l-7 3v2l7-2v3l-2 2v1l2-.6 2 .6v-1l-2-2v-3l7 2v-2l-7-3V8l1-3-1-2-1 2z"/><path d="M3 6h18M12 6v3" fill="none" stroke="#101820" stroke-width="1.5" stroke-linecap="round"/>'
+    : '<path d="M12 2 14 10l8 5v2l-8-2v5l3 2v1l-5-1-5 1v-1l3-2v-5l-8 2v-2l8-5z"/>';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#09131b" fill-opacity=".92" stroke="#73e1c2" stroke-width="1.2"/><g fill="#8af0d2" stroke="#09131b" stroke-width=".45" stroke-linejoin="round">${body}</g></svg>`;
+  return svgIcon(svg);
+};
+const satelliteIcon = svgIcon('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#16130d" fill-opacity=".94" stroke="#f5c776" stroke-width="1.2"/><g fill="#ffdda0" stroke="#211a0d" stroke-width=".8" stroke-linejoin="round"><path d="m9 9 6 6-3 3-6-6z"/><path d="m7 10-4-4 3-3 4 4zm7 7 4 4 3-3-4-4z"/><path d="m14 4 2-2 6 6-2 2zm-4 16-2 2-2-2 2-2z"/><path d="m11 8 5-5 5 5-5 5z"/></g></svg>');
 
 export default function EarthExplorer() {
   const container = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<import("cesium").Viewer | null>(null);
   const satellitesFetched = useRef(false);
+  const flightIndexRef = useRef(new Map<string, Flight>());
+  const flightTracksRef = useRef(new Map<string, Array<[number, number, number]>>());
   const flightRefreshRef = useRef(120);
   const [status, setStatus] = useState("INITIALIZING GLOBE");
   const [flights, setFlights] = useState<Flight[]>([]);
+  const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null);
   const [satellites, setSatellites] = useState<SatelliteData[]>([]);
   const [flightOn, setFlightOn] = useState(true);
   const [orbitOn, setOrbitOn] = useState(true);
@@ -43,6 +56,11 @@ export default function EarthExplorer() {
       });
       if (cancelled) { viewer.destroy(); return; }
       viewerRef.current = viewer;
+      viewer.screenSpaceEventHandler.setInputAction((event: { position: import("cesium").Cartesian2 }) => {
+        const picked = viewer.scene.pick(event.position) as { id?: { id?: unknown } } | undefined;
+        const id = picked?.id?.id;
+        setSelectedFlight(typeof id === "string" && id.startsWith("flight:") ? flightIndexRef.current.get(id.slice(7)) ?? null : null);
+      }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       viewer.scene.globe.enableLighting = true;
       viewer.scene.globe.showGroundAtmosphere = true;
       viewer.scene.globe.depthTestAgainstTerrain = true;
@@ -76,13 +94,30 @@ export default function EarthExplorer() {
 
       async function refresh() {
         if (document.hidden) return;
+        const viewCenter = viewer.camera.positionCartographic;
+        const latitude = Cesium.Math.toDegrees(viewCenter.latitude).toFixed(1);
+        const longitude = Cesium.Math.toDegrees(viewCenter.longitude).toFixed(1);
         const [flightResult, satelliteResult] = await Promise.allSettled([
-          fetch("/api/earth/flights", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()),
+          fetch(`/api/earth/flights?lat=${latitude}&lon=${longitude}`, { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()),
           satellitesFetched.current ? Promise.resolve(null) : fetch("/api/earth/satellites").then(r => r.ok ? r.json() : Promise.reject()),
         ]);
         if (cancelled) return;
         if (flightResult.status === "fulfilled") {
-          setFlights(flightResult.value.flights ?? []);
+          const nextFlights = (flightResult.value.flights ?? []) as Flight[];
+          flightIndexRef.current = new Map(nextFlights.map((flight) => [flight.icao24, flight]));
+          const activeIds = new Set(nextFlights.map((flight) => flight.icao24));
+          for (const id of flightTracksRef.current.keys()) if (!activeIds.has(id)) flightTracksRef.current.delete(id);
+          for (const flight of nextFlights) {
+            const track = flightTracksRef.current.get(flight.icao24) ?? [];
+            const previous = track[track.length - 1];
+            if (!previous || Math.abs(previous[0] - flight.longitude) > .002 || Math.abs(previous[1] - flight.latitude) > .002) {
+              track.push([flight.longitude, flight.latitude, Math.max(0, flight.altitude)]);
+              if (track.length > 80) track.shift();
+              flightTracksRef.current.set(flight.icao24, track);
+            }
+          }
+          setFlights(nextFlights);
+          setSelectedFlight((selected) => selected ? flightIndexRef.current.get(selected.icao24) ?? null : null);
           const seconds = flightResult.value.refreshSeconds ?? 120;
           flightRefreshRef.current = seconds;
           setFlightRefreshSeconds(seconds);
@@ -131,9 +166,12 @@ export default function EarthExplorer() {
       const group = viewer.entities;
       group.removeAll();
       if (flightOn) for (const flight of flights) {
-        group.add({ position: Cesium.Cartesian3.fromDegrees(flight.longitude, flight.latitude, Math.max(0, flight.altitude)), point: { pixelSize: 4, color: Cesium.Color.fromCssColorString("#73e1c2"), outlineColor: Cesium.Color.fromCssColorString("#0a1820"), outlineWidth: 1 },
+        const track = flightTracksRef.current.get(flight.icao24) ?? [];
+        if (track.length > 1) group.add({ id: `trail:${flight.icao24}`, polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(track.flat()), width: 1.5, material: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.5), arcType: Cesium.ArcType.GEODESIC } });
+        const iconSize = ({ A1: 14, A2: 16, A3: 18, A4: 20, A5: 23, A6: 18, A7: 17 } as Record<string, number>)[flight.category] ?? 17;
+        group.add({ id: `flight:${flight.icao24}`, position: Cesium.Cartesian3.fromDegrees(flight.longitude, flight.latitude, Math.max(0, flight.altitude)), billboard: { image: planeIcon(flight.category), width: iconSize, height: iconSize, rotation: -Cesium.Math.toRadians(flight.heading), alignedAxis: Cesium.Cartesian3.ZERO, verticalOrigin: Cesium.VerticalOrigin.CENTER },
           label: flight.callsign ? { text: flight.callsign, font: "11px monospace", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(7, -6), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3500000) } : undefined,
-          description: `${flight.callsign || flight.icao24}<br/>${Math.round(flight.altitude).toLocaleString()} m · ${Math.round(flight.velocity * 3.6)} km/h` });
+          description: `${flight.callsign || flight.icao24}<br/>${flight.aircraftType || "Aircraft type unknown"} · ${flight.registration || flight.icao24}<br/>${Math.round(flight.altitude).toLocaleString()} m · ${Math.round(flight.velocity * 3.6)} km/h` });
       }
       if (orbitOn && satellites.length) {
         const satellite = await import("satellite.js");
@@ -144,7 +182,7 @@ export default function EarthExplorer() {
             const position = satellite.propagate(satrec, now)?.position;
             if (!position || typeof position === "boolean") continue;
             const geo = satellite.eciToGeodetic(position, satellite.gstime(now));
-            group.add({ position: Cesium.Cartesian3.fromRadians(geo.longitude, geo.latitude, geo.height * 1000), point: { pixelSize: 5, color: Cesium.Color.fromCssColorString("#f5c776"), outlineColor: Cesium.Color.BLACK, outlineWidth: 1 }, label: { text: item.name, font: "11px monospace", fillColor: Cesium.Color.fromCssColorString("#ffe2a6"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -7), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 15000000) } });
+            group.add({ position: Cesium.Cartesian3.fromRadians(geo.longitude, geo.latitude, geo.height * 1000), billboard: { image: satelliteIcon, width: 18, height: 18, verticalOrigin: Cesium.VerticalOrigin.CENTER }, label: { text: item.name, font: "11px monospace", fillColor: Cesium.Color.fromCssColorString("#ffe2a6"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -7), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 15000000) } });
           } catch { /* Skip malformed orbital elements. */ }
         }
       }
@@ -160,7 +198,7 @@ export default function EarthExplorer() {
   }
   function home() { void import("cesium").then(C => viewerRef.current?.camera.flyTo({ destination: C.Cartesian3.fromDegrees(108, 12, 14500000), duration: 1.4 })); }
 
-  return <main className="earth-page">
+  return <main className={`earth-page${selectedFlight ? " has-flight-detail" : ""}`}>
     <div ref={container} className="earth-globe" aria-label="Interactive three-dimensional globe" />
     <header className="earth-topbar">
       <Link href="/" className="earth-back"><ArrowLeft size={15} /> PORTFOLIO</Link>
@@ -175,8 +213,22 @@ export default function EarthExplorer() {
       <button className={orbitOn ? "earth-layer is-on" : "earth-layer"} onClick={() => setOrbitOn(!orbitOn)}><span className="earth-layer-icon"><Satellite size={16}/></span><span><b>Satellites</b><small>{satellites.length ? `${satellites.length} IN ORBIT` : "CELESTRAK · STATIONS"}</small></span><i className="earth-switch" /></button>
       <div className="earth-panel-foot"><Radio size={13} /> FLIGHT REFRESH · {flightRefreshSeconds >= 60 ? `${Math.round(flightRefreshSeconds / 60)} MIN` : `${flightRefreshSeconds} SEC`}</div>
     </section>
+    {selectedFlight && <aside className="earth-flight-card" aria-label="Selected aircraft details">
+      <button className="earth-flight-close" aria-label="Close aircraft details" onClick={() => setSelectedFlight(null)}>×</button>
+      <span className="earth-flight-kicker">LIVE AIRCRAFT</span>
+      <h2>{selectedFlight.callsign || selectedFlight.icao24}</h2>
+      <dl>
+        <div><dt>TYPE</dt><dd>{selectedFlight.aircraftType || "Unknown"}</dd></div>
+        <div><dt>REGISTRATION</dt><dd>{selectedFlight.registration || "Unavailable"}</dd></div>
+        <div><dt>SIZE CLASS</dt><dd>{aircraftSize(selectedFlight.category)}</dd></div>
+        <div><dt>ALTITUDE</dt><dd>{Math.round(selectedFlight.altitude).toLocaleString()} m</dd></div>
+        <div><dt>GROUND SPEED</dt><dd>{Math.round(selectedFlight.velocity * 3.6)} km/h</dd></div>
+        <div><dt>HEADING</dt><dd>{Math.round(selectedFlight.heading)}°</dd></div>
+      </dl>
+      <p>Trail shows positions recorded during this visit.</p>
+    </aside>}
     <div className="earth-zoom"><button aria-label="Zoom in" onClick={() => zoom(0.25)}><ZoomIn size={17}/></button><button aria-label="Zoom out" onClick={() => zoom(-0.25)}><ZoomOut size={17}/></button><span/><button aria-label="Reset view" onClick={home}><LocateFixed size={16}/></button></div>
-    <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: OPENSKY · CELESTRAK</span></footer>
+    <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: ADSB.LOL · CELESTRAK</span></footer>
     {error && <button className="earth-toast" onClick={() => setError("")}>{error} <span>×</span></button>}
     <div className="earth-vignette" aria-hidden="true" />
   </main>;
