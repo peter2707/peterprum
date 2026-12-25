@@ -201,22 +201,34 @@ export default function EarthExplorer() {
       const destination = selectedRoute?.destination;
       if (selectedFlight && origin && destination && typeof origin.latitude === "number" && typeof origin.longitude === "number" && typeof destination.latitude === "number" && typeof destination.longitude === "number") {
         const routeAirports = selectedRoute.airports.length ? selectedRoute.airports : [origin, destination];
+        const routeIndex = routeAirports.reduce((closestIndex, airport, index) => {
+          if (typeof airport.latitude !== "number" || typeof airport.longitude !== "number") return closestIndex;
+          const current = Cesium.Cartesian3.fromDegrees(selectedFlight.longitude, selectedFlight.latitude);
+          const candidate = Cesium.Cartesian3.fromDegrees(airport.longitude, airport.latitude);
+          const closest = routeAirports[closestIndex];
+          if (typeof closest?.latitude !== "number" || typeof closest.longitude !== "number") return index;
+          return Cesium.Cartesian3.distance(current, candidate) < Cesium.Cartesian3.distance(current, Cesium.Cartesian3.fromDegrees(closest.longitude, closest.latitude)) ? index : closestIndex;
+        }, 0);
+        const upcomingAirports = routeAirports.slice(Math.min(routeIndex + 1, routeAirports.length - 1));
+        const routePoints: Array<{ latitude: number; longitude: number }> = [
+          { latitude: selectedFlight.latitude, longitude: selectedFlight.longitude },
+          ...upcomingAirports.flatMap((airport) => typeof airport.latitude === "number" && typeof airport.longitude === "number" ? [{ latitude: airport.latitude, longitude: airport.longitude }] : []),
+        ];
         const positions: import("cesium").Cartesian3[] = [];
-        for (let leg = 0; leg < routeAirports.length - 1; leg++) {
-          const start = routeAirports[leg];
-          const end = routeAirports[leg + 1];
-          if (typeof start.latitude !== "number" || typeof start.longitude !== "number" || typeof end.latitude !== "number" || typeof end.longitude !== "number") continue;
+        for (let leg = 0; leg < routePoints.length - 1; leg++) {
+          const start = routePoints[leg];
+          const end = routePoints[leg + 1];
           const geodesic = new Cesium.EllipsoidGeodesic(Cesium.Cartographic.fromDegrees(start.longitude, start.latitude), Cesium.Cartographic.fromDegrees(end.longitude, end.latitude));
           for (let step = leg === 0 ? 0 : 1; step <= 24; step++) {
             const point = geodesic.interpolateUsingFraction(step / 24);
             positions.push(Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, 18000));
           }
         }
-        group.add({ id: "flight-planned-route", polyline: { positions, width: 2.5, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.85), dashLength: 14 }) } });
-        for (const [index, airport] of routeAirports.entries()) {
+        if (positions.length > 1) group.add({ id: "flight-planned-route", polyline: { positions, width: 4, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.95), dashLength: 8 }) } });
+        for (const [index, airport] of upcomingAirports.entries()) {
           if (typeof airport.latitude !== "number" || typeof airport.longitude !== "number") continue;
           const code = airport.iata_code || airport.icao_code || String(index + 1);
-          const id = index === 0 ? "origin" : index === routeAirports.length - 1 ? "destination" : `stop-${index}`;
+          const id = index === upcomingAirports.length - 1 ? "destination" : `stop-${index}`;
           group.add({ id: `route:${id}`, position: Cesium.Cartesian3.fromDegrees(airport.longitude!, airport.latitude!, 18000), point: { pixelSize: 7, color: Cesium.Color.fromCssColorString("#73e1c2"), outlineColor: Cesium.Color.fromCssColorString("#191919"), outlineWidth: 2 }, label: { text: code, font: "10px monospace", fillColor: Cesium.Color.fromCssColorString("#a5f4df"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -5), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 18000000) } });
         }
       }
@@ -275,7 +287,7 @@ export default function EarthExplorer() {
       </dl>
       {selectedRoute?.origin && selectedRoute.destination && <div className="earth-flight-route-labels"><div><small>FROM</small><span title={airportLabel(selectedRoute.origin)}>{airportLabel(selectedRoute.origin)}</span></div><i /><div><small>TO</small><span title={airportLabel(selectedRoute.destination)}>{airportLabel(selectedRoute.destination)}</span></div></div>}
       <div className="earth-track-legend"><span><i className="earth-track-solid" /> ACTUAL TRACK</span><span><i className="earth-track-dashed" /> PLANNED ROUTE · CALLSIGN ESTIMATE</span></div>
-      <p>The solid track records this aircraft’s positions while this page is open, sampled with the live feed. The dotted route is an airport-to-airport estimate from its callsign; it may not match the path flown.</p>
+      <p>The gold track appears after the next live position update and records this aircraft while this page is open. The dotted route starts at its current position and follows the callsign’s airport estimate; it may differ from the path flown.</p>
     </aside>}
     <div className="earth-zoom"><button aria-label="Zoom in" onClick={() => zoom(0.25)}><ZoomIn size={17}/></button><button aria-label="Zoom out" onClick={() => zoom(-0.25)}><ZoomOut size={17}/></button><span/><button aria-label="Reset view" onClick={home}><LocateFixed size={16}/></button></div>
     <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: ADSB.LOL · VRS · ADSBDB · CELESTRAK</span></footer>
