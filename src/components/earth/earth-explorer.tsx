@@ -199,8 +199,25 @@ export default function EarthExplorer() {
         const current = selectedFlightRef.current;
         if (!current || current.icao24 !== hex) return;
         const track = (points ?? []).filter((point) => Number.isFinite(point.longitude) && Number.isFinite(point.latitude)).map((point) => [point.longitude, point.latitude, Math.max(0, point.altitude)] as [number, number, number]);
+        const radians = (degrees: number) => degrees * Math.PI / 180;
+        const distanceFromCurrent = (point: [number, number, number]) => {
+          const latitudeDelta = radians(point[1] - current.latitude);
+          const longitudeDelta = radians(point[0] - current.longitude);
+          const a = Math.sin(latitudeDelta / 2) ** 2 + Math.cos(radians(current.latitude)) * Math.cos(radians(point[1])) * Math.sin(longitudeDelta / 2) ** 2;
+          return 12742000 * Math.asin(Math.sqrt(Math.min(1, a)));
+        };
+        let closestIndex = -1;
+        let closestDistance = Number.POSITIVE_INFINITY;
+        track.forEach((point, index) => {
+          const distance = distanceFromCurrent(point);
+          if (distance < closestDistance) { closestDistance = distance; closestIndex = index; }
+        });
+        // Trace files can briefly lead the global snapshot. Drop those later points so the
+        // observed line cannot run past the live aircraft marker and then double back.
+        if (closestIndex >= 0 && closestDistance <= 120000) track.splice(closestIndex + 1);
+        else track.length = 0;
         const last = track[track.length - 1];
-        if (!last || Math.abs(last[0] - current.longitude) > .002 || Math.abs(last[1] - current.latitude) > .002) {
+        if (!last || distanceFromCurrent(last) > 250) {
           track.push([current.longitude, current.latitude, Math.max(0, current.altitude)]);
         }
         const limitedTrack = track.slice(-800);
@@ -235,7 +252,7 @@ export default function EarthExplorer() {
       if (cancelled) return;
       const group = viewer.entities;
       for (const entity of [...group.values]) {
-        if (typeof entity.id === "string" && (entity.id.startsWith("flight:") || entity.id.startsWith("actual-track:") || entity.id.startsWith("route:") || entity.id === "flight-planned-route" || entity.id === "estimated-origin-connector")) group.remove(entity);
+        if (typeof entity.id === "string" && (entity.id.startsWith("flight:") || entity.id.startsWith("actual-track:") || entity.id.startsWith("route:") || entity.id === "flight-planned-route" || entity.id === "flight-planned-route-outline" || entity.id === "estimated-origin-connector")) group.remove(entity);
       }
       if (flightOn) for (const flight of flights) {
         const track = flight.icao24 === selectedFlight?.icao24 ? selectedTrack : [];
@@ -275,16 +292,22 @@ export default function EarthExplorer() {
           ...upcomingAirports.flatMap((airport) => typeof airport.latitude === "number" && typeof airport.longitude === "number" ? [{ latitude: airport.latitude, longitude: airport.longitude }] : []),
         ];
         const positions: import("cesium").Cartesian3[] = [];
+        positions.push(Cesium.Cartesian3.fromDegrees(selectedFlight.longitude, selectedFlight.latitude, Math.max(0, selectedFlight.altitude)));
         for (let leg = 0; leg < routePoints.length - 1; leg++) {
           const start = routePoints[leg];
           const end = routePoints[leg + 1];
           const geodesic = new Cesium.EllipsoidGeodesic(Cesium.Cartographic.fromDegrees(start.longitude, start.latitude), Cesium.Cartographic.fromDegrees(end.longitude, end.latitude));
-          for (let step = leg === 0 ? 0 : 1; step <= 24; step++) {
-            const point = geodesic.interpolateUsingFraction(step / 24);
-            positions.push(Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, 18000));
+          for (let step = 1; step <= 24; step++) {
+            const fraction = step / 24;
+            const point = geodesic.interpolateUsingFraction(fraction);
+            const height = leg === 0 ? Math.max(0, selectedFlight.altitude) + (18000 - Math.max(0, selectedFlight.altitude)) * fraction : 18000;
+            positions.push(Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, height));
           }
         }
-        if (positions.length > 1) group.add({ id: "flight-planned-route", polyline: { positions, width: 4, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.95), dashLength: 8 }) } });
+        if (positions.length > 1) {
+          group.add({ id: "flight-planned-route-outline", polyline: { positions, width: 8, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.BLACK.withAlpha(.95), dashLength: 8 }) } });
+          group.add({ id: "flight-planned-route", polyline: { positions, width: 4, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.98), dashLength: 8 }) } });
+        }
         for (const [index, airport] of upcomingAirports.entries()) {
           if (typeof airport.latitude !== "number" || typeof airport.longitude !== "number") continue;
           const code = airport.iata_code || airport.icao_code || String(index + 1);
