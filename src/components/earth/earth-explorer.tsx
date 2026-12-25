@@ -191,7 +191,7 @@ export default function EarthExplorer() {
       group.removeAll();
       if (flightOn) for (const flight of flights) {
         const track = flightTracksRef.current.get(flight.icao24) ?? [];
-        if (track.length > 1) group.add({ id: `trail:${flight.icao24}`, polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(track.flat()), width: 1.5, material: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.5), arcType: Cesium.ArcType.GEODESIC } });
+        if (flight.icao24 === selectedFlight?.icao24 && track.length > 1) group.add({ id: `actual-track:${flight.icao24}`, polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(track.flat()), width: 3, material: Cesium.Color.fromCssColorString("#f5c776").withAlpha(.95), arcType: Cesium.ArcType.GEODESIC } });
         const iconSize = ({ A1: 14, A2: 16, A3: 18, A4: 20, A5: 23, A6: 18, A7: 17 } as Record<string, number>)[flight.category] ?? 17;
         group.add({ id: `flight:${flight.icao24}`, position: Cesium.Cartesian3.fromDegrees(flight.longitude, flight.latitude, Math.max(0, flight.altitude)), billboard: { image: planeIcon(flight.category), width: iconSize, height: iconSize, rotation: -Cesium.Math.toRadians(flight.heading), alignedAxis: Cesium.Cartesian3.ZERO, verticalOrigin: Cesium.VerticalOrigin.CENTER },
           label: flight.callsign ? { text: flight.callsign, font: "11px monospace", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(7, -6), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3500000) } : undefined,
@@ -212,12 +212,12 @@ export default function EarthExplorer() {
             positions.push(Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, 18000));
           }
         }
-        group.add({ id: "flight-route", polyline: { positions, width: 2.5, material: Cesium.Color.fromCssColorString("#f5c776").withAlpha(.8) } });
+        group.add({ id: "flight-planned-route", polyline: { positions, width: 2.5, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString("#73e1c2").withAlpha(.85), dashLength: 14 }) } });
         for (const [index, airport] of routeAirports.entries()) {
           if (typeof airport.latitude !== "number" || typeof airport.longitude !== "number") continue;
           const code = airport.iata_code || airport.icao_code || String(index + 1);
           const id = index === 0 ? "origin" : index === routeAirports.length - 1 ? "destination" : `stop-${index}`;
-          group.add({ id: `route:${id}`, position: Cesium.Cartesian3.fromDegrees(airport.longitude!, airport.latitude!, 18000), point: { pixelSize: 7, color: Cesium.Color.fromCssColorString("#f5c776"), outlineColor: Cesium.Color.fromCssColorString("#191919"), outlineWidth: 2 }, label: { text: code, font: "10px monospace", fillColor: Cesium.Color.fromCssColorString("#ffdda0"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -5), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 18000000) } });
+          group.add({ id: `route:${id}`, position: Cesium.Cartesian3.fromDegrees(airport.longitude!, airport.latitude!, 18000), point: { pixelSize: 7, color: Cesium.Color.fromCssColorString("#73e1c2"), outlineColor: Cesium.Color.fromCssColorString("#191919"), outlineWidth: 2 }, label: { text: code, font: "10px monospace", fillColor: Cesium.Color.fromCssColorString("#a5f4df"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -5), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 18000000) } });
         }
       }
       if (orbitOn && satellites.length) {
@@ -274,7 +274,8 @@ export default function EarthExplorer() {
         <div><dt>HEADING</dt><dd>{Math.round(selectedFlight.heading)}°</dd></div>
       </dl>
       {selectedRoute?.origin && selectedRoute.destination && <div className="earth-flight-route-labels"><div><small>FROM</small><span title={airportLabel(selectedRoute.origin)}>{airportLabel(selectedRoute.origin)}</span></div><i /><div><small>TO</small><span title={airportLabel(selectedRoute.destination)}>{airportLabel(selectedRoute.destination)}</span></div></div>}
-      <p>Gold line is the callsign-based route record. Teal trail traces positions observed since you opened the globe.</p>
+      <div className="earth-track-legend"><span><i className="earth-track-solid" /> ACTUAL TRACK</span><span><i className="earth-track-dashed" /> PLANNED ROUTE · CALLSIGN ESTIMATE</span></div>
+      <p>The solid track records this aircraft’s positions while this page is open, sampled with the live feed. The dotted route is an airport-to-airport estimate from its callsign; it may not match the path flown.</p>
     </aside>}
     <div className="earth-zoom"><button aria-label="Zoom in" onClick={() => zoom(0.25)}><ZoomIn size={17}/></button><button aria-label="Zoom out" onClick={() => zoom(-0.25)}><ZoomOut size={17}/></button><span/><button aria-label="Reset view" onClick={home}><LocateFixed size={16}/></button></div>
     <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: ADSB.LOL · VRS · ADSBDB · CELESTRAK</span></footer>

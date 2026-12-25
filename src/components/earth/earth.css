@@ -99,6 +99,11 @@
 .earth-flight-route-labels small { margin-bottom: 4px; color: var(--earth-subtle); font: 7px var(--mono, monospace); letter-spacing: .1em; }
 .earth-flight-route-labels span { overflow: hidden; color: var(--earth-ink); font: 8px var(--mono, monospace); text-overflow: ellipsis; white-space: nowrap; }
 .earth-flight-route-labels > i { height: 1px; background: var(--earth-accent); opacity: .55; }
+.earth-track-legend { display: grid; gap: 7px; margin-top: 13px; color: var(--earth-muted); font: 7px var(--mono, monospace); letter-spacing: .06em; }
+.earth-track-legend span { display: flex; align-items: center; gap: 8px; }
+.earth-track-legend i { display: block; width: 20px; height: 2px; flex: none; }
+.earth-track-solid { background: #f5c776; }
+.earth-track-dashed { background: repeating-linear-gradient(90deg, #73e1c2 0 5px, transparent 5px 8px); }
 
 [data-theme="light"] .earth-page { --earth-surface: #e1ecfa; --earth-panel: rgba(237, 244, 251, .94); --earth-ink: #17263b; --earth-muted: #455972; --earth-subtle: #526981; --earth-accent: #087685; --earth-border: #334d6b30; }
 [data-theme="light"] .earth-vignette { background: linear-gradient(90deg, rgba(225, 236, 250, .82), transparent 48%), linear-gradient(0deg, rgba(225, 236, 250, .76), transparent 23%, transparent 77%, rgba(225, 236, 250, .36)); }
