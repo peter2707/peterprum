@@ -92,6 +92,13 @@
 .earth-flight-card dt { color: var(--earth-subtle); font: 7px var(--mono, monospace); letter-spacing: .1em; }
 .earth-flight-card dd { overflow: hidden; margin: 4px 0 0; color: var(--earth-ink); font: 10px var(--mono, monospace); text-overflow: ellipsis; white-space: nowrap; }
 .earth-flight-card p { margin: 13px 0 0; padding-top: 10px; border-top: 1px solid var(--earth-border); color: var(--earth-subtle); font-size: 9px; line-height: 1.5; }
+.earth-flight-card p.earth-flight-airline { margin: -8px 0 13px; padding: 0; border: 0; color: var(--earth-accent); font-size: 10px; font-weight: 600; }
+.earth-flight-route-labels { display: grid; grid-template-columns: 1fr 12px 1fr; align-items: center; gap: 7px; margin-top: 13px; }
+.earth-flight-route-labels div { min-width: 0; }
+.earth-flight-route-labels small,.earth-flight-route-labels span { display: block; }
+.earth-flight-route-labels small { margin-bottom: 4px; color: var(--earth-subtle); font: 7px var(--mono, monospace); letter-spacing: .1em; }
+.earth-flight-route-labels span { overflow: hidden; color: var(--earth-ink); font: 8px var(--mono, monospace); text-overflow: ellipsis; white-space: nowrap; }
+.earth-flight-route-labels > i { height: 1px; background: var(--earth-accent); opacity: .55; }
 
 [data-theme="light"] .earth-page { --earth-surface: #e1ecfa; --earth-panel: rgba(237, 244, 251, .94); --earth-ink: #17263b; --earth-muted: #455972; --earth-subtle: #526981; --earth-accent: #087685; --earth-border: #334d6b30; }
 [data-theme="light"] .earth-vignette { background: linear-gradient(90deg, rgba(225, 236, 250, .82), transparent 48%), linear-gradient(0deg, rgba(225, 236, 250, .76), transparent 23%, transparent 77%, rgba(225, 236, 250, .36)); }
