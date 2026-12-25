@@ -7,6 +7,7 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./earth.css";
 
 type Flight = { icao24: string; callsign: string; registration: string; aircraftType: string; category: string; longitude: number; latitude: number; altitude: number; heading: number; velocity: number };
+type TrackPoint = { longitude: number; latitude: number; altitude: number };
 type SatelliteData = { name: string; tle1: string; tle2: string };
 type Airport = { name?: string; iata_code?: string; icao_code?: string; municipality?: string; latitude?: number; longitude?: number };
 type FlightRoute = { airline: string; origin: Airport | null; destination: Airport | null; airports: Airport[]; airportCodes: string };
@@ -33,12 +34,15 @@ export default function EarthExplorer() {
   const [status, setStatus] = useState("INITIALIZING GLOBE");
   const [flights, setFlights] = useState<Flight[]>([]);
   const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<TrackPoint[]>([]);
+  const [trackLoading, setTrackLoading] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<FlightRoute | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [satellites, setSatellites] = useState<SatelliteData[]>([]);
   const [flightOn, setFlightOn] = useState(true);
   const [orbitOn, setOrbitOn] = useState(true);
-  const [terrainReady, setTerrainReady] = useState(false);
+  const [terrainStatus, setTerrainStatus] = useState<"loading" | "ready" | "missing-token" | "unavailable">("loading");
+  const terrainReady = terrainStatus === "ready";
   const [flightRefreshSeconds, setFlightRefreshSeconds] = useState(120);
   const [error, setError] = useState("");
 
@@ -55,6 +59,7 @@ export default function EarthExplorer() {
         animation: false, baseLayerPicker: false, fullscreenButton: false,
         geocoder: false, homeButton: false, infoBox: false, sceneModePicker: false,
         selectionIndicator: false, timeline: false, navigationHelpButton: false,
+        requestRenderMode: true, maximumRenderTimeChange: Number.POSITIVE_INFINITY,
         baseLayer: Cesium.ImageryLayer.fromProviderAsync(Promise.resolve(new Cesium.UrlTemplateImageryProvider({
           url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
           credit: "© OpenStreetMap contributors", maximumLevel: 19,
@@ -62,13 +67,17 @@ export default function EarthExplorer() {
       });
       if (cancelled) { viewer.destroy(); return; }
       viewerRef.current = viewer;
+      viewer.scene.requestRenderMode = true;
+      viewer.scene.maximumRenderTimeChange = Number.POSITIVE_INFINITY;
       viewer.screenSpaceEventHandler.setInputAction((event: { position: import("cesium").Cartesian2 }) => {
         const picked = viewer.scene.pick(event.position) as { id?: { id?: unknown } } | undefined;
         const id = picked?.id?.id;
         const selected = typeof id === "string" && id.startsWith("flight:") ? flightIndexRef.current.get(id.slice(7)) ?? null : null;
         selectedFlightRef.current = selected;
         flightTracksRef.current.clear();
-        if (selected) flightTracksRef.current.set(selected.icao24, [[selected.longitude, selected.latitude, Math.max(0, selected.altitude)]]);
+        const initialTrack = selected ? [{ longitude: selected.longitude, latitude: selected.latitude, altitude: Math.max(0, selected.altitude) }] : [];
+        if (selected) flightTracksRef.current.set(selected.icao24, initialTrack.map(point => [point.longitude, point.latitude, point.altitude]));
+        setSelectedTrack(initialTrack);
         setSelectedFlight(selected);
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
       viewer.scene.globe.enableLighting = true;
@@ -85,20 +94,30 @@ export default function EarthExplorer() {
           if (cancelled) return;
           if (!ionToken) {
             setStatus("ADD ION TOKEN FOR TERRAIN");
+            setTerrainStatus("missing-token");
             return;
           }
           Cesium.Ion.defaultAccessToken = ionToken;
           const terrain = Cesium.Terrain.fromWorldTerrain();
           terrain.errorEvent.addEventListener(() => {
-            if (!cancelled) setError("World Terrain could not load. Check that this token can access the Cesium World Terrain asset.");
+            if (!cancelled) {
+              setTerrainStatus("unavailable");
+              setError("World Terrain could not load. Check that this token can access the Cesium World Terrain asset.");
+            }
           });
           viewer.scene.setTerrain(terrain);
-          setTerrainReady(true);
-          setStatus("WORLD TERRAIN ACTIVE");
           const buildings = await Cesium.createOsmBuildingsAsync();
-          if (!cancelled) viewer.scene.primitives.add(buildings);
+          if (!cancelled) {
+            viewer.scene.primitives.add(buildings);
+            setTerrainStatus("ready");
+            setStatus("WORLD TERRAIN ACTIVE");
+            viewer.scene.requestRender();
+          }
         } catch {
-          if (!cancelled) setError("Terrain or buildings could not load. Check the Cesium token and its asset permissions.");
+          if (!cancelled) {
+            setTerrainStatus("unavailable");
+            setError("Terrain or buildings could not load. Check the Cesium token and its asset permissions.");
+          }
         }
       })();
 
@@ -120,8 +139,9 @@ export default function EarthExplorer() {
             const previous = track[track.length - 1];
             if (!previous || Math.abs(previous[0] - flight.longitude) > .002 || Math.abs(previous[1] - flight.latitude) > .002) {
               track.push([flight.longitude, flight.latitude, Math.max(0, flight.altitude)]);
-              if (track.length > 80) track.shift();
+              if (track.length > 800) track.shift();
               flightTracksRef.current.set(flight.icao24, track);
+              setSelectedTrack(track.map(([longitude, latitude, altitude]) => ({ longitude, latitude, altitude })));
             }
           }
           setFlights(nextFlights);
@@ -153,6 +173,7 @@ export default function EarthExplorer() {
     }
     void init().catch((cause: unknown) => {
       console.error("Earth globe initialization failed", cause);
+      setTerrainStatus("unavailable");
       const message = cause instanceof Error ? cause.message : "";
       const safeMessage = message.replace(/(access_token|token)=([^&\s]+)/gi, "$1=REDACTED").slice(0, 100);
       setError(safeMessage ? `Globe startup error: ${safeMessage}` : "Globe could not initialize. Check browser WebGL support, then reload.");
@@ -165,6 +186,31 @@ export default function EarthExplorer() {
       viewerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const hex = selectedFlight?.icao24;
+    if (!hex) { setTrackLoading(false); return; }
+    const controller = new AbortController();
+    setTrackLoading(true);
+    void fetch(`/api/earth/track?hex=${encodeURIComponent(hex)}`, { signal: controller.signal, cache: "no-store" })
+      .then((response) => response.ok ? response.json() as Promise<{ points?: TrackPoint[] }> : Promise.resolve({ points: [] }))
+      .then(({ points }) => {
+        if (controller.signal.aborted) return;
+        const current = selectedFlightRef.current;
+        if (!current || current.icao24 !== hex) return;
+        const track = (points ?? []).filter((point) => Number.isFinite(point.longitude) && Number.isFinite(point.latitude)).map((point) => [point.longitude, point.latitude, Math.max(0, point.altitude)] as [number, number, number]);
+        const last = track[track.length - 1];
+        if (!last || Math.abs(last[0] - current.longitude) > .002 || Math.abs(last[1] - current.latitude) > .002) {
+          track.push([current.longitude, current.latitude, Math.max(0, current.altitude)]);
+        }
+        const limitedTrack = track.slice(-800);
+        flightTracksRef.current.set(hex, limitedTrack);
+        setSelectedTrack(limitedTrack.map(([longitude, latitude, altitude]) => ({ longitude, latitude, altitude })));
+      })
+      .catch(() => { /* Live position sampling remains available if trace history is offline. */ })
+      .finally(() => { if (!controller.signal.aborted) setTrackLoading(false); });
+    return () => controller.abort();
+  }, [selectedFlight?.icao24]);
 
   useEffect(() => {
     const callsign = selectedFlight?.callsign.trim();
@@ -188,10 +234,12 @@ export default function EarthExplorer() {
       const Cesium = await import("cesium");
       if (cancelled) return;
       const group = viewer.entities;
-      group.removeAll();
+      for (const entity of [...group.values]) {
+        if (typeof entity.id === "string" && (entity.id.startsWith("flight:") || entity.id.startsWith("actual-track:") || entity.id.startsWith("route:") || entity.id === "flight-planned-route")) group.remove(entity);
+      }
       if (flightOn) for (const flight of flights) {
-        const track = flightTracksRef.current.get(flight.icao24) ?? [];
-        if (flight.icao24 === selectedFlight?.icao24 && track.length > 1) group.add({ id: `actual-track:${flight.icao24}`, polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(track.flat()), width: 3, material: Cesium.Color.fromCssColorString("#f5c776").withAlpha(.95), arcType: Cesium.ArcType.GEODESIC } });
+        const track = flight.icao24 === selectedFlight?.icao24 ? selectedTrack : [];
+        if (track.length > 1) group.add({ id: `actual-track:${flight.icao24}`, polyline: { positions: Cesium.Cartesian3.fromDegreesArrayHeights(track.flatMap(point => [point.longitude, point.latitude, point.altitude])), width: 3, material: Cesium.Color.fromCssColorString("#f5c776").withAlpha(.95), arcType: Cesium.ArcType.GEODESIC } });
         const iconSize = ({ A1: 14, A2: 16, A3: 18, A4: 20, A5: 23, A6: 18, A7: 17 } as Record<string, number>)[flight.category] ?? 17;
         group.add({ id: `flight:${flight.icao24}`, position: Cesium.Cartesian3.fromDegrees(flight.longitude, flight.latitude, Math.max(0, flight.altitude)), billboard: { image: planeIcon(flight.category), width: iconSize, height: iconSize, rotation: -Cesium.Math.toRadians(flight.heading), alignedAxis: Cesium.Cartesian3.ZERO, verticalOrigin: Cesium.VerticalOrigin.CENTER },
           label: flight.callsign ? { text: flight.callsign, font: "11px monospace", fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(7, -6), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3500000) } : undefined,
@@ -232,6 +280,21 @@ export default function EarthExplorer() {
           group.add({ id: `route:${id}`, position: Cesium.Cartesian3.fromDegrees(airport.longitude!, airport.latitude!, 18000), point: { pixelSize: 7, color: Cesium.Color.fromCssColorString("#73e1c2"), outlineColor: Cesium.Color.fromCssColorString("#191919"), outlineWidth: 2 }, label: { text: code, font: "10px monospace", fillColor: Cesium.Color.fromCssColorString("#a5f4df"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -5), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 18000000) } });
         }
       }
+      viewer.scene.requestRender();
+    }
+    void plot();
+    return () => { cancelled = true; };
+  }, [flights, flightOn, selectedFlight, selectedRoute, selectedTrack]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    async function plotSatellites() {
+      const viewer = viewerRef.current;
+      if (!viewer) return;
+      const Cesium = await import("cesium");
+      if (cancelled) return;
+      for (const entity of [...viewer.entities.values]) if (typeof entity.id === "string" && entity.id.startsWith("satellite:")) viewer.entities.remove(entity);
       if (orbitOn && satellites.length) {
         const satellite = await import("satellite.js");
         const now = new Date();
@@ -241,15 +304,16 @@ export default function EarthExplorer() {
             const position = satellite.propagate(satrec, now)?.position;
             if (!position || typeof position === "boolean") continue;
             const geo = satellite.eciToGeodetic(position, satellite.gstime(now));
-            group.add({ position: Cesium.Cartesian3.fromRadians(geo.longitude, geo.latitude, geo.height * 1000), billboard: { image: satelliteIcon, width: 18, height: 18, verticalOrigin: Cesium.VerticalOrigin.CENTER }, label: { text: item.name, font: "11px monospace", fillColor: Cesium.Color.fromCssColorString("#ffe2a6"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -7), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 15000000) } });
+            viewer.entities.add({ id: `satellite:${item.name}`, position: Cesium.Cartesian3.fromRadians(geo.longitude, geo.latitude, geo.height * 1000), billboard: { image: satelliteIcon, width: 18, height: 18, verticalOrigin: Cesium.VerticalOrigin.CENTER }, label: { text: item.name, font: "11px monospace", fillColor: Cesium.Color.fromCssColorString("#ffe2a6"), outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new Cesium.Cartesian2(8, -7), distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 15000000) } });
           } catch { /* Skip malformed orbital elements. */ }
         }
       }
+      viewer.scene.requestRender();
     }
-    void plot();
-    const orbitTimer = setInterval(() => { void plot(); }, 15000);
-    return () => { cancelled = true; clearInterval(orbitTimer); };
-  }, [flights, satellites, flightOn, orbitOn, selectedFlight, selectedRoute]);
+    void plotSatellites();
+    if (orbitOn && satellites.length) timer = setInterval(() => { void plotSatellites(); }, 30000);
+    return () => { cancelled = true; if (timer) clearInterval(timer); };
+  }, [orbitOn, satellites]);
 
   function zoom(multiplier: number) {
     const camera = viewerRef.current?.camera;
@@ -267,13 +331,19 @@ export default function EarthExplorer() {
     <aside className="earth-title"><div className="earth-kicker"><span /> PLANETARY OBSERVATORY</div><h1>The world,<br/><em>in motion.</em></h1><p>From mountain ranges to flight paths<br/>and the orbital layer above.</p></aside>
     <section className="earth-controls" aria-label="Globe layers">
       <div className="earth-panel-head"><span>LAYERS</span><Crosshair size={14} /></div>
-      <button className={terrainReady ? "earth-layer is-on" : "earth-layer"} onClick={() => setError(terrainReady ? "Terrain is enabled." : "Set CESIUM_ION_TOKEN to load high-resolution terrain and 3D buildings.")}><span className="earth-layer-icon"><LocateFixed size={16}/></span><span><b>Terrain + buildings</b><small>{terrainReady ? "CESIUM WORLD TERRAIN" : "TOKEN NEEDED"}</small></span><i className="earth-switch" /></button>
+      <button className={terrainReady ? "earth-layer is-on" : "earth-layer"} onClick={() => setError(terrainReady ? "Terrain is enabled." : "Set CESIUM_ION_TOKEN to load high-resolution terrain and 3D buildings.")}><span className="earth-layer-icon"><LocateFixed size={16}/></span><span><b>Terrain + buildings</b><small>{terrainReady ? "CESIUM WORLD TERRAIN" : terrainStatus === "loading" ? "LOADING TERRAIN" : terrainStatus === "missing-token" ? "TOKEN NEEDED" : "TERRAIN UNAVAILABLE"}</small></span><i className="earth-switch" /></button>
       <button className={flightOn ? "earth-layer is-on" : "earth-layer"} onClick={() => setFlightOn(!flightOn)}><span className="earth-layer-icon"><Plane size={16}/></span><span><b>Aircraft</b><small>{flights.length ? `${flights.length.toLocaleString()} TRACKED` : "OPEN SKY NETWORK"}</small></span><i className="earth-switch" /></button>
       <button className={orbitOn ? "earth-layer is-on" : "earth-layer"} onClick={() => setOrbitOn(!orbitOn)}><span className="earth-layer-icon"><Satellite size={16}/></span><span><b>Satellites</b><small>{satellites.length ? `${satellites.length} IN ORBIT` : "CELESTRAK · STATIONS"}</small></span><i className="earth-switch" /></button>
       <div className="earth-panel-foot"><Radio size={13} /> WORLDWIDE · {flightRefreshSeconds >= 60 ? `${Math.round(flightRefreshSeconds / 60)} MIN` : `${flightRefreshSeconds} SEC`}</div>
     </section>
+    {terrainStatus !== "ready" && <div className={`earth-terrain-banner is-${terrainStatus}`} role="status" aria-live="polite">
+      {terrainStatus === "loading" && <span className="earth-terrain-spinner" aria-hidden="true" />}
+      <div><strong>{terrainStatus === "loading" ? "Preparing the globe" : terrainStatus === "missing-token" ? "Terrain is not configured" : "Terrain could not load"}</strong>
+        <small>{terrainStatus === "loading" ? "Loading high-resolution terrain and 3D buildings…" : terrainStatus === "missing-token" ? "Add CESIUM_ION_TOKEN in Vercel to enable terrain and 3D buildings." : "The base globe is available. Check the Cesium token and reload."}</small>
+      </div>
+    </div>}
     {selectedFlight && <aside className="earth-flight-card" aria-label="Selected aircraft details">
-      <button className="earth-flight-close" aria-label="Close aircraft details" onClick={() => setSelectedFlight(null)}>×</button>
+      <button className="earth-flight-close" aria-label="Close aircraft details" onClick={() => { selectedFlightRef.current = null; flightTracksRef.current.clear(); setSelectedTrack([]); setSelectedFlight(null); }}>×</button>
       <span className="earth-flight-kicker">LIVE AIRCRAFT</span>
       <h2>{selectedFlight.callsign || selectedFlight.icao24}</h2>
       <p className="earth-flight-airline">{selectedRoute?.airline || (routeLoading ? "Looking up airline and route…" : "Airline unavailable")}</p>
@@ -287,7 +357,7 @@ export default function EarthExplorer() {
       </dl>
       {selectedRoute?.origin && selectedRoute.destination && <div className="earth-flight-route-labels"><div><small>FROM</small><span title={airportLabel(selectedRoute.origin)}>{airportLabel(selectedRoute.origin)}</span></div><i /><div><small>TO</small><span title={airportLabel(selectedRoute.destination)}>{airportLabel(selectedRoute.destination)}</span></div></div>}
       <div className="earth-track-legend"><span><i className="earth-track-solid" /> ACTUAL TRACK</span><span><i className="earth-track-dashed" /> PLANNED ROUTE · CALLSIGN ESTIMATE</span></div>
-      <p>The gold track appears after the next live position update and records this aircraft while this page is open. The dotted route starts at its current position and follows the callsign’s airport estimate; it may differ from the path flown.</p>
+      <p>{trackLoading ? "Loading observed flight history… " : selectedTrack.length > 1 ? `${selectedTrack.length.toLocaleString()} observed positions · ` : "Waiting for observed positions · "}Gold follows the ADS-B trace from the earliest available point today through the live position. If the flight began before today, the feed may not include its origin. The dotted line follows its callsign route estimate.</p>
     </aside>}
     <div className="earth-zoom"><button aria-label="Zoom in" onClick={() => zoom(0.25)}><ZoomIn size={17}/></button><button aria-label="Zoom out" onClick={() => zoom(-0.25)}><ZoomOut size={17}/></button><span/><button aria-label="Reset view" onClick={home}><LocateFixed size={16}/></button></div>
     <footer className="earth-footer"><span>WGS 84 · 3D GLOBE</span><span>DRAG TO ROTATE <i/> SCROLL TO ZOOM</span><span>DATA: ADSB.LOL · VRS · ADSBDB · CELESTRAK</span></footer>
