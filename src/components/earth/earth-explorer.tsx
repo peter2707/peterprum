@@ -35,9 +35,14 @@ export default function EarthExplorer() {
   const [flights, setFlights] = useState<Flight[]>([]);
   const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<TrackPoint[]>([]);
-  const [trackLoading, setTrackLoading] = useState(false);
-  const [selectedRoute, setSelectedRoute] = useState<FlightRoute | null>(null);
-  const [routeLoading, setRouteLoading] = useState(false);
+  const [loadedTrack, setLoadedTrack] = useState<string | null>(null);
+  const [loadedRoute, setLoadedRoute] = useState<{ callsign: string; route: FlightRoute | null } | null>(null);
+  // A lookup is loading until its result matches the aircraft that is selected now.
+  const selectedHex = selectedFlight?.icao24;
+  const selectedCallsign = selectedFlight?.callsign.trim();
+  const trackLoading = Boolean(selectedHex) && loadedTrack !== selectedHex;
+  const routeLoading = Boolean(selectedCallsign) && loadedRoute?.callsign !== selectedCallsign;
+  const selectedRoute = selectedCallsign && loadedRoute?.callsign === selectedCallsign ? loadedRoute.route : null;
   const [satellites, setSatellites] = useState<SatelliteData[]>([]);
   const [flightOn, setFlightOn] = useState(true);
   const [orbitOn, setOrbitOn] = useState(true);
@@ -188,10 +193,9 @@ export default function EarthExplorer() {
   }, []);
 
   useEffect(() => {
-    const hex = selectedFlight?.icao24;
-    if (!hex) { setTrackLoading(false); return; }
+    const hex = selectedHex;
+    if (!hex) return;
     const controller = new AbortController();
-    setTrackLoading(true);
     void fetch(`/api/earth/track?hex=${encodeURIComponent(hex)}`, { signal: controller.signal, cache: "no-store" })
       .then((response) => response.ok ? response.json() as Promise<{ points?: TrackPoint[] }> : Promise.resolve({ points: [] }))
       .then(({ points }) => {
@@ -225,23 +229,20 @@ export default function EarthExplorer() {
         setSelectedTrack(limitedTrack.map(([longitude, latitude, altitude]) => ({ longitude, latitude, altitude })));
       })
       .catch(() => { /* Live position sampling remains available if trace history is offline. */ })
-      .finally(() => { if (!controller.signal.aborted) setTrackLoading(false); });
-    return () => controller.abort();
-  }, [selectedFlight?.icao24]);
+      .finally(() => { if (!controller.signal.aborted) setLoadedTrack(hex); });
+    return () => { controller.abort(); setLoadedTrack(null); };
+  }, [selectedHex]);
 
   useEffect(() => {
-    const callsign = selectedFlight?.callsign.trim();
-    setSelectedRoute(null);
-    if (!callsign) { setRouteLoading(false); return; }
+    const callsign = selectedCallsign;
+    if (!callsign) return;
     const controller = new AbortController();
-    setRouteLoading(true);
     void fetch(`/api/earth/route?callsign=${encodeURIComponent(callsign)}`, { signal: controller.signal, cache: "force-cache" })
       .then((response) => response.ok ? response.json() as Promise<{ route: FlightRoute | null }> : Promise.resolve({ route: null }))
-      .then((result) => { if (!controller.signal.aborted) setSelectedRoute(result.route); })
-      .catch(() => { if (!controller.signal.aborted) setSelectedRoute(null); })
-      .finally(() => { if (!controller.signal.aborted) setRouteLoading(false); });
+      .then((result) => { if (!controller.signal.aborted) setLoadedRoute({ callsign, route: result.route }); })
+      .catch(() => { if (!controller.signal.aborted) setLoadedRoute({ callsign, route: null }); });
     return () => controller.abort();
-  }, [selectedFlight?.callsign]);
+  }, [selectedCallsign]);
 
   useEffect(() => {
     let cancelled = false;
