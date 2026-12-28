@@ -17,7 +17,7 @@ test("public pages link to shareable project and article pages", async ({ page }
   await expect(page.getByRole("heading", { name: "Peter Prum" })).toBeVisible();
   const sections = page.getByRole("navigation", { name: "About sections" });
   await sections.getByRole("link", { name: "Work" }).click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Workspace Shell/ }).click();
   await expect(page.getByRole("heading", { name: "Workspace Shell" })).toBeVisible();
   await expect(page.locator(".project-experience")).toBeVisible();
