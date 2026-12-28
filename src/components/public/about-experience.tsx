@@ -6,6 +6,8 @@ import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { StructuredData } from "./site";
 import { siteOrigin } from "@/lib/seo";
 import { SocialLink } from "./social-link";
+import { ProfileActions } from "./profile-actions";
+import { githubProfile } from "@/lib/content/profile-links";
 import { ContactForm } from "@/components/portfolio/contact-form";
 import { Sculpture } from "./sculpture";
 import { ScrollReveal } from "./scroll-reveal";
@@ -28,7 +30,10 @@ export async function AboutExperience() {
         <h1>{profile.name}<span>.</span></h1>
         {profile.introduction && <div className="about-lead"><Markdown body={profile.introduction} /></div>}
         {profile.background && <div className="about-description"><Markdown body={profile.background} /></div>}
-        <a href="#work" className="about-cta">Explore my work <ArrowDown size={17} /></a>
+        <div className="about-actions">
+          <a href="#work" className="about-cta">Explore my work <ArrowDown size={17} /></a>
+          <ProfileActions resume={profile.resume} github={githubProfile(profile)} className="about-cta" />
+        </div>
       </div>
       <Sculpture />
     </section>
