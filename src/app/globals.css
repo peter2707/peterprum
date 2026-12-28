@@ -1454,6 +1454,7 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .project-story-cover img { max-height: 680px; }
 .project-story-gallery img { max-height: 460px; }
 .project-story-gallery { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.project-story-gallery figure:only-child { grid-column: 1 / -1; }
 .project-story-cover figcaption, .project-story-gallery figcaption { color: var(--about-muted); font-size: 13px; margin-top: 8px; }
 .project-story-sections section { border-top: 1px solid var(--about-line); padding: 36px 0; display: grid; gap: 12px 40px; grid-template-columns: 200px minmax(0, 1fr); }
 .project-story-sections section.is-wide { grid-template-columns: minmax(0, 1fr); }
