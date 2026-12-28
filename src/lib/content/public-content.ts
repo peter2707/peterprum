@@ -52,7 +52,7 @@ export async function getPublicContent(): Promise<PublicContent> {
       screenshot: publicAsset(p.media.find((m) => m.media.kind === "IMAGE")?.media),
       images: p.media.filter(m => m.media.kind === "IMAGE").map(m => ({
         src: publicAsset(m.media), alt: m.media.altText || "Project image for " + p.title,
-      })).filter(image => image.src).sort((a, b) => Number(b.alt.startsWith("Application screenshot")) - Number(a.alt.startsWith("Application screenshot"))) })),
+      })).filter(image => image.src).sort((a, b) => Number(/screenshot/i.test(a.alt)) - Number(/screenshot/i.test(b.alt))) })),
     education: education.map((e) => ({ title: e.title, institution: e.institution, major: e.major,
       period: period(e.startDate, e.endDate), coursework: e.coursework, achievements: e.achievements })),
     experience: experience.map((e) => ({ title: e.title, organisation: e.organisation, period: period(e.startDate, e.endDate),

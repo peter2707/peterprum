@@ -579,8 +579,6 @@ button.portfolio-card:hover { border-color: var(--accent); background: #91b5e512
 .portfolio-tags span { font: 10px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 4px 8px; }
 .portfolio-back, .portfolio-link { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; margin: 4px 8px 12px 0; }
 .portfolio-back:hover, .portfolio-link:hover { text-decoration: underline; }
-.architecture-flow { display: flex; align-items: center; gap: 10px; padding: 14px 0; color: var(--subtle); }
-.architecture-flow span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; color: var(--muted); }
 .portfolio-code { white-space: pre-wrap; overflow-wrap: anywhere; background: #0a1424; border: 1px solid #33455e; border-radius: 10px; padding: 13px; color: #d6e3f6; font: 12px/1.6 var(--mono); }
 .code-string { color: #a6e1b8; }
 .code-keyword { color: #c6aaff; }
@@ -904,6 +902,8 @@ html[data-theme="light"] .reading-page .markdown-body :not(pre) > code { backgro
 .about-description, .about-section p, .about-card small { color: var(--about-muted); line-height: 1.65; }
 .about-description { margin-top: 14px; max-width: 660px; }
 .about-cta { width: fit-content; margin-top: 28px; border: 1px solid var(--about-line); border-radius: 30px; padding: 12px 19px; color: var(--about-accent); font-weight: 600; transition: background .2s, transform .2s; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.about-actions .about-cta { margin-top: 0; }
 .about-cta:hover { background: #80dfe818; transform: translateY(-3px); }
 .about-sculpture { width: min(100%, 510px); justify-self: center; filter: drop-shadow(0 18px 36px #658eff38); }
 .about-sculpture svg { width: 100%; animation: sculpture-float 8s ease-in-out infinite; }
@@ -1448,13 +1448,43 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
 .project-story-heading h1 { font-size: clamp(42px, 7vw, 90px); line-height: 1.04; letter-spacing: -.065em; margin: 18px 0; font-weight: 750; }
 .project-story-description { color: var(--about-muted); font-size: clamp(18px, 2vw, 24px); line-height: 1.5; }
 .project-story-links { display: flex; flex-wrap: wrap; gap: 12px; }
-.project-story-gallery { display: grid; gap: 20px; margin: 32px 0; }
-.project-story-gallery figure { margin: 0; }
-.project-story-gallery img { width: 100%; height: auto; border: 1px solid var(--about-line); border-radius: 18px; background: var(--about-surface); }
-.project-story-gallery figcaption { color: var(--about-muted); font-size: 13px; margin-top: 8px; }
-.project-story-sections section { border-top: 1px solid var(--about-line); padding: 24px 0; }
-.project-story-sections h2 { font-size: clamp(24px, 3vw, 40px); font-weight: 700; letter-spacing: -.04em; margin-bottom: 12px; }
-.project-story-sections .markdown-body { color: var(--about-muted); }
+.project-story-cover, .project-story-gallery figure { margin: 0; }
+.project-story-cover { margin: 32px 0 48px; }
+.project-story-cover img, .project-story-gallery img { width: 100%; height: auto; border: 1px solid var(--about-line); border-radius: 14px; background: var(--about-surface); object-fit: contain; }
+.project-story-cover img { max-height: 680px; }
+.project-story-gallery img { max-height: 460px; }
+.project-story-gallery { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.project-story-gallery figure:only-child { grid-column: 1 / -1; }
+.project-story-cover figcaption, .project-story-gallery figcaption { color: var(--about-muted); font-size: 13px; margin-top: 8px; }
+.project-story-sections section { border-top: 1px solid var(--about-line); padding: 36px 0; display: grid; gap: 12px 40px; grid-template-columns: 200px minmax(0, 1fr); }
+.project-story-sections section.is-wide { grid-template-columns: minmax(0, 1fr); }
+.project-story-sections h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: 0; }
+.project-story-sections .markdown-body { color: var(--about-muted); max-width: 72ch; }
+.project-story-sections .markdown-body > :first-child { margin-top: 0; }
+@media (max-width: 760px) { .project-story-sections section { grid-template-columns: minmax(0, 1fr); padding: 28px 0; } }
+
+/* Architecture diagrams: one visual language for every project. */
+.architecture-diagram { margin: 8px 0 28px; --kind-person: #f0b429; --kind-app: #5aa9f5; --kind-service: #a58bfa; --kind-data: #3fc79a; --kind-external: #9aa5b4; }
+[data-theme="light"] .architecture-diagram { --kind-person: #a86a00; --kind-app: #1f6fc4; --kind-service: #6a49d8; --kind-data: #0f8562; --kind-external: #66727f; }
+.architecture-canvas { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 20px; }
+.architecture-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.architecture-canvas svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: inherit; }
+.architecture-column { fill: var(--ink); font-size: 14px; font-weight: 650; }
+.architecture-box { fill: color-mix(in srgb, var(--ink) 5%, transparent); stroke: color-mix(in srgb, var(--ink) 26%, transparent); }
+.architecture-title { fill: var(--ink); font-size: 14px; font-weight: 650; }
+.architecture-detail { fill: var(--muted); font-size: 12.5px; }
+.architecture-label { fill: var(--muted); font-size: 12px; }
+.architecture-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.architecture-edge.is-planned { stroke-dasharray: 5 5; }
+.architecture-arrow { fill: var(--muted); }
+.kind-person { --kind: var(--kind-person); } .kind-app { --kind: var(--kind-app); } .kind-service { --kind: var(--kind-service); }
+.kind-data { --kind: var(--kind-data); } .kind-external { --kind: var(--kind-external); }
+.architecture-kind { fill: var(--kind); }
+.architecture-diagram figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: 14px; color: var(--muted); font-size: 14px; }
+.architecture-diagram figcaption p { margin: 0; max-width: 60ch; }
+.architecture-diagram figcaption ul { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.architecture-diagram figcaption li { display: inline-flex; align-items: center; gap: 7px; }
+.architecture-diagram figcaption i { width: 10px; height: 10px; border-radius: 3px; background: var(--kind); }
 :root[data-theme="light"] .cms-shell .cms-primary:hover,
 :root[data-theme="light"] .cms-shell .cms-primary:focus-visible {
   background: #d4dce3; color: #343c44; border-color: #555b62;

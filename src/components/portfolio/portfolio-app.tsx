@@ -7,10 +7,14 @@ import { track } from "@/lib/analytics/client";
 
 import { useMemo, useState } from "react";
 import { Markdown, readingMinutes } from "./markdown";
+import { ProfileActions } from "@/components/public/profile-actions";
+import { githubProfile } from "@/lib/content/profile-links";
+import { ArchitectureDiagram } from "./architecture-diagram";
+import { projectArchitecture } from "@/content/project-architecture";
 import { markdownText } from "@/lib/content/markdown-text";
 import { ContactForm } from "./contact-form";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BookOpen, Code2, Download, ExternalLink, FileText, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Download, ExternalLink, FileText, Search } from "lucide-react";
 import { usePublicContent } from "../virtual/content-context";
 import type { DesktopApp } from "../desktop/apps";
 import dynamic from "next/dynamic";
@@ -46,6 +50,7 @@ function AboutView() {
     <h2>Career interests</h2>
     {content.profile.interests.length ? <Tags values={content.profile.interests} /> : <EmptyState>Career interests have not been added yet.</EmptyState>}
     <a className="portfolio-link" href="/about" target="_blank" rel="noreferrer">Open full portfolio <ExternalLink size={14} /></a>
+    <ProfileActions resume={content.profile.resume} github={githubProfile(content.profile)} className="portfolio-link" />
     <h2>Social links</h2>
     {content.profile.socials.length ? content.profile.socials.map((link) =>
       <a className="portfolio-link" key={link.label} href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)
@@ -67,8 +72,9 @@ function ProjectsView() {
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All projects</button>
     <AppHeading eyebrow={project.status} title={project.title} description={project.description} />
     <Tags values={project.technologies} />
-    <h2>Architecture</h2><Markdown body={project.architecture} />
-    <div className="architecture-flow"><span><Code2 size={16} /> Interface</span><ArrowRight size={16} /><span>Shared layer</span></div>
+    <h2>Architecture</h2>
+    {Object.hasOwn(projectArchitecture, project.slug) && <ArchitectureDiagram architecture={projectArchitecture[project.slug]} title={project.title} id={"app-architecture-" + project.slug} />}
+    <Markdown body={project.architecture} />
     <h2>Challenge</h2><Markdown body={project.challenge} />
     <h2>Solution</h2><Markdown body={project.solution} />
     {project.github && <a className="portfolio-link" href={project.github} target="_blank" rel="noreferrer">GitHub <ExternalLink size={14} /></a>}
