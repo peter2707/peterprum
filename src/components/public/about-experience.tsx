@@ -14,10 +14,12 @@ import { ScrollReveal } from "./scroll-reveal";
 import Image from "next/image";
 import { Markdown } from "@/components/portfolio/markdown";
 import { markdownText } from "@/lib/content/markdown-text";
+import { groupProjects } from "@/lib/content/project-groups";
 
 export async function AboutExperience() {
   const content = await publicPageContent();
   const { profile, projects, experience, education, skillCategories, certifications } = content;
+  const { featured, more } = groupProjects(projects);
   const origin = siteOrigin();
   return <main id="main-content" className="about-experience">
     <ScrollReveal />
@@ -39,19 +41,23 @@ export async function AboutExperience() {
     </section>
     <section id="work" className="about-section about-reveal">
       <p className="about-kicker"><span /> 01 / Selected work</p><h2>Projects</h2>
-      {projects.length ? <div className="about-grid">{projects.map(p =>
+      {projects.length ? <div className="about-grid">{featured.map(p =>
         <Link key={p.slug} className="about-card" href={"/projects/" + p.slug}>
           {(p.images?.[0]?.src || p.screenshot) && <Image className="about-project-cover" src={p.images?.[0]?.src || p.screenshot} alt="" width={960} height={640} unoptimized />}
           <h3>{p.title} <ArrowUpRight size={19} /></h3><p>{markdownText(p.description)}</p>
           <div className="about-tags">{p.technologies.map(t => <span key={t}>{t}</span>)}</div>
         </Link>)}</div> : <p>No projects have been published yet.</p>}
+      {more.length > 0 && <><h3 className="about-more-title">More projects</h3><ul className="about-more">{more.map(p =>
+        <li key={p.slug}><Link href={"/projects/" + p.slug}><strong>{p.title}</strong>
+          <span>{p.technologies.slice(0, 4).join(", ")}</span><ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ul></>}
     </section>
     <section id="journey" className="about-section about-reveal">
       <p className="about-kicker"><span /> 02 / Professional journey</p><h2>Experience & education</h2>
       <div className="about-grid">
         <div className="about-card"><h3>Experience</h3>{experience.length ? experience.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.organisation} · {e.period}</small>
-            {e.responsibilities.map(r => <p key={r}>{r}</p>)}</article>) : <p>No experience entries have been published yet.</p>}</div>
+            {e.responsibilities.map(r => <p key={r}>{r}</p>)}
+            {e.technologies.length > 0 && <div className="about-tags">{e.technologies.map(t => <span key={t}>{t}</span>)}</div>}</article>) : <p>No experience entries have been published yet.</p>}</div>
         <div className="about-card"><h3>Education</h3>{education.length ? education.map(e =>
           <article className="about-record" key={e.title}><h4>{e.title}</h4><small>{e.institution} · {e.period}</small><p>{e.major}</p></article>)
           : <p>No education entries have been published yet.</p>}</div>

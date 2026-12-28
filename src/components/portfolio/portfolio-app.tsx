@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics/client";
 import { useMemo, useState } from "react";
 import { Markdown, readingMinutes } from "./markdown";
 import { ProfileActions } from "@/components/public/profile-actions";
+import { groupProjects } from "@/lib/content/project-groups";
 import { githubProfile } from "@/lib/content/profile-links";
 import { ArchitectureDiagram } from "./architecture-diagram";
 import { projectArchitecture } from "@/content/project-architecture";
@@ -49,8 +50,10 @@ function AboutView() {
     {content.profile.background && <Markdown body={content.profile.background} />}
     <h2>Career interests</h2>
     {content.profile.interests.length ? <Tags values={content.profile.interests} /> : <EmptyState>Career interests have not been added yet.</EmptyState>}
+    <div className="portfolio-actions">
     <a className="portfolio-link" href="/about" target="_blank" rel="noreferrer">Open full portfolio <ExternalLink size={14} /></a>
     <ProfileActions resume={content.profile.resume} github={githubProfile(content.profile)} className="portfolio-link" />
+    </div>
     <h2>Social links</h2>
     {content.profile.socials.length ? content.profile.socials.map((link) =>
       <a className="portfolio-link" key={link.label} href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)
@@ -68,6 +71,13 @@ function ProjectsView() {
   const results = content.projects.filter((entry) =>
     (!featured || entry.featured) && (technology === "All technologies" || entry.technologies.includes(technology))
     && [entry.title, entry.description, ...entry.technologies].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
+  const groups = groupProjects(results);
+  const card = (entry: (typeof results)[number]) =>
+    <button className="portfolio-card" key={entry.slug} onClick={() => { track("PROJECT_VIEW", entry.slug); setSelected(entry.slug); }}>
+      <span className="card-kicker">{entry.status}{entry.featured ? " · Featured" : ""}</span>
+      <strong>{entry.title} <ArrowRight size={16} /></strong>
+      <span>{markdownText(entry.description)}</span><Tags values={entry.technologies} />
+    </button>;
   if (project) return <>
     <button className="portfolio-back" onClick={() => setSelected(null)}><ArrowLeft size={15} /> All projects</button>
     <AppHeading eyebrow={project.status} title={project.title} description={project.description} />
@@ -92,12 +102,8 @@ function ProjectsView() {
       </select>
       <button aria-pressed={featured} onClick={() => setFeatured(!featured)}>Featured</button>
     </div>
-    <div className="portfolio-list">{results.map((entry) =>
-      <button className="portfolio-card" key={entry.slug} onClick={() => { track("PROJECT_VIEW", entry.slug); setSelected(entry.slug); }}>
-        <span className="card-kicker">{entry.status}{entry.featured ? " · Featured" : ""}</span>
-        <strong>{entry.title} <ArrowRight size={16} /></strong>
-        <span>{markdownText(entry.description)}</span><Tags values={entry.technologies} />
-      </button>)}</div>
+    <div className="portfolio-list">{groups.featured.map(card)}</div>
+    {groups.more.length > 0 && <><h2>More projects</h2><div className="portfolio-list">{groups.more.map(card)}</div></>}
     {!results.length && <EmptyState>No projects match your filters.</EmptyState>}
   </>;
 }

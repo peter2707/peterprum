@@ -1567,3 +1567,20 @@ a.about-card:hover { transform: translateY(-5px); border-color: var(--about-acce
   z-index: 1; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
   background: repeating-radial-gradient(circle, transparent 0 22px, color-mix(in srgb, var(--accent) 40%, transparent) 23px 24px, transparent 25px 38px);
 }
+
+/* Profile buttons share one row and one height. */
+.portfolio-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+:root .portfolio-actions .portfolio-link { min-height: 36px; margin: 0; }
+
+/* Projects outside the featured set, as a compact list. */
+.about-section .about-more-title { font-size: 24px; letter-spacing: -.04em; margin: 44px 0 12px; }
+.about-more { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--about-line); }
+.about-more li { border-bottom: 1px solid var(--about-line); }
+.about-more a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 16px; align-items: center; gap: 4px 20px; padding: 14px 4px; }
+.about-more a:hover strong { text-decoration: underline; }
+.about-more span { color: var(--about-muted); font-size: 14px; }
+.about-record .about-tags { margin-top: 12px; }
+@media (max-width: 640px) {
+  .about-more a { grid-template-columns: minmax(0, 1fr) 16px; }
+  .about-more span { grid-row: 2; }
+}
