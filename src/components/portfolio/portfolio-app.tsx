@@ -50,14 +50,13 @@ function AboutView() {
     {content.profile.background && <Markdown body={content.profile.background} />}
     <h2>Career interests</h2>
     {content.profile.interests.length ? <Tags values={content.profile.interests} /> : <EmptyState>Career interests have not been added yet.</EmptyState>}
+    <h2>Links</h2>
     <div className="portfolio-actions">
-    <a className="portfolio-link" href="/about" target="_blank" rel="noreferrer">Open full portfolio <ExternalLink size={14} /></a>
-    <ProfileActions resume={content.profile.resume} github={githubProfile(content.profile)} className="portfolio-link" />
+      <a className="portfolio-link" href="/about" target="_blank" rel="noreferrer">Open full portfolio <ExternalLink size={14} /></a>
+      <ProfileActions resume={content.profile.resume} github={githubProfile(content.profile)} className="portfolio-link" />
+      {content.profile.socials.filter((link) => link.url !== githubProfile(content.profile)).map((link) =>
+        <a className="portfolio-link" key={link.label} href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)}
     </div>
-    <h2>Social links</h2>
-    {content.profile.socials.length ? content.profile.socials.map((link) =>
-      <a className="portfolio-link" key={link.label} href={link.url} onClick={() => track("SOCIAL_CLICK")} target="_blank" rel="noreferrer">{link.label} <ExternalLink size={14} /></a>)
-      : <EmptyState>Social links have not been added yet.</EmptyState>}
   </>;
 }
 function ProjectsView() {
